@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI NATION · Compute Management</title>
+  <link rel="icon" href="../equipment-bay/brand/app-64.png">
+  <link rel="stylesheet" href="../equipment-bay/bay.css"><link rel="stylesheet" href="compute.css">
+</head>
+<body class="eb compute">
+<header class="cm-header"><a class="cm-brand" href="/?shell=bay">AI NATION</a><nav aria-label="AI Nation pages"><a href="/?shell=bay">Equipment Bay</a><a href="/?shell=classic">Classic Console</a><a href="../equipment-bay/model-selection.html">Models</a></nav></header>
+<main>
+  <div class="cm-title"><h1>Compute Management</h1><span>CONTROL CENTER / X1 ONLY · R1.1</span></div>
+  <div id="panel" class="cp" data-mode="UNKNOWN">
+    <p id="work-banner" class="work" hidden>WORK PREVIEW · Fixture-driven synthetic observations. No live model or REINS calls.</p>
+    <section id="faceplate" class="face" aria-label="X1 operator faceplate">
+      <div id="plate" class="plate"><span class="silk">COMPUTE NODE</span><div class="node">X1</div>
+        <div class="plate-l"><span id="reins-lamp" class="lamp off-hatch" aria-hidden="true"></span><span id="reins-label">REINS UNKNOWN</span></div>
+        <div class="plate-l"><span id="dispatch-lamp" class="lamp off" aria-hidden="true"></span><span id="dispatch-label">DISPATCH UNKNOWN</span></div>
+        <button id="check" class="check" type="button">CHECK STATUS</button><span id="checked" class="obs">Not checked</span><span class="obs">Re-read every 15 s while open</span><span id="authority" class="sr">Checking execution authority</span>
+      </div>
+      <div id="mode-window"><div class="window m-unknown"><span class="silk">OBSERVED MODE</span><h2 id="mode" class="mword">UNKNOWN</h2><p id="headline" class="sr">Waiting for authoritative observations.</p></div></div>
+      <div id="primary" class="act"><span class="silk">PRIMARY ACTION</span>
+        <div id="action-guard" class="guard g-lock"><span id="primary-placeholder" class="gbtn" aria-disabled="true">NO OPERATION AVAILABLE</span></div>
+        <p id="action-effect" class="effect">Waiting for authoritative observations.</p><p id="action-extra" class="faint"></p>
+        <ul id="blockers" class="tag" aria-label="Refusal checks" hidden></ul>
+        <p id="dispatch-notice" class="gate" hidden>Lifecycle dispatch is disabled on this Control Center. Preflight runs; confirmation stays locked.</p>
+        <div id="recovery" class="faint" hidden>Experiment record needs inspection. A READY worker with an ACTIVE record can mean REINS independently restored Qwen. This is separate from stopping or starting a worker.</div>
+      </div>
+    </section>
+    <div id="notice" class="alert red" role="status" aria-live="polite" hidden></div>
+    <div id="retained-evidence" class="alert" hidden>NODE_RESERVED was observed during an earlier restore. It is retained as a refusal, not a success receipt.</div>
+    <div id="bays"></div>
+    <section id="operation" class="opstrip" aria-label="Last operator operation"><span class="silk">LAST OPERATION</span><b id="operation-label">No operation has been recorded.</b><span id="phase" class="ob">NONE</span><span id="verified-result"></span><ol id="operation-steps" class="track2"></ol><span id="operation-evidence" class="faint"></span></section>
+    <details id="technical" class="tech"><summary>Technical Details <span class="faint">PIDs, ports, profile, record, raw codes, operation history</span></summary>
+      <dl id="facts"></dl><h4>Current operation and audit/history</h4><p id="operation-text" class="mono">No operation has been submitted.</p><ol id="audit" class="audit"></ol>
+      <h4>All operations · server-controlled availability</h4><div id="other-actions"><button id="enter" class="gbtn" type="button" disabled>ENTER EXPERIMENT MODE</button><button id="restore" class="gbtn" type="button" disabled>RESTORE AI NATION</button><button id="reconcile" class="gbtn" type="button" disabled>RECONCILE RECORD</button></div>
+    </details>
+    <footer class="foot">X1 Compute Experiment Mode affects one production model. Full AI Nation startup or shutdown is a separate operation. Control Center cannot start itself after it has been completely stopped.</footer>
+  </div>
+</main>
+<dialog id="confirmation" class="dlg" aria-labelledby="confirmation-title">
+  <ol class="dsteps" aria-label="Confirmation steps"><li class="done">PREFLIGHT PASSED</li><li class="now">CONFIRM</li><li>OBSERVE</li></ol>
+  <p id="confirmation-kind" class="silk">SEPARATE OPERATOR CONFIRMATION</p><h2 id="confirmation-title"></h2><p id="preflight-result" class="pf"></p>
+  <h4>WHAT WILL HAPPEN</h4><p id="consequences" class="cons"></p><h4>CHECKED JUST NOW</h4><ul id="checked-conditions" class="checks"></ul>
+  <p id="confirmation-authority" class="auth"></p><div id="expiry" class="exp"><span id="expiry-text"></span><span class="bar" aria-hidden="true"><i id="expiry-bar"></i></span></div>
+  <p class="faint">Preflight expires after two minutes. All checks run again before the action. Refusals cannot be overridden.</p><p id="confirmation-lock" class="lockmsg" hidden></p>
+  <div class="dact"><button id="cancel" class="btn" type="button" autofocus>Cancel</button><span id="confirm-guard" class="guard"><button id="confirm-action" class="gbtn" type="button" disabled>Confirm</button></span></div>
+</dialog>
+<script src="compute.js"></script>
+</body></html>

@@ -88,3 +88,26 @@ operator's environment.
 ## Artwork and optional workshop tools
 
 The [artwork terms](Art/README.md) cover the original AI NATION images. The [Blackfrost Collection](Blackfrost/README.md) links to optional third-party tools and models with separate upstream terms. Frontier itself retains its standard-library footprint.
+
+---
+
+## Applications in this distribution
+
+The applications under `apps/` are part of AI NATION and are covered by the same
+MIT licence as the rest of this repository.
+
+* **Control Center** — the dashboard and its FastAPI backend, including the
+  adapters it imports. No third-party source is vendored.
+* **Aero** — the loopback harness and its pages. Plain Node standard library; no
+  npm packages, no bundled binaries. The .NET/WebView2 native frame from the
+  private tree is not included.
+* **Collective** — backend and frontend. Attribution for the interface work is
+  recorded in `apps/collective/frontend/PROVENANCE.md` and
+  `apps/collective/docs/PROVENANCE.md`, and is preserved here.
+* **Network Nation** — Python standard library only.
+* **Aero Mobile** — the PWA and its gateway, plain Node standard library.
+
+No model weights, runtimes, installers or third-party binaries are bundled. The
+applications launch inference software that **you** installed and licensed
+(for example `llama.cpp`, which is MIT-licensed upstream); nothing here
+redistributes it.

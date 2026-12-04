@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Nation</title>
+<style>
+[hidden]{display:none!important}
+
+:root{
+  --ground:#0E1013; --case:#121519; --plate:#171B20; --plate-2:#1C2127; --well:#0F1215;
+  --line:#262C34; --line-2:#323943;
+  --ink:#E9EDF1; --ink-2:#B3BBC4; --dim:#7E8792; --faint:#566069;
+  --cyan:#38C8F0; --cyan-ink:#06222C;
+  --sage:#8CBE96; --coral:#F08270; --amber:#E2B252;
+  --violet:#B48CF2; --bone:#D6CEB8; --steel:#7F98B8;
+  --r:3px;
+  --sans:"Bahnschrift","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.silk{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.dim{color:var(--dim)} .faint{color:var(--faint)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;height:52px;padding:0 20px;
+  background:var(--case);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .word{letter-spacing:.32em;font-weight:600;font-size:13px}
+.brand .ver{font:12px var(--mono);color:var(--dim)}
+.bar .sep{width:1px;height:22px;background:var(--line-2)}
+.bar .sub{color:var(--dim);font-size:13px}
+.bar .grow{flex:1}
+.plate-chip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--line-2);
+  border-radius:var(--r);background:var(--plate);font-size:12px;white-space:nowrap}
+.plate-chip .k{color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-size:10.5px;font-weight:600}
+
+/* state chips: glyph + word, never colour alone */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--r);font-size:11px;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:600;border:1px solid currentColor;line-height:16px;white-space:nowrap}
+.chip.ok{color:var(--sage)} .chip.bad{color:var(--coral)} .chip.sim{color:var(--amber);border-style:dashed}
+.chip.sig{color:var(--cyan)} .chip.off{color:var(--dim)} .chip.run{color:var(--ink-2)}
+.chip.run .g{display:inline-block;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.chip.run .g{animation:none}}
+
+/* layout */
+main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;padding:16px 20px 8px;max-width:1520px;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.plate{background:var(--plate);border:1px solid var(--line);border-radius:var(--r)}
+.plate>header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.plate>header .grow{flex:1}
+.plate .body{padding:14px}
+.full{grid-column:1/-1}
+
+/* buttons & fields */
+.btn{height:32px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--plate-2);cursor:pointer;
+  font-size:13px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{height:26px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.seg button:focus-visible,.path:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+label.f>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+input[type=text],input[type=number],select{height:32px;background:var(--well);border:1px solid var(--line-2);border-radius:var(--r);
+  padding:0 10px;min-width:0;width:100%}
+input.mono{font-family:var(--mono);font-size:13px}
+.row{display:flex;gap:10px;align-items:flex-end}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;height:32px}
+.seg button{border:0;background:var(--well);padding:0 12px;cursor:pointer;color:var(--ink-2);font-size:13px}
+.seg button[aria-pressed=true]{background:var(--plate-2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--cyan)}
+
+/* paths (interfaces) as faceplates */
+.paths{display:flex;flex-direction:column;gap:8px}
+.path{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 10px 10px 8px;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--plate-2);cursor:pointer;position:relative}
+.path:hover{border-color:var(--line-2)}
+.path[aria-checked=true]{border-color:var(--hue,var(--cyan))}
+.path[aria-checked=true]::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:var(--hue,var(--cyan));border-radius:var(--r) 0 0 var(--r)}
+.path .ico{width:34px;height:34px;display:grid;place-items:center;border-radius:var(--r);background:var(--well);color:var(--ink-2);border:1px solid var(--line)}
+.path[aria-checked=true] .ico{color:var(--hue)}
+.path .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.path .ad{font:12.5px var(--mono);color:var(--ink-2)}
+.path .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.path .box{width:18px;height:18px;border:1.5px solid var(--faint);border-radius:2px;display:grid;place-items:center;color:var(--ground)}
+.path[aria-checked=true] .box{background:var(--hue);border-color:var(--hue)}
+.path .lat{font:11.5px var(--mono);color:var(--dim);margin-top:4px}
+.path.disabled{opacity:.55}
+
+/* server */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.kv dt{color:var(--dim)} .kv dd{margin:0;font-family:var(--mono);text-align:right}
+.urlrow{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--well);border:1px solid var(--line);border-radius:var(--r);margin-top:8px}
+.urlrow code{font:12.5px var(--mono);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.client{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font:12px var(--mono);margin-top:8px}
+.meter{height:4px;background:var(--well);border-radius:2px;overflow:hidden;grid-column:1/-1}
+.meter i{display:block;height:100%;background:var(--ink-2)}
+
+/* run */
+.peer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--well);font-size:13px}
+.peer b{font-weight:600}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.err{margin-top:12px;padding:8px 12px;border:1px solid var(--coral);color:var(--coral);border-radius:var(--r);font-size:13px;display:none}
+.err.show{display:block}
+.note{font-size:12.5px;color:var(--dim);margin-top:10px}
+
+/* live */
+.readout{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:end;padding:16px 16px 4px}
+.big{font:600 46px/1 var(--mono);letter-spacing:-.02em}
+.big small{font-size:16px;color:var(--dim);font-weight:400;margin-left:6px;letter-spacing:0}
+.stats{display:flex;gap:28px;justify-content:flex-end;flex-wrap:wrap}
+.stat .v{font:600 18px var(--mono)} .stat .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.stack{display:flex;height:10px;margin:14px 16px 0;background:var(--well);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.stack i{display:block;height:100%;transition:width .3s}
+.chart{position:relative;margin:12px 16px 0;height:220px}
+.chart canvas{width:100%;height:100%;display:block}
+.chart .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px;text-align:center;padding:20px;
+  border:1px dashed var(--line-2);border-radius:var(--r)}
+.lanes{margin:14px 16px 0;border-top:1px solid var(--line)}
+.lane{display:grid;grid-template-columns:14px minmax(140px,1.4fr) minmax(120px,2fr) 90px 60px 60px 60px 86px;gap:12px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.lane.head{color:var(--dim);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:8px 0}
+.lane .sw{width:10px;height:10px;border-radius:2px}
+.lane .num{font-family:var(--mono);text-align:right}
+.lane .share{display:flex;align-items:center;gap:8px}
+.lane .share .meter{flex:1;height:6px}
+.verdict{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin:14px 16px 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--plate-2)}
+.verdict .line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%;font-size:13px}
+.verdict .line+.line{padding-top:10px;border-top:1px solid var(--line)}
+.verdict .ad{font:12px var(--mono);color:var(--ink-2)}
+.suiteline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 16px 0;font-size:13px}
+.steps{display:flex;gap:6px}
+.steps i{width:22px;height:4px;border-radius:2px;background:var(--line-2)}
+.steps i.done{background:var(--sage)} .steps i.now{background:var(--cyan)}
+
+/* latency */
+.lat-table{width:100%;border-collapse:collapse;font-size:13px}
+.lat-table th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.lat-table th:first-child,.lat-table td:first-child{text-align:left}
+.lat-table td{padding:8px;border-bottom:1px solid var(--line);font-family:var(--mono);text-align:right}
+.lat-table td.bar{width:30%;min-width:140px}
+.lat-table .meter{width:100%}
+.lat-table .meter{height:6px}
+
+/* evidence log */
+.log{width:100%;border-collapse:collapse;font-size:13px}
+.log th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.log td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.log tr.r{cursor:pointer}
+.log tr.r:hover td{background:var(--plate-2)}
+.log td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.log .gp{display:flex;align-items:center;gap:10px;min-width:180px}
+.log .gp .meter{flex:1;height:6px}
+.log .gp .meter i{background:var(--cyan)}
+.pk{display:inline-flex;align-items:center;gap:4px;font:12px var(--mono);color:var(--ink-2);margin-right:8px;white-space:nowrap}
+.pk svg{color:var(--dim)}
+.detail td{background:var(--well);padding:12px 16px}
+.detail .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.detail .dc{border:1px solid var(--line);border-radius:var(--r);padding:10px;font-size:12.5px}
+.detail .dc .kv{font-size:12px}
+.empty-log{padding:28px;text-align:center;color:var(--dim)}
+
+footer{max-width:1520px;margin:0 auto;padding:10px 20px 28px;display:flex;gap:22px;flex-wrap:wrap;color:var(--faint);font-size:12px}
+footer span::before{content:"◦ ";color:var(--line-2)}
+
+@media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:14px 1.4fr 1.6fr 80px 50px 50px 50px 70px}}
+@media (max-width:720px){
+  main{padding:12px 16px}
+  .bar{padding:0 16px}.bar .sub,.bar .sep{display:none}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .readout{grid-template-columns:1fr}.stats{justify-content:flex-start}
+  .lane{grid-template-columns:14px 1fr 70px;}
+  .lane>:nth-child(3),.lane>:nth-child(5),.lane>:nth-child(6),.lane>:nth-child(7),.lane>:nth-child(8){display:none}
+  .bar .node,#srvChip{display:none}
+  .bar{gap:10px}
+  .row{flex-wrap:wrap}
+}
+.logwrap,.latwrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand">
+    <svg width="34" height="22" viewBox="0 0 34 22" fill="none" aria-hidden="true">
+      <path d="M5 15H29" stroke="#38C8F0" stroke-width="2"/>
+      <path d="M5 15C9 3 25 3 29 15" stroke="#38C8F0" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+      <circle cx="5" cy="15" r="3.6" fill="#0E1013" stroke="#E9EDF1" stroke-width="1.6"/>
+      <circle cx="29" cy="15" r="3.6" fill="#0E1013" stroke="#E9EDF1" stroke-width="1.6"/>
+      <circle cx="5" cy="15" r="1.3" fill="#38C8F0"/><circle cx="29" cy="15" r="1.3" fill="#38C8F0"/>
+    </svg>
+    <span class="word">NETWORK NATION</span><span class="ver" id="ver">Desktop R1</span>
+  </div>
+  <div class="sep"></div>
+  <div class="sub">Multipath LAN lab</div>
+  <div class="grow"></div>
+  <div class="plate-chip node"><span class="k">Node</span><span class="mono" id="host">—</span></div>
+  <div id="srvChip"></div>
+  <div id="busyChip"></div>
+</div>
+
+<div class="plate" style="margin:18px 24px 0;padding:16px 20px">
+  <span class="chip off" id="proofStatus">NOT YET VERIFIED</span>
+  <span id="proofSummary" style="margin-left:12px">Physical acceptance pending. Select explicit endpoints before sending traffic.</span>
+  <button class="btn small ghost" id="exitBtn" style="float:right">Exit application</button>
+</div><main>
+  <div class="col">
+    <section class="plate" aria-labelledby="h-paths">
+      <header><span class="silk" id="h-paths">This machine · paths</span><span class="grow"></span>
+        <button class="btn small ghost" id="rescan" title="Rescan interfaces">Rescan</button></header>
+      <div class="body">
+        <div class="paths" id="paths" role="group" aria-label="Network paths to use"></div>
+        <div class="row" style="margin-top:10px">
+          <label class="f" style="flex:1"><span>Add an address discovery missed</span>
+            <input type="text" class="mono" id="addAddr" placeholder="127.0.0.1" spellcheck="false"></label>
+          <button class="btn" id="addBtn">Add</button>
+        </div>
+        <div class="note">Select Ethernet only, Wi-Fi only, or both. Each source has its own explicit destination. Disconnected paths cannot run.</div>
+      </div>
+    </section>
+
+    <section class="plate" aria-labelledby="h-srv">
+      <header><span class="silk" id="h-srv">Payload server</span><span class="grow"></span><span id="srvState"></span></header>
+      <div class="body">
+        <div class="row" style="margin-bottom:10px">
+          <label class="f" style="flex:1.6"><span>Listen on</span><select id="srvBind"></select></label>
+          <label class="f" style="flex:.8"><span>Port</span><input type="number" id="srvPort" value="8765" min="1" max="65535"></label>
+          <label class="f" style="flex:.8"><span>MiB</span><input type="number" id="srvMib" value="256" min="1" max="1024"></label>
+        </div>
+        <label class="f" style="margin:12px 0"><span>Optional second explicit listener (same port)</span><select id="srvBind2"><option value="">None</option></select></label>
+        <button class="btn" id="srvBtn" style="width:100%;justify-content:center">Start serving</button>
+        <div id="srvLive"></div>
+        <div class="note">Run this on the other machine. Peers pull a virtual, deterministic payload; nothing on disk is shared.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="plate" aria-labelledby="h-run">
+      <header><span class="silk" id="h-run">Run</span><span id="loopChip"></span><span class="grow"></span>
+        <span class="dim mono" id="selSummary" style="font-size:12px"></span></header>
+      <div class="body">
+        <input type="hidden" id="url" value="http://127.0.0.1:8765/payload">
+        <button class="btn" id="peerBtn">Check selected endpoints</button>
+        <div id="peer"></div>
+        <div class="silk" style="margin:16px 0 8px">Explicit path pairs</div>
+        <div id="pathPairs"></div>
+        <div class="row" style="margin-top:12px">
+          <label class="f" style="flex:1"><span>Experiment</span><select id="experiment"><option value="bulk">Bulk transfer</option><option value="inference">Request/response barriers</option></select></label>
+          <label class="f"><span>Deadline (seconds)</span><input id="deadline" type="number" value="60" min="1" max="600"></label>
+          <label class="f"><span>Socket timeout (seconds)</span><input id="timeout" type="number" value="5" min="0.1" max="30" step="0.1"></label>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <label class="f"><span>Barrier rounds</span><input id="rounds" type="number" value="50" min="5" max="1000"></label>
+          <label class="f"><span>Total bytes / barrier</span><input id="requestBytes" type="number" value="4096" min="4" max="1048576"></label>
+        </div>
+        <div class="grid4" style="margin-top:12px">
+          <label class="f"><span>Payload MiB</span><input type="number" id="mib" value="64" min="1" max="1024"></label>
+          <label class="f"><span>Workers</span><input type="number" id="workers" value="4" min="1" max="32"></label>
+          <label class="f"><span>Chunk KiB</span><input type="number" id="chunk" value="1024" min="64" max="16384" step="64"></label>
+          <label class="f"><span>Retries (disabled)</span><input type="number" id="retries" value="0" min="0" max="0" disabled></label>
+        </div>
+        <div class="row" style="margin-top:12px;flex-wrap:wrap">
+          <label class="f"><span>Strategy</span>
+            <div class="seg" role="group" aria-label="Strategy">
+              <button type="button" data-s="adaptive" aria-pressed="true" title="Shared queue: faster paths claim more chunks">Adaptive</button>
+              <button type="button" data-s="roundrobin" aria-pressed="false" title="Static per-chunk assignment">Round-robin</button>
+            </div></label>
+          <label class="f" style="flex:1;min-width:180px"><span>Label</span><input type="text" id="label" placeholder="desktop → msi, evening"></label>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="runBtn">Run transfer</button>
+          <button class="btn" id="suiteBtn" title="Each selected path alone, then all together">Run comparison</button>
+          <button class="btn" id="latBtn">Run barriers</button>
+          <button class="btn ghost" id="cancelBtn" hidden>Cancel</button>
+        </div>
+        <div class="err" id="err" role="alert"></div>
+      </div>
+    </section>
+
+    <section class="plate" aria-labelledby="h-live">
+      <header><span class="silk" id="h-live">Application streams</span><span id="liveChip"></span><span class="grow"></span>
+        <span class="dim" id="liveLabel" style="font-size:12.5px"></span></header>
+      <div id="suiteLine"></div>
+      <div class="readout">
+        <div><div class="silk" id="bigLbl" style="margin-bottom:8px">Aggregate goodput</div><div class="big" id="big">—<small>Mb/s</small></div></div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="sVer">—</div><div class="l">Verified / requested</div></div>
+          <div class="stat"><div class="v" id="sEl">—</div><div class="l">Elapsed</div></div>
+          <div class="stat"><div class="v" id="sChunks">—</div><div class="l">Blocks ok / retry / fail</div></div>
+        </div>
+      </div>
+      <div class="stack" id="stack" aria-hidden="true"></div>
+      <div class="chart"><canvas id="cv" aria-label="Per-path throughput over time" role="img"></canvas>
+        <div class="empty" id="cvEmpty">No transfer yet.<br>Pick paths, point at a peer's payload server, press Run.</div></div>
+      <div class="lanes" id="lanes"></div>
+      <div id="verdict"></div>
+    </section>
+
+    <section class="plate" aria-labelledby="h-lat" id="latPlate" hidden>
+      <header><span class="silk" id="h-lat">Latency · tiny round trips</span><span id="latChip"></span><span class="grow"></span>
+        <span class="dim" style="font-size:12.5px">ms · one kept-alive connection per path</span></header>
+      <div class="body"><div class="latwrap"><table class="lat-table" id="latTable"></table></div>
+        <div class="note">Distributed inference makes many small, sequential exchanges. Here lower and steadier wins; extra bandwidth does not help.</div></div>
+    </section>
+  </div>
+
+  <section class="plate full" aria-labelledby="h-log">
+    <header><span class="silk" id="h-log">Evidence log</span><span class="grow"></span>
+      <span class="dim mono" id="logDir" style="font-size:12px"></span>
+      <button class="btn small ghost" id="logRefresh">Refresh</button></header>
+    <div class="logwrap"><table class="log" id="log"></table></div>
+  </section>
+</main>
+<footer>
+  <span>Physical proof requires matching routes, socket constraints, endpoint receipts and physical adapter counters.</span>
+  <span>Plain HTTP · trusted LAN only</span>
+  <span>No internet required</span>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HUES = ['#38C8F0', '#B48CF2', '#D6CEB8', '#7F98B8'];
+const ICON = {
+  wired:'<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4.5" width="11" height="8" rx="1"/><path d="M5.5 12.5v-3M8 12.5v-3M10.5 12.5v-3M6 4.5V2.5h4v2"/></svg>',
+  wireless:'<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.8 6.2a8.8 8.8 0 0 1 12.4 0M4 8.6a5.6 5.6 0 0 1 8 0M6.2 11a2.5 2.5 0 0 1 3.6 0"/><circle cx="8" cy="13.2" r=".9" fill="currentColor" stroke="none"/></svg>',
+  loopback:'<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2"/><path d="M12 2.2v3h-3"/></svg>',
+  tunnel:'<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 2.5H2.5v11H5M11 2.5h2.5v11H11M5.5 8h5"/></svg>',
+  virtual:'<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2l6 6-6 6-6-6z"/></svg>',
+  unknown:'<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"><circle cx="8" cy="8" r="5.5"/></svg>'
+};
+const mini = (k) => (ICON[k] || ICON.unknown).replace(/width="18" height="18"/, 'width="13" height="13"');
+const KIND_WORD = {wired:'Wired', wireless:'Wireless', loopback:'Loopback', tunnel:'Tunnel', virtual:'Virtual', unknown:'Unknown'};
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('nn.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('nn.' + k, JSON.stringify(v)); } catch {} }
+};
+
+let S = null;               // last /api/state
+let extra = store.get('extra', []);           // manually added addresses
+let selected = store.get('r1.selected', null);   // ordered list of addresses
+let strategy = store.get('strategy', 'adaptive');
+let pairs = store.get('r1.pairs', {});
+let runCache = {id:null, samples:[], next:0};
+let lastSaved = null, srvPrev = null, srvRate = 0, peerInfo = null;
+
+const human = (n) => { if (n == null) return '—'; const u=['B','KiB','MiB','GiB']; let i=0; while (n >= 1024 && i < 3){ n/=1024; i++; } return n.toFixed(i ? (n >= 100 ? 0 : n >= 10 ? 1 : 2) : 0) + ' ' + u[i]; };
+const fmt = (v, d=1) => v == null || !isFinite(v) ? '—' : Number(v).toFixed(d);
+const mbps = (b, s) => s > 0 ? b * 8 / s / 1e6 : 0;
+const hueOf = (addr) => { const i = (selected || []).indexOf(addr); return i < 0 ? null : HUES[i % HUES.length]; };
+const pathName = (addr) => { const p = (S?.paths || []).find(p => p.address === addr); return (p && p.interface) || KIND_WORD[pathKind(addr)] || addr; };
+const pathKind = (addr) => (S?.paths || []).find(p => p.address === addr)?.kind || (addr.startsWith('127.') ? 'loopback' : 'unknown');
+
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json','X-NN-Token':'__NN_TOKEN__'}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function showErr(msg){ const e = $('err'); e.textContent = msg ? '✕ ' + msg : ''; e.classList.toggle('show', !!msg); }
+
+/* ---------- form persistence ---------- */
+const FIELDS = ['url','mib','workers','chunk','label','srvPort','srvMib','experiment','deadline','timeout','rounds','requestBytes'];
+FIELDS.forEach(id => { const v = store.get('f.' + id, null); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set('f.' + id, $(id).value); renderStatic(); }); });
+if (!$('url').value) $('url').value = 'http://127.0.0.1:8765/payload';
+$('url').addEventListener('input', () => { peerInfo = null; $('peer').innerHTML = ''; renderStatic(); });
+document.querySelectorAll('.seg button').forEach(b => {
+  b.addEventListener('click', () => { strategy = b.dataset.s; store.set('strategy', strategy); syncSeg(); });
+});
+function syncSeg(){ document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === strategy))); }
+syncSeg();
+
+function cfg(){
+  const paths = (selected || []).map(source => {
+    const pair = pairs[source] || {};
+    const local = (S.paths || []).find(p => p.address === source);
+    if (!pair.destination) throw new Error('Enter an explicitly approved destination for ' + source);
+    return {id:source,source,destination:pair.destination,port:+pair.port || 8765,interface_index:local?.if_index};
+  });
+  return {paths,mib:+$('mib').value,workers:+$('workers').value,chunk_kib:+$('chunk').value,retries:0,
+    strategy,label:$('label').value.trim(),mode:$('experiment').value,
+    deadline_seconds:+$('deadline').value,timeout:+$('timeout').value,count:+$('rounds').value,request_bytes:+$('requestBytes').value};
+}
+function renderPairs(){
+  $('pathPairs').innerHTML = (selected || []).map(source => {
+    if (!pairs[source]) pairs[source] = {destination:source.startsWith('127.')?'127.0.0.1':'',port:8765};
+    const pair=pairs[source], local=(S.paths||[]).find(p=>p.address===source);
+    return `<div class="row" style="margin:8px 0;align-items:end">
+      <div style="flex:1;min-width:110px"><b>${esc(local?.interface || source)}</b><div class="mono dim" style="font-size:12px">${esc(source)} · if ${esc(local?.if_index ?? '?')}</div></div>
+      <label class="f" style="flex:1"><span>Destination IPv4</span><input aria-label="Destination for ${esc(source)}" data-dest="${esc(source)}" value="${esc(pair.destination)}" placeholder="Approved peer IPv4"></label>
+      <label class="f" style="width:90px"><span>Port</span><input aria-label="Port for ${esc(source)}" data-port="${esc(source)}" type="number" value="${esc(pair.port)}" min="1" max="65535"></label></div>`;
+  }).join('') || '<div class="note">Select a local path on the left.</div>';
+  $('pathPairs').querySelectorAll('[data-dest]').forEach(e=>e.addEventListener('input',()=>{pairs[e.dataset.dest].destination=e.value.trim();store.set('r1.pairs',pairs);}));
+  $('pathPairs').querySelectorAll('[data-port]').forEach(e=>e.addEventListener('input',()=>{pairs[e.dataset.port].port=+e.value;store.set('r1.pairs',pairs);}));
+}
+
+function isLoop(){ return (selected||[]).some(s=>(pairs[s]?.destination||'').startsWith('127.')); }
+
+/* ---------- paths ---------- */
+function renderPaths(){
+  const box = $('paths');
+  const known = new Set((S.paths || []).map(p => p.address));
+  const paths = [...(S.paths || []), ...extra.filter(a => !known.has(a)).map(a => ({address:a, interface:'', kind:a.startsWith('127.') ? 'loopback' : 'unknown', manual:true}))];
+  if (selected === null) {
+    selected = paths.filter(p => p.address === '127.0.0.1').map(p => p.address);
+    if (!selected.length && paths.length) selected = [paths[0].address];
+  }
+  const lat = {}; (S.latency?.results || []).forEach(r => lat[r.source] = r);
+  box.innerHTML = paths.map(p => {
+    const on = selected.includes(p.address);
+    const hue = on ? hueOf(p.address) : '';
+    const tags = [];
+    if (p.status) tags.push(`<span class="chip ${p.connected?'sig':'off'}">${esc(p.status)} · if ${esc(p.if_index)} · ${esc(p.link_speed || '')}</span>`);
+    if (p.default_route) tags.push('<span class="chip sig">● Default route</span>');
+    if (p.kind === 'loopback') tags.push('<span class="chip sim">▲ Smoke test only</span>');
+    if (p.link_local) tags.push('<span class="chip bad">✕ Link-local</span>');
+    if (p.kind === 'virtual') tags.push('<span class="chip off">◇ Virtual</span>');
+    if (p.manual) tags.push(`<span class="chip off" data-rm="${esc(p.address)}" title="Remove" style="cursor:pointer">✎ Manual · remove</span>`);
+    const l = lat[p.address];
+    const latLine = l && l.ok ? `<div class="lat">p50 ${fmt(l.p50_ms,2)} · p95 ${fmt(l.p95_ms,2)} · ±${fmt(l.jitter_ms,2)} ms</div>` : '';
+    return `<div class="path${p.link_local ? ' disabled' : ''}" role="checkbox" tabindex="0" aria-checked="${on}" data-a="${esc(p.address)}" style="${hue ? '--hue:' + hue : ''}">
+      <div class="ico" title="${KIND_WORD[p.kind] || ''}">${ICON[p.kind] || ICON.unknown}</div>
+      <div style="min-width:0"><div class="nm">${esc(p.interface || KIND_WORD[p.kind] || 'Interface')}</div>
+        <div class="ad">${esc(p.address)}${p.prefix_length!=null?'/'+p.prefix_length:''} <span class="faint">· ${esc((KIND_WORD[p.kind] || '').toLowerCase())}</span></div>
+        ${tags.length ? '<div class="tags">' + tags.join('') + '</div>' : ''}${latLine}</div>
+      <div class="box">${on ? '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>' : ''}</div>
+    </div>`;
+  }).join('') || '<div class="dim">No IPv4 addresses found.</div>';
+  box.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation(); const a = el.dataset.rm;
+    extra = extra.filter(x => x !== a); selected = selected.filter(x => x !== a);
+    store.set('extra', extra); store.set('r1.selected', selected); renderPaths(); renderStatic();
+  }));
+  box.querySelectorAll('.path').forEach(el => {
+    const toggle = () => {
+      const a = el.dataset.a;
+      const p=paths.find(p=>p.address===a); if(p && p.connected===false){showErr('This adapter is disconnected. No settings were changed.');return;}
+      selected = selected.includes(a) ? selected.filter(x => x !== a) : [...selected, a];
+      store.set('r1.selected', selected); renderPaths(); renderStatic();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  });
+  // Only explicit, connected local endpoints; no wildcard listener.
+  const sb=$('srvBind'), cur=sb.value||store.get('f.srvBind','127.0.0.1');
+  const options=paths.filter(p=>p.connected!==false).map(p=>`<option value="${esc(p.address)}">${esc(p.address)} · ${esc(p.interface)}</option>`).join('');
+  sb.innerHTML=options; sb.value=[...sb.options].some(o=>o.value===cur)?cur:'127.0.0.1';
+  const second=$('srvBind2').value;
+  $('srvBind2').innerHTML='<option value="">None</option>'+options; $('srvBind2').value=second;
+  renderPairs();
+}
+$('srvBind').addEventListener('change', () => store.set('f.srvBind', $('srvBind').value));
+
+/* ---------- top bar & static bits ---------- */
+function renderStatic(){
+  $('ver').textContent = 'v' + S.version;
+  $('host').textContent = S.hostname + ' · ' + S.platform;
+  const sv = S.server;
+  $('srvChip').innerHTML = sv.running
+    ? `<span class="plate-chip"><span class="k">Server</span><span class="chip ok">● Serving</span><span class="mono">:${sv.port}</span></span>`
+    : `<span class="plate-chip"><span class="k">Server</span><span class="chip off">◦ Off</span></span>`;
+  $('busyChip').innerHTML = S.busy ? `<span class="chip run"><span class="g">◐</span> ${esc(S.busy)}</span>` : '';
+  $('loopChip').innerHTML = isLoop() ? '<span class="chip sim">▲ Loopback · smoke test</span>' : '';
+  const n = (selected || []).length;
+  $('selSummary').textContent = n ? n + (n === 1 ? ' path' : ' paths') + ' selected' : 'no paths selected';
+  const busy = !!S.busy;
+  $('runBtn').disabled = busy || !n; $('suiteBtn').disabled = busy || n < 2; $('latBtn').disabled = busy || !n;
+  $('cancelBtn').hidden = !busy;
+  $('peerBtn').disabled=busy; $('srvBtn').disabled=busy; $('rescan').disabled=busy;
+  $('srvBtn').textContent = sv.running ? 'Stop serving' : 'Start serving';
+  $('srvBtn').className = sv.running ? 'btn' : 'btn primary';
+  ['srvBind','srvBind2','srvPort','srvMib'].forEach(id => $(id).disabled = sv.running);
+  if (sv.running) { if ([...$('srvBind').options].some(o => o.value === sv.bind)) $('srvBind').value = sv.bind; $('srvPort').value = sv.port; $('srvMib').value = sv.mib; }
+}
+
+/* ---------- server plate ---------- */
+function renderServer(){
+  const sv = S.server;
+  $('srvState').innerHTML = sv.running ? '<span class="chip ok">● Serving</span>' : '<span class="chip off">◦ Off</span>';
+  if (!sv.running) { $('srvLive').innerHTML = ''; srvPrev = null; return; }
+  const now = performance.now();
+  if (srvPrev) { const dt = (now - srvPrev.t) / 1000; if (dt > 0.2) { srvRate = srvRate * 0.4 + mbps(sv.bytes_sent - srvPrev.b, dt) * 0.6; srvPrev = {t:now, b:sv.bytes_sent}; } }
+  else srvPrev = {t:now, b:sv.bytes_sent};
+  const urls = sv.bind === '0.0.0.0'
+    ? (S.paths || []).filter(p => !p.link_local && p.kind !== 'virtual').map(p => `http://${p.address}:${sv.port}/payload`)
+    : [sv.url];
+  const total = Object.values(sv.clients || {}).reduce((a, b) => a + b, 0) || 1;
+  const clients = Object.entries(sv.clients || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $('srvLive').innerHTML = `
+    ${urls.map(u => `<div class="urlrow"><code>${esc(u)}</code><button class="btn small ghost" data-copy="${esc(u)}">Copy</button></div>`).join('')}
+    <dl class="kv" style="margin-top:12px">
+      <dt>Sending now</dt><dd>${fmt(srvRate)} Mb/s</dd>
+      <dt>Sent total</dt><dd>${human(sv.bytes_sent)}</dd>
+      <dt>Requests</dt><dd>${sv.requests}</dd>
+      <dt>Payload</dt><dd>${sv.mib} MiB</dd>
+    </dl>
+    ${clients.length ? `<div class="silk" style="margin-top:14px">Who is pulling</div>` + clients.map(([ip, b]) =>
+      `<div class="client"><span>${esc(ip)}</span><span>${human(b)} · ${fmt(100*b/total,0)}%</span><div class="meter"><i style="width:${100*b/total}%"></i></div></div>`).join('') : ''}`;
+  $('srvLive').querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); } catch {}
+  }));
+}
+
+/* ---------- live transfer ---------- */
+function ratesFor(samples, sources){
+  // per-path Mb/s per sample, smoothed over ~1 s
+  const out = sources.map(() => []), agg = [];
+  const W = 4;
+  for (let i = 1; i < samples.length; i++) {
+    const j = Math.max(0, i - W), dt = samples[i][0] - samples[j][0];
+    let a = 0;
+    sources.forEach((s, k) => { const r = dt > 0 ? mbps((samples[i][1][s] || 0) - (samples[j][1][s] || 0), dt) : 0; out[k].push([samples[i][0], r]); a += r; });
+    agg.push([samples[i][0], a]);
+  }
+  return {out, agg};
+}
+
+function drawChart(run){
+  const cv = $('cv'), box = cv.parentElement;
+  const dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const has = run && runCache.samples.length > 1;
+  $('cvEmpty').style.display = has ? 'none' : 'grid';
+  if (!has) return;
+  const {out, agg} = ratesFor(runCache.samples, run.sources);
+  const tMax = Math.max(1, runCache.samples[runCache.samples.length - 1][0]);
+  let yMax = Math.max(1, ...agg.map(p => p[1]));
+  const step = niceStep(yMax / 4); yMax = Math.ceil(yMax / step) * step;
+  const L = 52, R = 10, T = 8, B = 22, pw = W - L - R, ph = H - T - B;
+  const X = t => L + pw * t / tMax, Y = v => T + ph * (1 - v / yMax);
+  g.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+  g.strokeStyle = '#262C34'; g.fillStyle = '#7E8792'; g.lineWidth = 1;
+  for (let v = 0; v <= yMax + 1e-9; v += step) {
+    g.beginPath(); g.moveTo(L, Math.round(Y(v)) + .5); g.lineTo(W - R, Math.round(Y(v)) + .5); g.stroke();
+    g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(v >= 1000 ? (v/1000).toFixed(1) + 'k' : String(Math.round(v)), L - 8, Y(v));
+  }
+  const tStep = niceStep(tMax / 6);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let t = 0; t <= tMax + 1e-9; t += tStep) g.fillText(t.toFixed(tStep < 1 ? 1 : 0) + 's', X(t), H - B + 6);
+  g.save(); g.translate(12, T + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Mb/s', 0, 0); g.restore();
+  const line = (pts, color, w, dash) => {
+    if (!pts.length) return; g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = w; g.lineJoin = 'round';
+    pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); g.setLineDash([]);
+  };
+  if (run.sources.length > 1) line(agg, 'rgba(233,237,241,.55)', 1.5, [4, 4]);
+  run.sources.forEach((s, k) => line(out[k], HUES[k % HUES.length], 2));
+  // legend
+  let lx = L + 6; g.textAlign = 'left'; g.textBaseline = 'middle';
+  const items = run.sources.map((s, k) => [HUES[k % HUES.length], pathName(s)]);
+  if (run.sources.length > 1) items.push(['rgba(233,237,241,.55)', 'aggregate']);
+  items.forEach(([c, t]) => { g.fillStyle = c; g.fillRect(lx, T + 6, 10, 3); g.fillStyle = '#B3BBC4'; g.fillText(t, lx + 14, T + 8); lx += 26 + g.measureText(t).width; });
+}
+function niceStep(x){ const p = Math.pow(10, Math.floor(Math.log10(x || 1))); const n = x / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+
+function renderLive(){
+  const run = S.run;
+  const st = ['preparing','finalizing'].includes(run?.state)?'running':run?.state;
+  $('liveChip').innerHTML = !run ? '<span class="chip off">◦ Idle</span>'
+    : st === 'running' ? '<span class="chip run"><span class="g">◐</span> Running</span>'
+    : st === 'done' ? '<span class="chip ok">✓ Verified</span>'
+    : st === 'cancelled' ? '<span class="chip off">◼ Cancelled</span>'
+    : st === 'failed' ? '<span class="chip bad">✕ Failed</span>' : '<span class="chip off">◦ Ready</span>';
+  $('liveLabel').textContent = run ? (run.label || run.url) : '';
+  // suite progress
+  const su = S.suite;
+  if (su && run) {
+    const idx = su.index, steps = su.labels.map((l, i) => `<i class="${i < su.results.length ? 'done' : i === idx && !su.done ? 'now' : ''}"></i>`).join('');
+    $('suiteLine').innerHTML = `<div class="suiteline"><span class="silk">Comparison</span><span class="steps">${steps}</span>
+      <span class="mono">${Math.min(idx + 1, su.total)}/${su.total}</span><span class="dim">${esc(su.labels[idx] || '')}</span></div>`;
+  } else $('suiteLine').innerHTML = '';
+  if (!run) { drawChart(null); $('lanes').innerHTML = ''; $('verdict').innerHTML = ''; $('stack').innerHTML = ''; return; }
+  const el = run.elapsed || 0;
+  const smp = runCache.samples;
+  let now = 0;
+  if (st === 'running' && smp.length > 2) { const a = smp[smp.length - 1], b = smp[Math.max(0, smp.length - 5)]; let d = 0; run.sources.forEach(s => d += (a[1][s] || 0) - (b[1][s] || 0)); now = mbps(d, a[0] - b[0]); }
+  const big = st === 'running' ? now : (run.result ? run.result.goodput_mbps : mbps(run.verified, el));
+  $('bigLbl').textContent = st === 'running' ? 'Aggregate · now' : 'Aggregate goodput';
+  $('big').innerHTML = `${fmt(big)}<small>Mb/s</small>`;
+  $('sVer').textContent = `${human(run.verified)} / ${human(run.total)}`;
+  $('sEl').textContent = fmt(el, 1) + ' s';
+  const P = Object.values(run.paths);
+  $('sChunks').textContent = `${P.reduce((a, p) => a + p.blocks_ok, 0)} / ${P.reduce((a, p) => a + p.retries, 0)} / ${P.reduce((a, p) => a + p.blocks_failed, 0)}`;
+  $('stack').innerHTML = run.sources.map((s, k) => `<i style="width:${100 * run.paths[s].wire / run.total}%;background:${HUES[k % HUES.length]}"></i>`).join('');
+  drawChart(run);
+  const tot = run.sources.reduce((a, s) => a + run.paths[s].wire, 0) || 1;
+  $('lanes').innerHTML = `<div class="lane head"><span></span><span>Path</span><span>Share</span><span style="text-align:right">Mb/s avg</span>
+      <span style="text-align:right">OK</span><span style="text-align:right">Retry</span><span style="text-align:right">Fail</span><span style="text-align:right">ms/chunk</span></div>` +
+    run.sources.map((s, k) => { const p = run.paths[s], c = HUES[k % HUES.length], sh = 100 * p.wire / tot;
+      return `<div class="lane"><span class="sw" style="background:${c}"></span>
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="pk">${mini(p.kind)}</span><b style="font-weight:600">${esc(p.interface || KIND_WORD[p.kind])}</b> <span class="mono dim" style="font-size:12px">${esc(p.source || s)} → ${esc(p.destination || '')}:${esc(p.port || '')}</span></span>
+        <span class="share"><span class="meter"><i style="width:${sh}%;background:${c}"></i></span><span class="mono" style="width:44px;text-align:right">${fmt(sh, 0)}%</span></span>
+        <span class="num">${fmt(mbps(p.bytes, run.result?.transfer_seconds || el))}</span><span class="num">${p.blocks_ok}</span><span class="num">${p.retries}</span>
+        <span class="num" style="${p.blocks_failed ? 'color:var(--coral)' : ''}">${p.blocks_failed}</span><span class="num">${fmt(p.chunk_ms_mean, 1)}</span></div>`; }).join('');
+  renderVerdict(run);
+}
+
+function renderVerdict(run){
+  const r = run.result;
+  if (!r) { $('verdict').innerHTML = run.error ? `<div class="verdict"><div class="line"><span class="chip bad">✕ Error</span>${esc(run.error)}</div></div>` : ''; return; }
+  let lines = [];
+  if (r.success) lines.push(`<div class="line"><span class="chip ok">✓ Verified</span><span>${human(r.verified_bytes)} · every block matched its SHA-256 · ${fmt(r.duration_seconds, 2)} s</span></div>`);
+  else if (r.cancelled) lines.push(`<div class="line"><span class="chip off">◼ Cancelled</span><span>${human(r.verified_bytes)} of ${human(r.requested_bytes)} verified before cancel</span></div>`);
+  else lines.push(`<div class="line"><span class="chip bad">✕ ${r.blocks_failed} blocks failed</span><span>${human(r.verified_bytes)} of ${human(r.requested_bytes)} verified${r.failures?.[0] ? ' · ' + esc(r.failures[0].error) : ''}</span></div>`);
+  const ev = r.multipath_evidence || {verdict:'unavailable',status:'NOT YET VERIFIED',detail:''};
+  $('proofStatus').textContent=ev.status; $('proofStatus').className='chip '+(ev.verdict==='confirmed'?'ok':ev.verdict==='failed'?'bad':'off');
+  $('proofSummary').textContent=ev.detail;
+  const evChip = {confirmed:'<span class="chip ok">DUAL PATH PROVEN</span>', single:'<span class="chip sig">SINGLE PATH ONLY</span>',
+    none:'<span class="chip off">NOT YET VERIFIED</span>', unavailable:'<span class="chip off">NOT YET VERIFIED</span>',failed:'<span class="chip bad">TEST FAILED</span>'}[ev.verdict];
+  const deltas = Object.entries(r.adapter_counters_delta || {}).filter(([, d]) => d.rx >= 65536).sort((a, b) => b[1].rx - a[1].rx).slice(0, 4)
+    .map(([n, d]) => `<span class="ad">${esc(n)} rx ${human(d.rx)}</span>`).join('<span class="faint">·</span>');
+  lines.push(`<div class="line">${evChip}<span>${esc(ev.detail)}</span>${deltas}</div>`);
+  if (r.loopback) lines.push(`<div class="line"><span class="chip sim">▲ Loopback</span><span class="dim">Functional smoke test. Numbers are not a network measurement.</span></div>`);
+  const su = S.suite;
+  if (su && su.done && su.comparison?.valid && su.results.every(x=>x.success) && su.results.length === su.total && su.total >= 3) {
+    const singles = su.results.slice(0, -1), all = su.results[su.results.length - 1];
+    const best = singles.reduce((a, b) => b.goodput_mbps > a.goodput_mbps ? b : a);
+    const gain = best.goodput_mbps > 0 ? 100 * (all.goodput_mbps / best.goodput_mbps - 1) : 0;
+    const chip = gain >= 10 ? `<span class="chip ok">▲ +${fmt(gain, 0)}% combined</span>` : gain <= -5 ? `<span class="chip bad">▼ ${fmt(gain, 0)}% combined</span>` : `<span class="chip off">≈ ${gain >= 0 ? '+' : ''}${fmt(gain, 0)}% combined</span>`;
+    lines.push(`<div class="line">${chip}<span>All paths together <b class="mono">${fmt(all.goodput_mbps)} Mb/s</b> vs best single path <b class="mono">${fmt(best.goodput_mbps)} Mb/s</b> <span class="dim">(${esc(best.label.split(' · ').pop())})</span></span></div>`);
+  }
+  if (r.inference) {
+    const l=r.inference.latency;
+    lines.push(`<div class="line"><span class="chip sig">Barriers ${r.inference.rounds_complete}/${r.inference.rounds_requested}</span><span>Median ${fmt(l.p50_ms,2)} ms · p95 ${fmt(l.p95_ms,2)} ms · p99 ${fmt(l.p99_ms,2)} ms · jitter ${fmt(l.jitter_ms,2)} ms</span></div>`);
+  }
+  lines.push(`<div class="line dim">Transfer ${fmt(r.transfer_seconds,2)} s · total including evidence ${fmt(r.duration_seconds,2)} s · process CPU ${fmt(r.cpu_process_percent_one_core)}% of one core · ${r.application_streams} application paths</div>`);
+  const details=Object.entries(r.paths||{}).map(([key,p])=>`<div class="note"><b>${esc(key)}</b>: intended if ${esc(p.intended_interface_index??'?')} · route before/after ${esc(p.route_before?.interface_index??'?')}/${esc(p.route_after?.interface_index??'?')} · observed physical interface ${esc(p.observed_physical_interface||'unproven')}<br>${esc(Object.entries(p.physical_checks||{}).map(([k,v])=>k+': '+(v?'pass':'unproven')).join(' · '))}</div>`).join('');
+  lines.push(`<details><summary>Physical adapter evidence</summary>${details}<div class="note">Counters include unrelated traffic. Proof also requires socket constraints, stable routes and endpoint receipts. No upstream link independence or aggregation claim.</div></details>`);
+  $('verdict').innerHTML = `<div class="verdict">${lines.join('')}</div>`;
+}
+
+/* ---------- latency ---------- */
+function renderLatency(){
+  const L = S.latency;
+  $('latPlate').hidden = !L;
+  if (!L) return;
+  $('latChip').innerHTML = L.state === 'running' ? '<span class="chip run"><span class="g">◐</span> Probing</span>'
+    : L.state === 'done' ? '<span class="chip ok">✓ Done</span>' : '<span class="chip bad">✕ Failed</span>';
+  const rows = L.results || [];
+  const max = Math.max(0.001, ...rows.filter(r => r.ok).map(r => r.p95_ms));
+  $('latTable').innerHTML = `<tr><th>Path</th><th>p50</th><th>p95</th><th>min</th><th>max</th><th>Jitter</th><th>Lost</th><th>p50 · p95</th></tr>` +
+    rows.map(r => { const c = hueOf(r.source) || '#B3BBC4';
+      if (!r.ok) return `<tr><td><span class="pk">${mini(pathKind(r.source))}</span>${esc(pathName(r.source))}</td><td colspan="7" style="color:var(--coral);text-align:left">✕ ${esc(r.error || 'no replies')}</td></tr>`;
+      return `<tr><td><span class="pk">${mini(pathKind(r.source))}</span><span style="font-family:var(--sans)">${esc(pathName(r.source))}</span> <span class="dim" style="font-size:12px">${esc(r.source)}</span></td>
+        <td>${fmt(r.p50_ms, 2)}</td><td>${fmt(r.p95_ms, 2)}</td><td>${fmt(r.min_ms, 2)}</td><td>${fmt(r.max_ms, 2)}</td><td>${fmt(r.jitter_ms, 2)}</td>
+        <td style="${r.lost ? 'color:var(--coral)' : ''}">${r.lost}</td>
+        <td class="bar"><div class="meter" style="position:relative"><i style="width:${100 * r.p95_ms / max}%;background:${c};opacity:.35;position:absolute"></i><i style="width:${100 * r.p50_ms / max}%;background:${c};position:absolute"></i></div></td></tr>`; }).join('') +
+    (L.state === 'running' ? `<tr><td colspan="8" class="dim" style="text-align:left;font-family:var(--sans)">◐ probing ${(selected || []).length - rows.length} more path(s)…</td></tr>` : '');
+}
+
+/* ---------- evidence log ---------- */
+let RUNS = [], openRow = null;
+async function loadRuns(){
+  try { const j = await api('/api/runs'); RUNS = j.runs; $('logDir').textContent = j.dir; renderLog(); } catch {}
+}
+function renderLog(){
+  const t = $('log');
+  if (!RUNS.length) { t.innerHTML = `<tr><td class="empty-log">No saved runs yet. Every dashboard run is saved here as JSON evidence.</td></tr>`; return; }
+  const max = Math.max(1, ...RUNS.filter(r => r.kind === 'transfer').map(r => r.goodput_mbps || 0));
+  t.innerHTML = `<tr><th>When</th><th>Label</th><th>Paths</th><th>Strategy</th><th style="text-align:right">Size</th><th>Goodput</th><th>Integrity</th><th>Physical paths</th></tr>` +
+    RUNS.map((r, i) => {
+      const when = r.started_at ? new Date(r.started_at).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}) : r.file.slice(0, 15);
+      if (r.kind === 'latency') {
+        return `<tr class="r" data-i="${i}"><td class="mono dim" style="white-space:nowrap">${esc(when)}</td><td>${esc(r.label || 'latency')}</td>
+          <td>${(r.results || []).map(x => `<span class="pk">${mini(pathKind(x.source))}${esc(x.source)}</span>`).join('')}</td><td class="dim">latency</td><td></td>
+          <td class="mono" colspan="2">${(r.results || []).map(x => x.ok ? `p50 ${fmt(x.p50_ms, 2)} ms` : '✕').join(' · ')}</td><td></td></tr>` + detailRow(r, i);
+      }
+      const integ = r.success ? '<span class="chip ok">✓ Verified</span>' : r.blocks_failed ? `<span class="chip bad">✕ ${r.blocks_failed} failed</span>` : '<span class="chip off">◼ Incomplete</span>';
+      const ev = {confirmed:'<span class="chip ok">DUAL PATH PROVEN</span>', single:'<span class="chip sig">SINGLE PATH ONLY</span>', none:'<span class="chip off">◇ None</span>', unavailable:'<span class="chip off">NOT YET VERIFIED</span>',failed:'<span class="chip bad">TEST FAILED</span>'}[r.evidence] || '<span class="chip off">— n/a</span>';
+      return `<tr class="r" data-i="${i}"><td class="mono dim" style="white-space:nowrap">${esc(when)}</td>
+        <td>${esc(r.label || '—')} <a class="mono" href="/api/evidence?file=${encodeURIComponent(r.file)}" download onclick="event.stopPropagation()">JSON ↗</a> ${r.loopback ? '<span class="chip sim" style="margin-left:6px">▲ Loopback</span>' : ''}</td>
+        <td>${(r.sources || []).map(s => `<span class="pk">${mini((r.paths[s] || {}).kind || pathKind(s))}${esc(s)}</span>`).join('')}</td>
+        <td class="dim">${esc(r.strategy || '')}</td><td class="num">${human(r.requested_bytes)}</td>
+        <td><div class="gp"><span class="meter"><i style="width:${100 * (r.goodput_mbps || 0) / max}%"></i></span><span class="mono" style="min-width:86px;text-align:right">${fmt(r.goodput_mbps)} Mb/s</span></div></td>
+        <td>${integ}</td><td>${ev}</td></tr>` + detailRow(r, i);
+    }).join('');
+  t.querySelectorAll('tr.r').forEach(tr => tr.addEventListener('click', () => { const i = +tr.dataset.i; openRow = openRow === i ? null : i; renderLog(); }));
+}
+function detailRow(r, i){
+  if (openRow !== i) return '';
+  if (r.kind === 'latency') return `<tr class="detail"><td colspan="8"><div class="dg">${(r.results || []).map(x => `<div class="dc"><b>${esc(x.source)}</b>
+    <dl class="kv" style="margin-top:6px"><dt>p50 / p95</dt><dd>${fmt(x.p50_ms, 2)} / ${fmt(x.p95_ms, 2)} ms</dd><dt>min / max</dt><dd>${fmt(x.min_ms, 2)} / ${fmt(x.max_ms, 2)} ms</dd>
+    <dt>jitter</dt><dd>${fmt(x.jitter_ms, 2)} ms</dd><dt>lost</dt><dd>${x.lost}/${x.count}</dd></dl></div>`).join('')}</div><div class="note mono">${esc(r.file)} · ${esc(r.target)}</div></td></tr>`;
+  return `<tr class="detail"><td colspan="8"><div class="dg">${(r.sources || []).map(s => { const p = r.paths[s] || {};
+    return `<div class="dc"><span class="pk">${mini(p.kind)}</span><b>${esc(p.interface || s)}</b> <span class="mono dim">${esc(s)}</span>
+      <dl class="kv" style="margin-top:6px"><dt>Moved</dt><dd>${human(p.bytes)} · ${fmt(100 * p.bytes / (r.verified_bytes || 1), 0)}%</dd>
+      <dt>Goodput</dt><dd>${fmt(p.goodput_mbps)} Mb/s</dd><dt>Blocks ok / retry / fail</dt><dd>${p.blocks_ok} / ${p.retries} / ${p.blocks_failed}</dd>
+      <dt>ms/chunk min · avg · max</dt><dd>${p.chunk_seconds_min != null ? fmt(p.chunk_seconds_min * 1000, 0) + ' · ' + fmt(p.chunk_seconds_mean * 1000, 0) + ' · ' + fmt(p.chunk_seconds_max * 1000, 0) : '—'}</dd></dl></div>`; }).join('')}</div>
+    <div class="note mono">${esc(r.file)} · ${esc(r.target)} · ${fmt(r.duration_seconds, 2)} s · v${esc(r.version || '?')}</div></td></tr>`;
+}
+
+/* ---------- actions ---------- */
+async function act(fn){ showErr(''); try { await fn(); await poll(true); } catch (e) { showErr(e.message); } }
+$('runBtn').addEventListener('click', () => act(() => api('/api/bench', cfg())));
+$('suiteBtn').addEventListener('click', () => act(() => api('/api/suite', cfg())));
+$('latBtn').addEventListener('click', () => act(() => api('/api/latency', cfg())));
+$('cancelBtn').addEventListener('click', () => act(() => api('/api/cancel', {})));
+$('rescan').addEventListener('click', () => act(() => api('/api/rescan', {})));
+$('logRefresh').addEventListener('click', loadRuns);
+const addAddr = () => {
+  const a = $('addAddr').value.trim();
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(a) || a.split('.').some(n => +n > 255)) { showErr('Not an IPv4 address: ' + a); return; }
+  showErr('');
+  if (!extra.includes(a) && !(S.paths || []).some(p => p.address === a)) extra.push(a);
+  if (!selected.includes(a)) selected.push(a);
+  store.set('extra', extra); store.set('r1.selected', selected); $('addAddr').value = ''; renderPaths(); renderStatic();
+};
+$('addBtn').addEventListener('click', addAddr);
+$('addAddr').addEventListener('keydown', e => { if (e.key === 'Enter') addAddr(); });
+$('srvBtn').addEventListener('click', () => act(() => S.server.running ? api('/api/server/stop', {})
+  : api('/api/server/start', {mib:+$('srvMib').value,endpoints:[$('srvBind').value,$('srvBind2').value].filter(Boolean).map(address=>({address,port:+$('srvPort').value}))})));
+$('peerBtn').addEventListener('click', () => act(async () => {
+  $('peer').textContent='Checking explicit endpoint pairs…';
+  const result=await api('/api/peer',cfg());
+  $('peer').innerHTML=result.paths.map(p=>`<div class="peer"><span class="chip ${p.peer.error?'bad':'sig'}">${p.peer.error?'Unreachable':'Endpoint reachable'}</span><span>${esc(p.source)} → ${esc(p.destination)} · route if ${esc(p.route.interface_index??'unproven')} · ${esc(p.peer.error||p.peer.hostname)}. Physical proof requires a completed benchmark.</span></div>`).join('');
+}));
+$('exitBtn').addEventListener('click', async()=>{try{await api('/api/shutdown',{});clearTimeout(timer);$('proofSummary').textContent='Application stopped. Owned listeners and active tests are closing.';}catch(e){showErr(e.message);}});
+
+/* ---------- poll loop ---------- */
+let polling = false, timer = null;
+async function poll(force){
+  if (polling && !force) return; polling = true;
+  try {
+    const since = S?.run && runCache.id === S.run.id ? runCache.next : 0;
+    const s = await api('/api/state?since=' + since);
+    if (s.run) {
+      if (runCache.id !== s.run.id) runCache = {id:s.run.id, samples:[], next:0};
+      const start = s.run.sample_index - s.run.samples.length;
+      if (start === 0) runCache.samples = s.run.samples.slice();
+      else if (start === runCache.samples.length) runCache.samples.push(...s.run.samples);
+      runCache.next = start <= runCache.samples.length ? runCache.samples.length : 0;
+    }
+    const pathsChanged = !S || JSON.stringify(S.paths) !== JSON.stringify(s.paths) || JSON.stringify(S.latency) !== JSON.stringify(s.latency);
+    S = s;
+    if (pathsChanged) renderPaths();
+    renderStatic(); renderServer(); renderLive(); renderLatency();
+    if (s.last_saved && s.last_saved !== lastSaved) { lastSaved = s.last_saved; loadRuns(); }
+  } catch (e) {
+    $('busyChip').innerHTML = '<span class="chip bad">✕ Dashboard offline</span>';
+  } finally {
+    polling = false;
+    clearTimeout(timer);
+    timer = setTimeout(poll, S && (S.busy || S.server.running) ? 400 : 2000);
+  }
+}
+window.addEventListener('resize', () => S && renderLive());
+poll(); loadRuns();
+})();
+</script>
+</body>
+</html>

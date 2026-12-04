@@ -1,0 +1,141 @@
+{
+  "version": "1.7.0-collective-r2",
+  "bind": "127.0.0.1",
+  "port": 8828,
+  "dataDir": "data",
+  "workDir": "work",
+  "endpointHandoff": {},
+  "ascensionProfiles": {},
+  "fleet": [],
+  "agents": [],
+  "limits": {
+    "maxMessagesPerConversation": 80,
+    "maxTurnsPerAgent": 5,
+    "maxTurnsPerConversation": 24,
+    "maxMessagesPerTurn": 2,
+    "maxDelegationDepth": 0,
+    "maxContentChars": 12000,
+    "maxArtifactBytes": 262144,
+    "maxPromptChars": 26000,
+    "contextPolicy": "per-agent",
+    "sharedContextTokens": 4096,
+    "charsPerToken": 3,
+    "promptOverheadTokens": 128,
+    "transcriptWindow": 12,
+    "transcriptClipChars": 480,
+    "turnTimeoutMs": 300000,
+    "maxToolSteps": 4,
+    "maxToolCallsPerStep": 3,
+    "maxWriteBytes": 65536,
+    "maxArtifactPreviewBytes": 16384,
+    "defaultCommandTimeoutS": 30,
+    "toolTimeoutMs": 120000,
+    "maxToolResultChars": 1200
+  },
+  "approvals": {
+    "externalAgentFirstTurn": true,
+    "artifactExecution": true
+  },
+  "collaborative": {
+    "modes": [
+      "intro",
+      "peer",
+      "auto"
+    ],
+    "probeTimeoutMs": 4000,
+    "maxParticipantsPerRun": 6,
+    "briefChars": 1600,
+    "auto": {
+      "enabled": true,
+      "requiresLabsRoom": true,
+      "maxTurnsPerRun": 10,
+      "maxTurnsPerAgentPerRun": 4,
+      "maxTasksPerCoordinatorTurn": 4,
+      "maxTaskDepth": 1,
+      "maxQueue": 8,
+      "concurrency": 3,
+      "maxCoordinatorAssemblies": 1,
+      "maxRetriesPerAgentPerRun": 1,
+      "maxObjectiveChars": 1600,
+      "note": "Peer-scheduled turns only. Each turn is bounded by its node's request timeout; commands need one approval per call.",
+      "maxTurnWallMs": 0,
+      "progressIntervalMs": 900
+    }
+  },
+  "adapters": {
+    "local-openai": {
+      "temperature": 0.3,
+      "maxTokens": 600,
+      "timeoutMs": 240000,
+      "tools": true
+    },
+    "cc-task": {
+      "maxTokens": 1536,
+      "timeoutMs": 300000
+    },
+    "grok-cli": {
+      "args": [
+        "--max-turns",
+        "2",
+        "--no-subagents",
+        "--disable-web-search",
+        "--no-memory",
+        "--output-format",
+        "json"
+      ]
+    }
+  },
+  "execution": {
+    "python": null,
+    "timeoutMs": 20000
+  },
+  "tools": {
+    "enabled": true,
+    "scratchRoot": "scratch",
+    "projectScratch": true,
+    "artifactSharing": "conversation",
+    "approvedExecution": true,
+    "note": "Private scratch per agent per project (conversation): scratch/<cnv_id>/<agent>. Older scratch/<agent> folders are left on disk untouched. Shared artifacts per conversation, every mutating call gated.",
+    "labs": {
+      "enabled": true,
+      "autoCreateInScratch": true,
+      "gateOverwrite": true,
+      "note": "A conversation opened with mode \"labs\" authorizes ordinary creation of NEW files in each participant's own scratch workspace without a per-call approval. Overwriting any existing file, shell.run, python.run and anything outside the workspace stay gated."
+    }
+  },
+  "identityPolicy": {
+    "note": "An agent is its identity: id, name, role, instructions, tool profile and authority. The model it is served by, its endpoint, its reply reserve and its hardware facts are assignments recorded beside that identity and may change independently, without renaming the agent or rewriting its role.",
+    "identityFields": [
+      "id",
+      "name",
+      "role",
+      "instructions",
+      "allowDelegation"
+    ],
+    "assignableFields": [
+      "model",
+      "profileId",
+      "endpoint",
+      "adapter",
+      "maxTokens",
+      "contextLimit",
+      "tools",
+      "authority",
+      "modelAssignment"
+    ],
+    "hardwareFields": [
+      "hardware",
+      "hardwareStatus",
+      "hardwareNote",
+      "hardwareVerifiedAt"
+    ],
+    "modelSwitchRule": "Never substitute a model silently. A different model is a recorded modelAssignment change; when the intended model cannot produce the structured tool calls this dispatcher needs, the limitation is reported as found and the assignment stays as configured.",
+    "toolProtocolRule": "Tools reach a model only through the structured action adapter (OpenAI tools / tool_calls). A model or endpoint that cannot emit that structure is reported, not emulated by parsing prose."
+  },
+  "workInstance": "Public Edition instance: rooms, turns and operator-gated tools on this computer's own data directory. It starts nothing and reads no historical store.",
+  "capabilities": {},
+  "instance": {
+    "note": "AI NATION Public Edition \u00b7 Collective, written by nation.py for this installation."
+  },
+  "fleetNotes": {}
+}

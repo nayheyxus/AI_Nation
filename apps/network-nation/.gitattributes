@@ -1,0 +1,3 @@
+# The engine ships byte-for-byte as accepted: no end-of-line conversion on commit or export.
+*.py -text
+*.html -text

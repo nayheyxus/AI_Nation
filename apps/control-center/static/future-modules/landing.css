@@ -1,0 +1,54 @@
+/* AI NATION LABS — landing. Four tiles, four personalities, one product. */
+.labs-landing { --wr-red: #c4473a; --wr-paper: #d9d0b8; }
+.labs-landing main { gap: 18px; }
+.labs-landing .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; padding: 18px 4px 4px; border-bottom: 1px solid #1f2022; padding-bottom: 16px; }
+.labs-landing .hero-h { font: 700 76px/0.85 var(--eng); font-stretch: condensed; letter-spacing: .06em; margin: 6px 0 10px; }
+.labs-landing .hero-p { max-width: 64ch; color: var(--ink2); font-size: 14px; }
+.labs-landing .hero-p b { color: var(--ink); font-weight: 600; }
+.labs-landing .roles { display: flex; gap: 0; margin: 0; border: 1px solid #2c2d30; border-radius: 3px; }
+.labs-landing .roles div { padding: 8px 12px; border-right: 1px solid #2c2d30; }
+.labs-landing .roles div:last-child { border-right: 0; }
+.labs-landing .roles dt { font: 700 10px var(--eng); font-stretch: condensed; letter-spacing: .16em; color: var(--ink2); }
+.labs-landing .roles dd { margin: 2px 0 0; font: 11px var(--mono); color: var(--ink3); }
+.labs-landing .roles .cur dt { color: var(--ink); } .labs-landing .roles .cur { background: #1a1b1d; }
+
+.labs-landing .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.labs-landing .tile { position: relative; background: var(--fp); border: 1px solid var(--edge); border-top-color: var(--edge-hi); border-radius: 3px; display: flex; flex-direction: column; min-width: 0;
+  --t: var(--ink); }
+.labs-landing .tile::before { content: ""; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 3px; background: var(--t); border-radius: 0 2px 2px 0; }
+.labs-landing .tile-model-forge { --t: var(--amber); }
+.labs-landing .tile-re-lab { --t: var(--blue); }
+.labs-landing .tile-nation-scout { --t: var(--sage); }
+.labs-landing .tile-war-room { --t: var(--wr-red); background: #19190f linear-gradient(transparent, transparent); background-color: #17170f; border-color: #33321f; border-top-color: #474530; }
+.labs-landing .tile-a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 46%); grid-template-areas: "plate motif" "name motif" "tag motif"; gap: 2px 16px;
+  text-decoration: none; padding: 16px 16px 12px 18px; border-bottom: 1px solid #000; border-radius: 3px 3px 0 0; }
+.labs-landing .tile-a:hover .tile-name { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--t); }
+.labs-landing .tile-a:focus-visible { outline-offset: -3px; }
+.labs-landing .tile-plate { grid-area: plate; display: flex; align-items: center; gap: 8px; }
+.labs-landing .tile-key { font: 600 10px var(--mono); color: var(--ink3); border: 1px solid #3a3b3f; border-radius: 2px; padding: 0 4px; }
+.labs-landing .tile-name { grid-area: name; font: 700 40px/0.95 var(--eng); font-stretch: condensed; letter-spacing: .03em; color: var(--ink); margin-top: 6px; }
+.labs-landing .tile-tag { grid-area: tag; font-size: 14px; color: var(--t); margin-top: 6px; }
+.labs-landing .tile-motif { grid-area: motif; align-self: center; color: var(--ink2); }
+.labs-landing .motif { width: 100%; height: auto; display: block; overflow: visible; }
+.labs-landing .motif .m-t { font: 9px var(--mono); fill: var(--ink3); }
+.labs-landing .motif .m-vs { font: 700 13px var(--eng); letter-spacing: .1em; fill: var(--wr-paper); }
+.labs-landing .motif .m-stamp { font: 700 11px var(--eng); letter-spacing: .18em; fill: var(--wr-red); }
+.labs-landing .tile-why { padding: 10px 16px 0 18px; color: var(--ink2); font-size: 13px; }
+.labs-landing .tile-why .silk { margin-right: 6px; }
+.labs-landing .tile-status { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; padding: 10px 16px 14px 18px; align-items: center; margin-top: auto; }
+.labs-landing .tile-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.labs-landing .tile-stage, .labs-landing .tile-fact { grid-column: 2; font-size: 11.5px; color: var(--ink3); }
+.labs-landing .tile-fact { color: var(--ink2); }
+.labs-landing .tile-war-room .tile-name { font-family: "Stencil", var(--eng); letter-spacing: .08em; }
+.labs-landing .tile-war-room .tile-tag { font-family: "Courier New", "Nimbus Mono PS", Courier, monospace; color: var(--wr-paper); font-size: 13.5px; }
+
+@media (max-width: 1100px) { .labs-landing .tiles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .labs-landing .hero { grid-template-columns: minmax(0, 1fr); }
+  .labs-landing .hero-h { font-size: 54px; }
+  .labs-landing .roles { flex-wrap: wrap; }
+  .labs-landing .tile-a { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plate" "name" "tag" "motif"; }
+  .labs-landing .tile-motif { max-width: 300px; margin-top: 10px; }
+  .labs-landing .tile-status { grid-template-columns: minmax(0, 1fr); }
+  .labs-landing .tile-stage, .labs-landing .tile-fact { grid-column: 1; }
+}

@@ -1,0 +1,87 @@
+/* Doctor inherits North Star Phase 1. Geometry is local; type, rhythm,
+   radii and palette come from the existing contract. Color denotes status. */
+.doctor-entry { margin: var(--sp-2) 0; width: 100%; font-family: var(--sans); font-size: var(--t-sm); letter-spacing: var(--track-label); }
+.doctor-dialog { color: var(--ink); background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-card); width: min(740px, calc(100vw - 2 * var(--sp-2))); max-height: calc(100dvh - 2 * var(--sp-4)); padding: 0; font-family: var(--sans); font-size: var(--t-md); letter-spacing: var(--track-0); }
+.doctor-dialog::backdrop { background: color-mix(in srgb, var(--bg2) 85%, transparent); }
+.doctor-header { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4); border-bottom: 1px solid var(--line); }
+.doctor-header > div:not(.doctor-mascot) { min-width: 0; }
+.doctor-mascot { position: relative; flex: 0 0 64px; height: 64px; }
+.doctor-mascot img { width: 64px; height: 64px; object-fit: contain; }
+.doctor-mascot span { position: absolute; bottom: calc(-1 * var(--sp-0)); right: calc(-1 * var(--sp-0)); background: var(--panel); border-radius: var(--r-ctl); font-size: var(--t-xl); }
+.doctor-title { font-family: var(--sans); font-size: var(--t-lg); font-weight: 700; letter-spacing: var(--track-label); }
+.doctor-subtitle { margin-top: var(--sp-1); color: var(--ink-dim); font-size: var(--t-md); }
+.doctor-header .btn { margin-left: auto; flex-shrink: 0; }
+.doctor-toolbar { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.doctor-toolbar p { margin: 0; color: var(--ink-dim); font-size: var(--t-sm); }
+.doctor-toolbar .btn { flex-shrink: 0; }
+.doctor-run-hint, .doctor-read-hint { display: block; }
+#doctor-report { padding: var(--sp-4); }
+.doctor-eyebrow { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim); letter-spacing: var(--track-eyebrow); margin: 0 0 var(--sp-2); }
+.doctor-overview h2 { font-family: var(--sans); font-size: var(--t-2xl); font-weight: 500; line-height: 1.2; letter-spacing: var(--track-0); margin: 0 0 var(--sp-3); }
+.doctor-counts { font-size: var(--t-sm); margin: 0 0 var(--sp-2); }
+.doctor-counts span { padding: 0 var(--sp-1); color: var(--faint); }
+.doctor-time { font-size: var(--t-xs); line-height: 1.6; color: var(--ink-dim); overflow-wrap: anywhere; margin: 0 0 var(--sp-4); }
+.doctor-time time { font-family: var(--mono); }
+.doctor-findings { display: grid; gap: var(--sp-2); }
+.doctor-finding { border: 1px solid var(--line); border-left: var(--w-edge) solid var(--blue); background: var(--panel2); border-radius: var(--r-card); padding: var(--sp-3); overflow-wrap: anywhere; }
+.doctor-high { border-left-color: var(--red); }
+.doctor-warning { border-left-color: var(--amber); }
+.doctor-finding-top { display: flex; gap: var(--sp-3); font-size: var(--t-xs); color: var(--ink-dim); }
+.doctor-finding-top > span:last-child { font-family: var(--mono); }
+.doctor-severity { color: var(--blue); }
+.doctor-high .doctor-severity { color: var(--red); }
+.doctor-warning .doctor-severity { color: var(--amber); }
+.doctor-finding h3 { margin: var(--sp-2) 0; font-family: var(--sans); font-size: var(--t-lg); font-weight: 600; line-height: 1.4; color: var(--ink); letter-spacing: var(--track-0); }
+.doctor-next { margin: 0 0 var(--sp-2); line-height: 1.6; font-size: var(--t-md); }
+.doctor-next span { color: var(--ink-dim); }
+.doctor-dialog summary { cursor: pointer; color: var(--ink-dim); font-size: var(--t-sm); }
+.doctor-dialog details p, .doctor-dialog details li { font-size: var(--t-sm); line-height: 1.6; color: var(--ink-dim); }
+.doctor-dialog details ul { padding-left: var(--sp-4); }
+.doctor-dialog code { color: var(--ink-dim); font-family: var(--mono); font-size: var(--t-xs); }
+.doctor-coverage strong, .doctor-coverage time { font-family: var(--mono); }
+.doctor-coverage { margin-top: var(--sp-4); border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+.doctor-notes > summary { padding: var(--sp-2) 0; }
+.doctor-clear { color: var(--green); line-height: 1.6; }
+.doctor-read-error { line-height: 1.7; color: var(--amber); }
+.doctor-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: var(--sp-0); }
+.doctor-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 520px) {
+  .doctor-header, #doctor-report { padding: var(--sp-3); }
+  .doctor-toolbar { padding: var(--sp-2) var(--sp-3); }
+  .doctor-title { font-size: var(--t-md); }
+  .doctor-subtitle { font-size: var(--t-xs); }
+  .doctor-mascot { flex-basis: 44px; height: 44px; }
+  .doctor-mascot img { width: 44px; height: 44px; }
+  .doctor-counts { font-size: var(--t-xs); }
+  .doctor-counts span { padding: 0 var(--sp-0); }
+}
+
+/* ===================== PHASE 2 — conformance =============================
+   Doctor already conformed to Phase 1 and, on two points, was ahead of the rest
+   of the product: it used --accent for focus (--blue is a status role) and it
+   already carried severity as GLYPH + WORD ("! HIGH", "△ WARNING", "i INFO"),
+   which is the status-word contract Phase 2 is imposing everywhere else.
+   Both are now the product-wide rule. Doctor keeps them unchanged and its own
+   guard already enforces them, so nothing is restated here.
+
+   What changes here is presentation only. Diagnosis behaviour, evidence
+   handling and API semantics are untouched: still diagnosis-only, read-only,
+   cached/passive, recommendations only, no probes, no HEAL control. */
+
+/* READ AGAIN is the primary verb of this dialog; CLOSE stays ghost.
+   Scope primary treatment to :enabled so a later/equal-specificity toolbar rule
+   cannot outrank the product disabled contract while READ AGAIN is busy. */
+.doctor-toolbar .btn:enabled { border-color: var(--ink); color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 12%, var(--panel)); }
+.doctor-toolbar .btn:hover:enabled { background: color-mix(in srgb, var(--ink) 20%, var(--panel)); }
+.doctor-toolbar .doctor-read:enabled { border-color: var(--line2); background: var(--panel); }
+.doctor-toolbar .doctor-read:hover:enabled { background: var(--panel2); }
+.doctor-toolbar .btn:disabled,
+.doctor-toolbar .btn:disabled:hover,
+.doctor-toolbar .btn:disabled:active {
+  opacity: 1;
+  background: var(--panel2);
+  border-color: var(--line);
+  color: var(--faint);
+  cursor: not-allowed;
+}

@@ -1,0 +1,13 @@
+#model-molding { margin: 14px 0; border-top: 1px solid var(--line); padding-top: 14px; }
+#model-molding h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+#model-molding h4 { font-size: 13px; margin: 18px 0 8px; }
+#model-molding label { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+#model-molding select, #model-molding input[type="password"], #model-molding textarea { max-width: 100%; padding: 8px; color: inherit; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+#model-molding textarea { width: min(620px, 100%); min-height: 60px; }
+#model-molding pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 380px; overflow: auto; font-size: 12px; padding: 10px; }
+#model-molding details { margin: 10px 0; }
+#model-molding summary { cursor: pointer; font-size: 13px; }
+#model-molding .mm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+#model-molding .mm-note { font-size: 12px; color: var(--ink-dim); line-height: 1.5; }
+#model-molding :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#mm-message { min-height: 1.5em; white-space: pre-wrap; }

@@ -1,0 +1,431 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Check Id",
+          "type": "string"
+        },
+        "attribute": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Attribute",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "ADD",
+            "REMOVE",
+            "CHANGE",
+            "NO_CHANGE"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected"
+        },
+        "display_expected": {
+          "maxLength": 1000,
+          "title": "Display Expected",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "check_id",
+        "attribute",
+        "label",
+        "action",
+        "expected",
+        "display_expected",
+        "required"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Customer": {
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "account_number": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Account Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_name",
+        "account_number"
+      ],
+      "title": "Customer",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Attribute",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "UNAVAILABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "display": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Display"
+        },
+        "source_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "status",
+        "value",
+        "display",
+        "source_id"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 4000,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "source_id"
+      ],
+      "title": "Note",
+      "type": "object"
+    },
+    "Service": {
+      "additionalProperties": false,
+      "properties": {
+        "service_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Service Id",
+          "type": "string"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address"
+        }
+      },
+      "required": [
+        "service_id",
+        "address"
+      ],
+      "title": "Service",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "kind": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "As Of"
+        },
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "writes": {
+          "const": false,
+          "title": "Writes",
+          "type": "boolean"
+        },
+        "max_age_hours": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "gt": 0,
+              "le": 87600
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Age Hours"
+        }
+      },
+      "required": [
+        "source_id",
+        "label",
+        "kind",
+        "as_of",
+        "available",
+        "writes"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "WorkItem": {
+      "additionalProperties": false,
+      "properties": {
+        "work_item_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Work Item Id",
+          "type": "string"
+        },
+        "work_order_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Work Order Id",
+          "type": "string"
+        },
+        "type": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "customer": {
+          "$ref": "#/$defs/Customer"
+        },
+        "service": {
+          "$ref": "#/$defs/Service"
+        },
+        "requested_at": {
+          "title": "Requested At",
+          "type": "string"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completed At"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/Note"
+          },
+          "maxItems": 100,
+          "title": "Notes",
+          "type": "array"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        },
+        "actual": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "maxItems": 100,
+          "title": "Actual",
+          "type": "array"
+        }
+      },
+      "required": [
+        "work_item_id",
+        "work_order_id",
+        "type",
+        "title",
+        "customer",
+        "service",
+        "requested_at",
+        "completed_at",
+        "notes",
+        "checks",
+        "actual"
+      ],
+      "title": "WorkItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "REPLICANT SNAPSHOT v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "batch_id": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "source_label": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Source Label",
+      "type": "string"
+    },
+    "as_of": {
+      "title": "As Of",
+      "type": "string"
+    },
+    "writes": {
+      "const": false,
+      "title": "Writes",
+      "type": "boolean"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "work_items": {
+      "items": {
+        "$ref": "#/$defs/WorkItem"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Work Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "batch_id",
+    "label",
+    "source_label",
+    "as_of",
+    "writes",
+    "sources",
+    "work_items"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

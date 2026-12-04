@@ -1,62 +1,86 @@
 # Roadmap
 
-Frontier is the public console. The Blackfrost Collection publishes experiments that can be run independently.
+AI NATION is a whole ecosystem, and this public edition ships the part that is
+portable today. The categories below are kept apart on purpose: what this release
+does, what comes next, what is experimental, and what is deliberately refused.
 
-## Released — supported in Frontier Foundation Alpha (v0.1.0-alpha)
+Nothing in "next" or "experimental" is installed, imported, depended on, or
+required to start.
 
-| Capability | Command | State |
-|---|---|---|
-| One canonical configuration for the whole installation | `init`, `config` | working |
-| Single coordinator on the local machine | `status` | working |
-| Register your own endpoint, model, context and machine name | `init`, `machine add` | working |
-| Register machines that do not exist yet | `machine add` | working |
-| Read-only endpoint discovery (`GET /models`, context length) | `probe` | working |
-| Create your own intelligence identities as editable files | `identity add`, `identity list` | working |
-| One bounded turn against the configured local model | `chat` | working |
-| Configuration, identities and transcripts survive restart | all | working |
-| Works with no internet access and no cloud service | all | working |
+## Released — supported in this edition
 
-Verified by `python tests/smoke.py` — see the [Frontier guide](docs/FRONTIER.md).
+| Capability | Where |
+|---|---|
+| One portable configuration for the whole installation | `nation.py`, `fleet.json` |
+| First-run setup: nation, computer, endpoint, model, identity | `python nation.py setup` |
+| Read-only endpoint discovery (`GET /models`, context length) | `setup`, `probe` |
+| Operator-created intelligences as editable files | `nation.py identity`, `<state>/identities/` |
+| One bounded local turn, streamed, from the console | `python nation.py chat` |
+| Control Center dashboard with your own fleet and model | `apps/control-center` |
+| Aero sessions, streamed replies, artifacts, Commons | `apps/aero` |
+| Optional machines, reported honestly when unreachable | `nation.py machine add` |
+| Configuration, identities and transcripts survive restart | all |
+| Works with no internet access and no cloud service | all |
+
+Verified by `python tests/smoke.py` (console, 25 checks) and by the first-run
+demonstration in [docs/PUBLIC-EDITION.md](docs/PUBLIC-EDITION.md).
 
 ## Next — the smallest useful additions, in order
 
-Each of these reuses the same `fleet.json`; none of them changes the shape of the configuration.
+1. **Model management in the graphical applications.** Register model files and
+   the runtime that serves them, per machine, and see what is resident versus
+   merely present. This is a legitimate AI NATION capability, not an exclusion:
+   the private lab already does it through REINS, and the public edition should
+   reach it without requiring the lab's service topology.
+2. **Model acquisition, explicitly operator-controlled.** A guided, visible
+   download of a GGUF or MLX model from a source the operator names, with the
+   licence shown before anything is fetched. Never automatic, never bundled.
+3. **Runtime management.** Start, stop and switch a local runtime on the
+   operator's own machine — the capability REINS provides inside the lab — with a
+   configuration that is portable by default.
+4. **Multi-turn conversation** in Aero and Control Center; the session store
+   already holds the history.
+5. **Multi-agent operation**: several intelligences answering in one room, with
+   the bounded turn scheduling Collective already implements.
+6. **Distributed inference across several of your own machines** — the honest
+   version of the Superbrain idea, gated on machines you actually registered.
+7. **Packaging**: a launcher that opens the console in a terminal window, and
+   signed installers once the signing identity exists.
 
-1. **Multi-turn conversation** — keep the last N turns per identity in the request, still bounded by
-   the smallest participating context. The transcript file already holds the history.
-2. **Streaming replies** — print tokens as they arrive, for slow local models. One code path, opt-in.
-3. **`machine present` / `machine remove`** — finish the machine lifecycle already recorded.
-4. **A `doctor` command** — one read-only summary of endpoint reachability, context and refusal
-   reasons, for support.
-5. **Packaging** — a launcher that opens the console in a terminal window, following the pattern
-   already proven for the single-machine desktop build. No frozen binary until the bundler's
-   licence exception is confirmed in writing.
+## Experimental — research, not a product claim
 
-## Experimental — not in this release
+These are real lines of work. None of them is claimed as working in this edition.
 
-These are real components from the larger AI NATION work. They are named here so expectations stay
-accurate: **none of them ships, and the console does not depend on any of them.**
+| Line | State |
+|---|---|
+| **Superbrain fabric** | Cooperative multi-machine reasoning in the private tree. Requires a reservation authority and several live endpoints; its current realization has not completed physical acceptance. |
+| **UltraBrain** | Distributed single-model execution research. Planning and evidence review only. |
+| **Plato** | Cross-model activation transfer, a WORK-only research line with no recoverable implementation in the canonical tree. |
+| **Ansel** | Defensive monitoring with a Windows-only collector; replay-only elsewhere. |
+| **Semantic Recall** | A retrieval library with an evaluation harness, not an application. |
+| **GenLab / Studio** | Generation engine held behind an authority and a sealed harness whose redistribution terms are unconfirmed. |
 
-| Application | What it is | Why it is not released |
-|---|---|---|
-| **Monitor** (Ansel R2) | Passive telemetry collection, deterministic incident grouping, advisory assessment, simulated responses | Requires platform-specific log collectors and a station/routing model; needs its own hardening and a clean separation from multi-machine dispatch. |
-| **Rooms** (Agent Link R1) | Shared multi-agent conversations, turn scheduling, bounded collaboration | Depends on several endpoints being concurrently available; the single-machine case degenerates to one model talking to itself. |
-| **World** (Faktranet) | Synthetic-internet browser with a persistent generated world | A separate application with its own web stack (FastAPI + React) and its own packaging; it is a candidate for a second published distribution, not a component of this one. |
-| **Admission / reservation authority** | Authorises which workload may use which machine | Only meaningful once there is more than one machine and more than one workload. A single-machine install has nothing to arbitrate. |
-| **Superbrain / declaration harness** | Engine-scope measurement and declaration records | Built against a specific inference engine's internal tables. Meaningless — and unsafe to imply works — without that engine. Not public. |
+## Capabilities this edition does not have yet — but will not exclude
 
-## Deliberately excluded, permanently
+Earlier documentation listed cloud-free model management, model downloads,
+runtime management, multi-agent operation and distributed inference as
+"permanently excluded". That was wrong. They are core AI NATION capabilities
+that the public edition has simply not reached yet, and they are on the roadmap
+above.
 
-* Cloud inference of any kind, and any provider API key.
-* Model downloads, model management, and bundled runtimes.
-* Telemetry, analytics or any outbound call the operator did not configure.
+What remains permanently out of scope is narrower, and it is a matter of
+principle rather than of missing code:
 
-## A note on what "released" means here
+* **Cloud inference as a required path**, and provider API keys as a dependency.
+  A local endpoint is the only inference peer this project configures.
+* **Telemetry, analytics, or any outbound call the operator did not configure.**
+* **Bundled model weights and bundled runtimes.** Models are obtained by the
+  operator, under their own licence, and stay on the operator's disk.
+* **Accounts, subscriptions or a hosted control plane.** A nation is yours.
 
-Released means: the code path exists in this directory, is covered by the smoke test, and is
-described accurately in the README. It does not mean feature-complete, and it does not mean
-published — publication is a separate operator decision.
+## How "released" is used here
 
-## Private applications and research
-
-REINS and Control Center handle lifecycle operations in the private lab. Collective, Aero, Studio and GenLab cover collaboration, operator access and creative work. Their public release scope and dates are open. Research such as UltraBrain and Plato continues through separately documented experiments. The [Blackfrost Collection](Blackfrost/README.md) is the public path for reproducing Project Zero Cool.
+Released means: the code path exists in this repository, is exercised in the
+first-run demonstration or the smoke test, and is described accurately. It does
+not mean feature-complete, and it does not mean every application in the private
+tree has been ported.

@@ -1,0 +1,356 @@
+{
+  "DESKTOP": {
+    "schema": 1,
+    "node_id": "DESKTOP",
+    "supported": true,
+    "generation": 12,
+    "desired_mode": "NORMAL",
+    "selected_profile": {
+      "profile_id": "desktop-27b-iq2",
+      "profile_revision": "c731ba262a43202d971fcd527ba00e5911b72c3105deb963fded486fd65f8051"
+    },
+    "observed": {
+      "state": "READY",
+      "healthy": true,
+      "owned": true,
+      "pid": 11932,
+      "profile_id": "desktop-27b-iq2",
+      "model_ids": [
+        "qwen-wire"
+      ],
+      "backend": "llama_cpp"
+    },
+    "transition": {
+      "phase": "IDLE",
+      "reason": "VERIFIED"
+    },
+    "profiles": [
+      {
+        "profile_id": "desktop-27b-iq2",
+        "profile_revision": "c731ba262a43202d971fcd527ba00e5911b72c3105deb963fded486fd65f8051",
+        "display_name": "Qwen 27B",
+        "model_identity": "qwen-wire",
+        "context": 8192,
+        "backend": "llama_cpp",
+        "runtime": "Synthetic qualified runtime",
+        "availability": "SELECTABLE",
+        "reason": null,
+        "selectable": true,
+        "current": true,
+        "selected": true
+      }
+    ],
+    "unavailable": [
+      {
+        "profile_id": "desktop-bonsai-27b",
+        "profile_revision": "754242b0707baead6d8446f916bd07d8cda9d41eac7eb69abcdf0ba08d9f84d1",
+        "display_name": "Bonsai 27B PQ2_0",
+        "model_identity": "desktop-bonsai-27b",
+        "context": 4096,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "CATALOG-ONLY",
+        "reason": "FINAL_PHYSICAL_RECEIPT_PENDING",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      },
+      {
+        "profile_id": "desktop-gemma4-12b",
+        "profile_revision": "76f5705bc6bec86431c01cdfc5328c48504157f8d129690b0d8653f93b68ad17",
+        "display_name": "Gemma 4 12B",
+        "model_identity": "gemma",
+        "context": 8192,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "DISABLED",
+        "reason": "PROFILE_DISABLED",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      }
+    ],
+    "switching_allowed": true,
+    "actions": {
+      "select": {
+        "allowed": true,
+        "reason": null
+      }
+    },
+    "operating_state": {
+      "generation": 12,
+      "desired_mode": "NORMAL",
+      "observed_mode": "NORMAL",
+      "selected_profile": {
+        "profile_id": "desktop-27b-iq2",
+        "profile_revision": "c731ba262a43202d971fcd527ba00e5911b72c3105deb963fded486fd65f8051"
+      },
+      "worker_running": true,
+      "actual_served_model": [
+        "qwen-wire"
+      ],
+      "transition": {
+        "phase": "IDLE",
+        "reason": "VERIFIED"
+      }
+    },
+    "authority": "SYNTHETIC_ACCEPTANCE_ONLY"
+  },
+  "X1": {
+    "schema": 1,
+    "node_id": "X1",
+    "supported": true,
+    "generation": 12,
+    "desired_mode": "NORMAL",
+    "selected_profile": {
+      "profile_id": "x1-8b",
+      "profile_revision": "a4a30084a42510f678a438770a1012e48ab86def43bc76abc4db00c145aeaeb3"
+    },
+    "observed": {
+      "state": "READY",
+      "healthy": true,
+      "owned": true,
+      "pid": 16692,
+      "profile_id": "x1-8b",
+      "model_ids": [
+        "x1-local"
+      ],
+      "backend": "llama_cpp"
+    },
+    "transition": {
+      "phase": "IDLE",
+      "reason": "VERIFIED"
+    },
+    "profiles": [
+      {
+        "profile_id": "x1-8b",
+        "profile_revision": "a4a30084a42510f678a438770a1012e48ab86def43bc76abc4db00c145aeaeb3",
+        "display_name": "Qwen3 8B \u00b7 4K context",
+        "model_identity": "x1-local",
+        "context": 4096,
+        "backend": "llama_cpp",
+        "runtime": "Synthetic qualified runtime",
+        "availability": "SELECTABLE",
+        "reason": null,
+        "selectable": true,
+        "current": true,
+        "selected": true
+      },
+      {
+        "profile_id": "x1-8b-8k",
+        "profile_revision": "1f1fc55c7250cb6f56eda8683051115ca1593ca1e7fe78c542c443dfee7e5426",
+        "display_name": "Qwen3 8B \u00b7 8K context",
+        "model_identity": "x1-local",
+        "context": 8192,
+        "backend": "llama_cpp",
+        "runtime": "Synthetic qualified runtime",
+        "availability": "SELECTABLE",
+        "reason": null,
+        "selectable": true,
+        "current": false,
+        "selected": false
+      }
+    ],
+    "unavailable": [
+      {
+        "profile_id": "x1-14b",
+        "profile_revision": "de20651194c463aaf08ff965535a84e2d6577401c86678e904300b6d98390b11",
+        "display_name": "Qwen 14B",
+        "model_identity": "qwen14",
+        "context": 8192,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "DISABLED",
+        "reason": "EXPERIMENTAL",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      },
+      {
+        "profile_id": "local-173d9a40b28f3b80857525d8fd0a2f0a",
+        "profile_revision": "4bb23f7cfacf4a89b3764abdd6774b257e5d494257423a50472c11e130e8fb4a",
+        "display_name": "Obliterated",
+        "model_identity": "obliterated",
+        "context": 8192,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "MISSING",
+        "reason": "FILE_MISSING",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      }
+    ],
+    "switching_allowed": true,
+    "actions": {
+      "select": {
+        "allowed": true,
+        "reason": null
+      }
+    },
+    "operating_state": {
+      "generation": 12,
+      "desired_mode": "NORMAL",
+      "observed_mode": "NORMAL",
+      "selected_profile": {
+        "profile_id": "x1-8b",
+        "profile_revision": "a4a30084a42510f678a438770a1012e48ab86def43bc76abc4db00c145aeaeb3"
+      },
+      "worker_running": true,
+      "actual_served_model": [
+        "x1-local"
+      ],
+      "transition": {
+        "phase": "IDLE",
+        "reason": "VERIFIED"
+      }
+    },
+    "authority": "SYNTHETIC_ACCEPTANCE_ONLY"
+  },
+  "MSI": {
+    "schema": 1,
+    "node_id": "MSI",
+    "supported": false,
+    "generation": 12,
+    "desired_mode": "NORMAL",
+    "selected_profile": null,
+    "observed": {
+      "state": "STOPPED",
+      "healthy": false,
+      "owned": false,
+      "pid": null,
+      "model_ids": [],
+      "backend": "llama_cpp"
+    },
+    "transition": {
+      "phase": "IDLE",
+      "reason": null
+    },
+    "profiles": [],
+    "unavailable": [
+      {
+        "profile_id": "msi-9b",
+        "profile_revision": "dfb2e272ac8eaa1e182c497068314f076d7d180d16ea2aca059185bf1a7a49fc",
+        "display_name": "Qwen 3.5 9B",
+        "model_identity": "qwen3.5-9b",
+        "context": 8192,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "CATALOG-ONLY",
+        "reason": "CONTROL_UNVERIFIED",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      },
+      {
+        "profile_id": "msi-bonsai-27b",
+        "profile_revision": "5e8946eb95f12e82c59fdfded4c7a24c983d71f07b810c72eb24be10e56f90cf",
+        "display_name": "Bonsai 27B PQ2_0",
+        "model_identity": "bonsai",
+        "context": null,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "CATALOG-ONLY",
+        "reason": "EXACT_RUNTIME_AND_MEMORY_FIT_UNQUALIFIED",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      }
+    ],
+    "switching_allowed": false,
+    "actions": {
+      "select": {
+        "allowed": false,
+        "reason": "OWNERSHIP_OR_QUALIFICATION_NOT_ESTABLISHED"
+      }
+    },
+    "operating_state": {
+      "generation": 12,
+      "desired_mode": "NORMAL",
+      "observed_mode": "UNLOADED",
+      "selected_profile": null,
+      "worker_running": false,
+      "actual_served_model": [],
+      "transition": {
+        "phase": "IDLE",
+        "reason": null
+      }
+    },
+    "authority": "SYNTHETIC_ACCEPTANCE_ONLY"
+  },
+  "MAC": {
+    "schema": 1,
+    "node_id": "MAC",
+    "supported": false,
+    "generation": 12,
+    "desired_mode": "UNKNOWN",
+    "selected_profile": null,
+    "observed": {
+      "state": "READY",
+      "healthy": true,
+      "owned": false,
+      "pid": 228,
+      "model_ids": [
+        "mlx-community/gemma-4-e2b-it-4bit"
+      ],
+      "backend": "mlx"
+    },
+    "transition": {
+      "phase": "IDLE",
+      "reason": null
+    },
+    "profiles": [],
+    "unavailable": [
+      {
+        "profile_id": "mlx-community/gemma-4-e2b-it-4bit",
+        "profile_revision": "6b2ea018e8d3446666c16b3738e873f10729c0f4a2ede42a36e92b2202d8b4b4",
+        "display_name": "Gemma MLX \u00b7 existing service",
+        "model_identity": "mlx-community/gemma-4-e2b-it-4bit",
+        "context": null,
+        "backend": "mlx",
+        "runtime": "Qualification withheld",
+        "availability": "UNKNOWN",
+        "reason": "EXTERNAL_SERVICE_NOT_REINS_OWNED",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      },
+      {
+        "profile_id": "mac-bonsai-27b-pq2",
+        "profile_revision": "bc2c3b0dfdebe73638d9ea3e304f81a4033797e3bf225bd08deb61a50335be02",
+        "display_name": "Bonsai 27B PQ2_0",
+        "model_identity": "bonsai",
+        "context": null,
+        "backend": "llama_cpp",
+        "runtime": "Qualification withheld",
+        "availability": "CATALOG-ONLY",
+        "reason": "APPROVED_METAL_RUNTIME_NOT_ESTABLISHED",
+        "selectable": false,
+        "current": false,
+        "selected": false
+      }
+    ],
+    "switching_allowed": false,
+    "actions": {
+      "select": {
+        "allowed": false,
+        "reason": "OWNERSHIP_OR_QUALIFICATION_NOT_ESTABLISHED"
+      }
+    },
+    "operating_state": {
+      "generation": 12,
+      "desired_mode": "UNKNOWN",
+      "observed_mode": "UNKNOWN",
+      "selected_profile": null,
+      "worker_running": false,
+      "actual_served_model": [
+        "mlx-community/gemma-4-e2b-it-4bit"
+      ],
+      "transition": {
+        "phase": "IDLE",
+        "reason": null
+      }
+    },
+    "authority": "SYNTHETIC_ACCEPTANCE_ONLY"
+  }
+}

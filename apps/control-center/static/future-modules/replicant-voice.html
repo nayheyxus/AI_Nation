@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replicant Voice — Live Call Console (preview)</title>
+<!-- AI NATION LABS · REPLICANT VOICE R0 — frontend skeleton over a FICTIONAL simulated call.
+     Offline: no network, no phone line, no audio, no speech-to-text, no voice clone, no model.
+     Part of Replicant (Labs → REPLICANT → Voice); not registered as its own Lab. Preview scenes: #scene=<id>. -->
+<link rel="icon" href="../equipment-bay/brand/app-64.png">
+<link rel="stylesheet" href="labs.css">
+<link rel="stylesheet" href="replicant-voice.css">
+</head>
+<body class="labs rv-body">
+<header class="lbar" id="lbar"></header>
+<main id="main" tabindex="-1"><div class="rv" id="rv-root"></div></main>
+<script src="labs-core.js"></script>
+<script src="replicant-voice-core.js"></script>
+<script src="replicant-voice-fixture.js"></script>
+<script src="replicant-voice.js"></script>
+<script>
+  (function () {
+    var L = window.AINationLabs;
+    document.getElementById('lbar').innerHTML = L.renderBar({ current: 'replicant', title: 'REPLICANT', dataClass: 'FIXTURE', noSwitch: true,
+      provenance: 'Replicant Voice preview · simulated call · no phone line, audio or model' });
+    window.__RVOICE = window.ReplicantVoiceUI.createConsole(document.getElementById('rv-root'), {});
+  })();
+</script>
+</body>
+</html>

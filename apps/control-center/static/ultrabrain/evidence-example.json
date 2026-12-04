@@ -1,0 +1,296 @@
+{
+  "schema_version": "UltraBrainEvidenceV1",
+  "records": [
+    {
+      "id": "synthetic-A-desktop_local",
+      "source": "Bundled synthetic format example; never measured on AI Nation",
+      "date": "2026-10-14T12:00:00Z",
+      "experiment": "A",
+      "scenario": "desktop_local",
+      "model_id": "synthetic-8b",
+      "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quantization": "Q4_K_M",
+      "runtime": "synthetic-runtime-build",
+      "backend": "CUDA",
+      "context": 8192,
+      "concurrency": 1,
+      "machines": [
+        "DESKTOP"
+      ],
+      "workload_id": "synthetic-case-01",
+      "prompt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "input_tokens": 128,
+      "output_tokens": 64,
+      "cache_policy": "cold",
+      "measurement_status": "SYNTHETIC",
+      "outcome": "SYNTHETIC FORMAT DEMONSTRATION ONLY",
+      "quality": "Synthetic fixture; no physical correctness result.",
+      "network_notes": "No physical network measurement.",
+      "metrics": {
+        "ttft_ms": 125,
+        "decode_tokens_s": 20,
+        "total_ms": 4000,
+        "throughput_tokens_s": 16,
+        "network_bytes": null,
+        "network_ms": null
+      },
+      "memory": [
+        {
+          "node": "DESKTOP",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        }
+      ]
+    },
+    {
+      "id": "synthetic-A-independent_pair",
+      "source": "Bundled synthetic format example; never measured on AI Nation",
+      "date": "2026-10-14T12:00:00Z",
+      "experiment": "A",
+      "scenario": "independent_pair",
+      "model_id": "synthetic-8b",
+      "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quantization": "Q4_K_M",
+      "runtime": "synthetic-runtime-build",
+      "backend": "CUDA",
+      "context": 8192,
+      "concurrency": 1,
+      "machines": [
+        "DESKTOP",
+        "MSI"
+      ],
+      "workload_id": "synthetic-case-01",
+      "prompt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "input_tokens": 128,
+      "output_tokens": 64,
+      "cache_policy": "cold",
+      "measurement_status": "SYNTHETIC",
+      "outcome": "SYNTHETIC FORMAT DEMONSTRATION ONLY",
+      "quality": "Synthetic fixture; no physical correctness result.",
+      "network_notes": "No physical network measurement.",
+      "metrics": {
+        "ttft_ms": 145,
+        "decode_tokens_s": 19,
+        "total_ms": 4400,
+        "throughput_tokens_s": 15,
+        "network_bytes": null,
+        "network_ms": null
+      },
+      "memory": [
+        {
+          "node": "DESKTOP",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        },
+        {
+          "node": "MSI",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        }
+      ]
+    },
+    {
+      "id": "synthetic-A-pipeline",
+      "source": "Bundled synthetic format example; never measured on AI Nation",
+      "date": "2026-10-14T12:00:00Z",
+      "experiment": "A",
+      "scenario": "pipeline",
+      "model_id": "synthetic-8b",
+      "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quantization": "Q4_K_M",
+      "runtime": "synthetic-runtime-build",
+      "backend": "CUDA",
+      "context": 8192,
+      "concurrency": 1,
+      "machines": [
+        "DESKTOP",
+        "MSI"
+      ],
+      "workload_id": "synthetic-case-01",
+      "prompt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "input_tokens": 128,
+      "output_tokens": 64,
+      "cache_policy": "cold",
+      "measurement_status": "SYNTHETIC",
+      "outcome": "SYNTHETIC FORMAT DEMONSTRATION ONLY",
+      "quality": "Synthetic fixture; no physical correctness result.",
+      "network_notes": "No physical network measurement.",
+      "metrics": {
+        "ttft_ms": 165,
+        "decode_tokens_s": 18,
+        "total_ms": 4800,
+        "throughput_tokens_s": 14,
+        "network_bytes": null,
+        "network_ms": null
+      },
+      "memory": [
+        {
+          "node": "DESKTOP",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        },
+        {
+          "node": "MSI",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        }
+      ]
+    },
+    {
+      "id": "synthetic-B-single_large",
+      "source": "Bundled synthetic format example; never measured on AI Nation",
+      "date": "2026-10-14T12:00:00Z",
+      "experiment": "B",
+      "scenario": "single_large",
+      "model_id": "synthetic-27b",
+      "model_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "quantization": "Q4_K_M",
+      "runtime": "synthetic-runtime-build",
+      "backend": "CUDA",
+      "context": 8192,
+      "concurrency": 1,
+      "machines": [
+        "DESKTOP"
+      ],
+      "workload_id": "synthetic-case-01",
+      "prompt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "input_tokens": 128,
+      "output_tokens": 64,
+      "cache_policy": "cold",
+      "measurement_status": "SYNTHETIC",
+      "outcome": "SYNTHETIC FORMAT DEMONSTRATION ONLY",
+      "quality": "Synthetic fixture; no physical correctness result.",
+      "network_notes": "No physical network measurement.",
+      "metrics": {
+        "ttft_ms": 125,
+        "decode_tokens_s": 20,
+        "total_ms": 4000,
+        "throughput_tokens_s": 16,
+        "network_bytes": null,
+        "network_ms": null
+      },
+      "memory": [
+        {
+          "node": "DESKTOP",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        }
+      ]
+    },
+    {
+      "id": "synthetic-B-distributed_capacity",
+      "source": "Bundled synthetic format example; never measured on AI Nation",
+      "date": "2026-10-14T12:00:00Z",
+      "experiment": "B",
+      "scenario": "distributed_capacity",
+      "model_id": "synthetic-27b",
+      "model_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "quantization": "Q4_K_M",
+      "runtime": "synthetic-runtime-build",
+      "backend": "CUDA",
+      "context": 8192,
+      "concurrency": 1,
+      "machines": [
+        "DESKTOP",
+        "MSI"
+      ],
+      "workload_id": "synthetic-case-01",
+      "prompt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "input_tokens": 128,
+      "output_tokens": 64,
+      "cache_policy": "cold",
+      "measurement_status": "SYNTHETIC",
+      "outcome": "SYNTHETIC FORMAT DEMONSTRATION ONLY",
+      "quality": "Synthetic fixture; no physical correctness result.",
+      "network_notes": "No physical network measurement.",
+      "metrics": {
+        "ttft_ms": 145,
+        "decode_tokens_s": 19,
+        "total_ms": 4400,
+        "throughput_tokens_s": 15,
+        "network_bytes": null,
+        "network_ms": null
+      },
+      "memory": [
+        {
+          "node": "DESKTOP",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        },
+        {
+          "node": "MSI",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        }
+      ]
+    },
+    {
+      "id": "synthetic-B-local_alternative",
+      "source": "Bundled synthetic format example; never measured on AI Nation",
+      "date": "2026-10-14T12:00:00Z",
+      "experiment": "B",
+      "scenario": "local_alternative",
+      "model_id": "synthetic-8b",
+      "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quantization": "Q4_K_M",
+      "runtime": "synthetic-runtime-build",
+      "backend": "CUDA",
+      "context": 8192,
+      "concurrency": 1,
+      "machines": [
+        "DESKTOP"
+      ],
+      "workload_id": "synthetic-case-01",
+      "prompt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "input_tokens": 128,
+      "output_tokens": 64,
+      "cache_policy": "cold",
+      "measurement_status": "SYNTHETIC",
+      "outcome": "SYNTHETIC FORMAT DEMONSTRATION ONLY",
+      "quality": "Synthetic fixture; no physical correctness result.",
+      "network_notes": "No physical network measurement.",
+      "metrics": {
+        "ttft_ms": 165,
+        "decode_tokens_s": 18,
+        "total_ms": 4800,
+        "throughput_tokens_s": 14,
+        "network_bytes": null,
+        "network_ms": null
+      },
+      "memory": [
+        {
+          "node": "DESKTOP",
+          "weights_gib": 4.9,
+          "kv_gib": 1,
+          "runtime_gib": null,
+          "activations_gib": null,
+          "reserved_gib": 1
+        }
+      ]
+    }
+  ]
+}

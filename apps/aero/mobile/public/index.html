@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0f17">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Aero Mobile · AI NATION</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+
+<header id="top">
+  <button id="topBack" class="iconbtn" aria-label="Back" hidden>
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <img id="topCrest" src="icons/icon-192.png" alt="">
+  <div id="topTitle"><b>AERO</b><span id="topSub">AI NATION</span></div>
+  <button id="svcChip" class="chip" aria-label="Agent Link service"></button>
+  <span id="lamp" class="lamp" title="connection"></span>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<nav id="tabs" aria-label="Sections">
+  <button data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span></button>
+  <button data-tab="fleet"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg><span>Fleet</span></button>
+  <button data-tab="link"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.4M8.6 13.4l6.8 3.4"/></svg><span>Agent Link</span></button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24"><path d="M14 4a5 5 0 00-4.8 6.4L4 15.6V20h4.4l5.2-5.2A5 5 0 1014 4z"/></svg><span>Tools</span></button>
+  <button data-tab="approvals"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Approvals</span><i id="apBadge" hidden></i></button>
+</nav>
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true">
+  <div class="sheet-scrim" data-close></div>
+  <div class="sheet-panel"><div class="grab"></div><div id="sheetBody"></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

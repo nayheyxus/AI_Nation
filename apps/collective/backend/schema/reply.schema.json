@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "ack": {
+      "type": "boolean",
+      "description": "Send a short acknowledgement of the message being answered first."
+    },
+    "reply": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["MESSAGE", "TASK", "QUESTION", "RESULT", "ARTIFACT"]
+        },
+        "to": {
+          "type": "string",
+          "description": "Agent id of the recipient."
+        },
+        "content": {
+          "type": "string",
+          "description": "The message body."
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "content": { "type": "string" },
+              "ref": { "type": "string" }
+            },
+            "required": ["name"]
+          }
+        }
+      },
+      "required": ["type", "to", "content"]
+    }
+  },
+  "required": ["reply"]
+}

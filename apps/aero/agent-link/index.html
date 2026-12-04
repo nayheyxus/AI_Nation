@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI NATION · Agent Link</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/link.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+
+  <header class="titlebar">
+    <div class="tb-brand"><img src="assets/crest.png" alt=""><b>AI NATION</b></div>
+    <div class="tb-crumb"><span class="sep">/</span><span class="labs-tag lab">LABS</span><span class="sep">/</span><span class="here">Agent Link</span></div>
+    <span class="tb-fill"></span>
+    <span class="svc" id="svc" hidden></span>
+    <span class="source fixture" id="source"><i></i>Fixture data</span>
+    <button class="tb-btn" id="resetBtn" data-act="reset" title="Reset the fixture (restores the demo)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5"/></svg></button>
+    <button class="tb-btn" id="inspBtn" data-act="insp" title="Activity inspector"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M10.5 3v10"/></svg></button>
+  </header>
+
+  <div class="app" id="app">
+    <aside class="pane sidebar" aria-label="Conversations and agents">
+      <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="search" placeholder="Search conversations" aria-label="Search conversations"></label>
+      <div class="side-scroll">
+        <div class="sec" id="secRooms">Rooms <button class="sec-add" id="newConv" data-act="newconv" title="New conversation" hidden>+ New</button></div><div id="rooms"></div>
+        <div class="sec" id="secDirect">Direct</div><div id="dms"></div>
+        <div class="sec">Agents</div><div id="roster"></div>
+      </div>
+    </aside>
+
+    <main class="pane chat" aria-label="Conversation">
+      <div class="chat-head" id="head"></div>
+      <div class="turnbar" id="turnbar" hidden></div>
+      <div class="strip" id="strip"></div>
+      <section class="timeline" id="timeline" aria-live="polite"></section>
+      <footer class="composer">
+        <div class="cbox">
+          <div class="mentions" id="mentions" hidden></div>
+          <div class="pick" id="pick" hidden></div>
+          <div class="crow top" id="recips"></div>
+          <div class="taskf" id="taskf" hidden><input id="taskTitle" placeholder="Task title"><input id="taskExpects" class="mono" placeholder="Expected artifact (e.g. report.md)"></div>
+          <textarea id="input" rows="1" aria-label="Message"></textarea>
+          <div class="attached" id="attached"></div>
+          <div class="cfoot">
+            <button class="tb-btn" data-act="attach" title="Reference an artifact"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 4.5 5.8 9.2a1.6 1.6 0 0 0 2.3 2.3l5-5a3 3 0 0 0-4.3-4.3l-5 5a4.4 4.4 0 0 0 6.2 6.2L13 10.5"/></svg></button>
+            <span class="hint" id="hint"></span>
+            <button class="btn primary" id="sendBtn" data-act="send">Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <aside class="pane inspector" aria-label="Activity inspector">
+      <div class="tabs"><button data-tab="handoff" class="on">Handoff</button><button data-tab="tools" data-live-only>Tools</button><button data-tab="files" data-live-only>Artifacts</button><button data-tab="auto" data-auto-only hidden>Auto</button><button data-tab="doctrine" data-doctrine-only hidden>Doctrine</button><button data-tab="activity">Activity</button><button data-tab="details">Details</button></div>
+      <div class="insp" id="insp"></div>
+    </aside>
+  </div>
+  <div class="modal" id="modal" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/fixtures.js"></script>
+  <script src="js/adapter.js"></script>
+  <script src="js/doctrine-measured.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

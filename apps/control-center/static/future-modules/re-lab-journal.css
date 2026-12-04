@@ -1,0 +1,87 @@
+/* RE Lab — Scrappy's Field Journal R0 styles. Additive, scoped under .rc-root.
+   Reuses the Case Workspace tokens (--rc-*); no token redefinition, no animation.
+   Class prefix .rj-* keeps every rule namespaced to this module. */
+
+.rc-root.rj-root,.rc-root .rj-root{min-height:0;background:var(--rc-case);color:var(--rc-ink);
+  font:13.5px/1.5 var(--rc-ui);display:flex;flex-direction:column;gap:10px;padding:14px}
+.rc-root .rj-v{font-size:12.5px;color:var(--rc-ink)}
+.rc-root .rj-v.sm{font-size:11.5px;color:var(--rc-ink2)}
+.rc-banner.rc-info{border:1px solid rgba(111,178,216,.45);background:#131a20;color:var(--rc-ink)}
+
+/* case bar */
+.rj-casebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 12px;background:var(--rc-fp);border:1px solid var(--rc-edge);border-top:3px solid #4fd0c0;border-radius:3px}
+.rj-brand{font:700 14px var(--rc-ui);display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+.rj-glyph{font-family:var(--rc-mono);color:#4fd0c0;font-size:16px}
+.rj-r0{font:700 9px var(--rc-eng);letter-spacing:.12em;color:var(--rc-silk);border:1px solid #43444a;border-radius:2px;padding:2px 6px}
+.rj-lab{display:inline-flex;align-items:center;gap:7px;font:700 9.5px var(--rc-eng);letter-spacing:.1em;color:var(--rc-silk)}
+.rj-sel{flex:none;min-height:0;padding:6px 9px;font-size:12.5px;max-width:340px}
+.rj-btn{padding:6px 11px;font-size:11.5px}
+.rj-primary{border-color:#4fd0c0 !important;color:var(--rc-ink);background:#15201f !important}
+.rj-store{margin:0}
+
+.rj-main{display:flex;flex-direction:column;gap:10px}
+.rj-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:1100px){.rj-cols{grid-template-columns:1fr}}
+.rj-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+/* objective + next experiment slots */
+.rj-slot{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--rc-fp);
+  border:1px solid var(--rc-edge);border-radius:3px}
+.rj-slot-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:700 10.5px var(--rc-eng);
+  letter-spacing:.1em;color:var(--rc-silk)}
+.rj-slot-h b{color:var(--rc-ink)}
+.rj-obj{margin:0;font-size:13px;white-space:pre-wrap}
+.rj-next{border-left:3px solid var(--rc-violet)}
+
+/* section tabs */
+.rj-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.rj-tab{font:600 10.5px var(--rc-eng);letter-spacing:.08em;text-transform:uppercase;
+  padding:6px 10px;border:1px solid #43444a;border-radius:3px;color:var(--rc-ink2);background:#202124;cursor:pointer}
+.rj-tab.on{border-color:#4fd0c0;color:var(--rc-ink);background:#15201f}
+.rj-n{font-family:var(--rc-mono);color:var(--rc-ink3);margin-left:5px}
+.rj-tab.on .rj-n{color:#4fd0c0}
+.rj-tab-l{border-style:dashed}
+.rj-kind-desc{margin:0}
+
+/* entries */
+.rj-entry{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--rc-fp);
+  border:1px solid var(--rc-edge);border-left:3px solid #4a4b4f;border-radius:3px}
+.rj-lesson{border-left-color:var(--rc-violet)}
+.rj-entry-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rj-entry-h .rj-btn{margin-left:auto}
+.rj-kind{flex:none}
+.rj-text{margin:0;white-space:pre-wrap;font-size:13px}
+.rj-attempt{font:12px/1.6 var(--rc-mono);color:var(--rc-ink2);background:var(--rc-ro);
+  border:1px solid #26272b;border-radius:2px;padding:7px 9px}
+.rj-refs{display:flex;gap:6px;flex-wrap:wrap}
+.rj-ref{font:11px var(--rc-mono);color:var(--rc-blue);background:var(--rc-ro);
+  border:1px solid #26272b;border-radius:2px;padding:3px 7px}
+.rj-hist-d summary{font:600 11px var(--rc-ui);color:var(--rc-ink3);cursor:pointer}
+.rj-hist{border-top:1px dashed #2d2e31;padding:6px 0}
+.rj-hist p{margin:2px 0 0;font-size:12.5px;color:var(--rc-ink2)}
+.rj-empty,.rj-empty-page{color:var(--rc-ink3);font-size:12.5px;padding:8px 0}
+.rj-empty-page{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+
+/* add / edit forms */
+.rj-add{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--rc-fp);
+  border:1px solid var(--rc-edge-hi);border-radius:3px}
+.rj-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rj-text{min-height:0;width:100%;box-sizing:border-box;font-size:13px}
+.rj-attempt-form{display:flex;flex-direction:column;gap:6px}
+.rj-attempt-form .rc-inp,.rj-add .rc-inp{min-height:0;padding:7px 9px;font-size:12.5px}
+.rj-add input{width:100%;box-sizing:border-box}
+
+/* handoff */
+.rj-handoff{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--rc-fp);
+  border:1px solid var(--rc-edge);border-left:3px solid #4fd0c0;border-radius:3px}
+.rj-hstat{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rj-packet{width:100%;box-sizing:border-box;font:12px/1.55 var(--rc-mono);color:var(--rc-ink);
+  background:var(--rc-ro);min-height:0}
+.rj-handoff .rj-lab{font-size:9px}
+.rj-handoff .rc-inp{min-height:0;padding:7px 9px;font-size:12.5px}
+
+/* export / import */
+.rj-io{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--rc-fp);
+  border:1px solid var(--rc-edge);border-radius:3px}
+.rj-io .rj-packet{min-height:70px}

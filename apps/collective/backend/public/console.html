@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI NATION · Agent Link R0</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #0d1117; color: #d7dde5; }
+  header { padding: 10px 14px; border-bottom: 1px solid #232b36; display: flex; gap: 14px; align-items: baseline; }
+  header b { color: #ffb27a; letter-spacing: .08em; }
+  header span { color: #7d8794; }
+  main { display: grid; grid-template-columns: 260px 1fr 300px; height: calc(100vh - 44px); }
+  section { overflow: auto; padding: 12px; }
+  #left { border-right: 1px solid #232b36; }
+  #right { border-left: 1px solid #232b36; }
+  h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7d8794; margin: 14px 0 6px; }
+  .conv { padding: 6px 8px; border: 1px solid #232b36; border-radius: 4px; margin-bottom: 6px; cursor: pointer; }
+  .conv:hover { border-color: #3c4757; }
+  .conv.on { border-color: #ffb27a; }
+  .conv small { color: #7d8794; display: block; }
+  .msg { border-left: 2px solid #2b3440; padding: 4px 10px; margin-bottom: 10px; }
+  .msg.system { border-color: #6d5a2a; }
+  .meta { color: #7d8794; font-size: 11px; }
+  .type { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 10px; letter-spacing: .08em; margin-right: 6px; }
+  .TASK { background: #3a2b12; color: #ffcf8a; }
+  .RESULT { background: #12332a; color: #7ce0b4; }
+  .QUESTION { background: #12283a; color: #8ecbff; }
+  .ARTIFACT { background: #2a1f38; color: #c9a6ff; }
+  .APPROVAL_REQUEST { background: #3a1a1a; color: #ff9b9b; }
+  .MESSAGE { background: #222a34; color: #b7c2cf; }
+  .body { white-space: pre-wrap; word-break: break-word; margin: 4px 0; }
+  .art { font-size: 11px; color: #c9a6ff; }
+  button { background: #1b2430; color: #d7dde5; border: 1px solid #33404f; border-radius: 4px; padding: 3px 8px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #ffb27a; }
+  button:disabled { opacity: .45; cursor: default; }
+  input, select { background: #131a22; color: #d7dde5; border: 1px solid #2b3440; border-radius: 4px; padding: 4px; font: inherit; width: 100%; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .approval { border: 1px solid #3a1a1a; border-radius: 4px; padding: 8px; margin-bottom: 6px; }
+  .approval p { margin: 4px 0; color: #ff9b9b; }
+  .act { font-size: 11px; border-bottom: 1px solid #1a212a; padding: 4px 0; color: #9aa6b3; }
+  .act b { color: #d7dde5; font-weight: 500; }
+  .pill { font-size: 10px; border: 1px solid #33404f; border-radius: 10px; padding: 0 6px; color: #9aa6b3; }
+  .ok { color: #7ce0b4; } .bad { color: #ff9b9b; }
+  .empty { color: #6b7684; padding: 10px 0; }
+</style>
+</head>
+<body>
+<header>
+  <b>AI NATION · AGENT LINK R0</b>
+  <span id="health">connecting…</span>
+  <span id="adapters"></span>
+</header>
+<main>
+  <section id="left">
+    <h2>Agents</h2>
+    <div id="agents"></div>
+    <h2>Conversations</h2>
+    <div id="convs"></div>
+    <h2>New conversation</h2>
+    <div class="row" style="display:block">
+      <input id="topic" placeholder="topic">
+      <div id="pick" style="margin:6px 0"></div>
+      <button onclick="createConversation()">Create</button>
+    </div>
+  </section>
+  <section id="middle">
+    <h2 id="threadTitle">No conversation selected</h2>
+    <div id="thread" class="empty">Create or select a conversation. Agent turns are always started explicitly.</div>
+  </section>
+  <section id="right">
+    <h2>Pending approvals</h2>
+    <div id="approvals" class="empty">None.</div>
+    <h2>Activity</h2>
+    <div id="activity"></div>
+  </section>
+</main>
+<script>
+let agents = [], conversations = [], current = null, timer = null;
+
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function api(path, opts) {
+  const res = await fetch(path, { headers: { 'content-type': 'application/json' }, ...(opts || {}) });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+function say(text) { el('thread').insertAdjacentHTML('afterbegin', `<div class="empty bad">${esc(text)}</div>`); }
+
+async function boot() {
+  const health = await api('/api/link/health');
+  el('health').innerHTML = `<span class="ok">listening</span> ${health.bind} · ${health.conversations} conversations · ${health.messages} messages · ${health.pendingApprovals} pending · v${health.version}`;
+  const a = await api('/api/link/agents');
+  agents = a.agents;
+  const stat = await api('/api/link/adapters');
+  el('adapters').innerHTML = stat.adapters
+    .map((s) => `<span class="pill ${s.ok ? 'ok' : 'bad'}">${esc(s.agent)}:${esc(s.adapter)} ${s.ok ? 'ready' : 'down'}</span>`)
+    .join(' ');
+  el('agents').innerHTML = agents
+    .filter((x) => x.kind !== 'system')
+    .map((x) => `<div class="conv"><b>${esc(x.name)}</b> <small>${esc(x.kind)}${x.machine ? ' · ' + esc(x.machine) : ''} · ${esc(x.adapter || '—')}${x.model ? ' · ' + esc(x.model) : ''}${x.available === false && x.unavailableReason ? ' · ' + esc(x.unavailableReason) : ''}</small></div>`)
+    .join('');
+  el('pick').innerHTML = agents
+    .filter((x) => x.kind === 'agent')
+    .map((x) => `<label style="display:block;font-size:12px"><input type="checkbox" value="${esc(x.id)}" ${x.id === 'atlas' ? 'checked' : ''}> ${esc(x.name)} (${esc(x.adapter)})</label>`)
+    .join('');
+  await refresh();
+  timer = setInterval(refresh, 2500);
+}
+
+async function refresh() {
+  try {
+    const c = await api('/api/link/conversations');
+    conversations = c.conversations;
+    el('convs').innerHTML = conversations.length
+      ? conversations
+          .map(
+            (x) =>
+              `<div class="conv ${current === x.id ? 'on' : ''}" onclick="openConversation('${esc(x.id)}')"><b>${esc(x.topic)}</b><small>${esc(x.id)} · ${esc(x.state)} · ${(x.counters && x.counters.messages) || 0} msg</small></div>`
+          )
+          .join('')
+      : '<div class="empty">None yet.</div>';
+    const act = await api('/api/link/activity?limit=60');
+    el('activity').innerHTML = act.activity
+      .slice()
+      .reverse()
+      .map((a) => `<div class="act"><b>${esc(a.kind)}</b> ${esc(a.agent || a.sender || '')} ${esc(a.summary || a.detail || a.subject || a.error || '')}</div>`)
+      .join('');
+    if (current) await renderThread();
+  } catch (err) {
+    el('health').innerHTML = `<span class="bad">${esc(err.message)}</span>`;
+  }
+}
+
+async function openConversation(id) { current = id; await refresh(); }
+
+async function renderThread() {
+  const view = await api('/api/link/conversations/' + encodeURIComponent(current));
+  const conv = view.conversation;
+  el('threadTitle').textContent = `${conv.topic} — ${conv.id} (${conv.state})`;
+  const agentsInConv = conv.participants;
+  const controls = [conv.state === 'open'
+      ? agentsInConv
+          .map((id) => {
+            const a = agents.find((x) => x.id === id) || { name: id };
+            const b = view.budget.perAgent[id] || { used: 0, max: 0 };
+            return `<button ${b.used >= b.max ? 'disabled' : ''} onclick="runTurn('${esc(id)}')">Turn: ${esc(a.name)} (${b.used}/${b.max})</button>`;
+          })
+          .join(' ')
+      : '<span class="pill">closed</span>',
+      `<span class="pill">turns ${view.budget.turns.used}/${view.budget.turns.max}</span>`,
+      `<span class="pill">messages ${view.budget.messages.used}/${view.budget.messages.max}</span>`,
+      conv.state === 'open' ? `<button onclick="closeConversation()">Close</button>` : ''
+    ].join(' ');
+  const msgs = view.messages
+    .map((m) => {
+      const arts = (m.artifacts || [])
+        .map((a) => `<div class="art">artifact ${esc(a.id)} · ${esc(a.name)} · ${a.bytes}B · sha256 ${esc(String(a.sha256).slice(0, 12))}… <a href="/api/link/artifacts/${esc(a.id)}" target="_blank">open</a> <button onclick="executeArtifact('${esc(a.id)}')">execute…</button></div>`)
+        .join('');
+      return `<div class="msg ${m.sender === 'link' ? 'system' : ''}">
+        <div class="meta"><span class="type ${esc(m.type)}">${esc(m.type)}</span>${esc(m.sender)} → ${esc(m.recipient)} · #${m.seq} · ${esc(m.at)}${m.ackOf ? ' · ack of ' + esc(m.ackOf) : ''}${m.via ? ' · via ' + esc(m.via) : ''}</div>
+        <div class="body">${esc(m.content)}</div>${arts}
+      </div>`;
+    })
+    .join('');
+  const approvals = view.approvals
+    .filter((a) => a.decision === 'pending')
+    .map((a) => `<div class="approval"><p>${esc(a.subject)}</p><div class="meta">${esc(a.kind)} · ${esc(a.id)}</div><div class="row" style="margin-top:6px"><button onclick="decide('${esc(a.id)}','approve')">Approve</button><button onclick="decide('${esc(a.id)}','deny')">Deny</button></div></div>`)
+    .join('');
+  el('thread').innerHTML = `<div class="row" style="margin-bottom:10px">${controls}</div>` + (msgs || '<div class="empty">No messages yet.</div>');
+  el('approvals').innerHTML = approvals || '<div class="empty">None.</div>';
+}
+
+async function createConversation() {
+  const picked = [...document.querySelectorAll('#pick input:checked')].map((i) => i.value);
+  if (picked.length < 2) return say('Pick at least two agents.');
+  try {
+    const r = await api('/api/link/conversations', { method: 'POST', body: JSON.stringify({ topic: el('topic').value || 'Untitled conversation', participants: picked }) });
+    current = r.conversation.id;
+    el('topic').value = '';
+    await refresh();
+  } catch (err) { say(err.message); }
+}
+
+async function runTurn(agentId) {
+  try {
+    const r = await api(`/api/link/conversations/${current}/turns`, { method: 'POST', body: JSON.stringify({ agent: agentId }) });
+    if (r.status === 'awaiting-approval') say('Approval required before this agent may run — see Pending approvals.');
+  } catch (err) { say(err.message); }
+  await refresh();
+}
+
+async function decide(id, decision) {
+  try {
+    const r = await api('/api/link/approvals/' + id, { method: 'POST', body: JSON.stringify({ decision }) });
+    if (r.execution) say(`approval ${r.approval.decision}; executed with exit ${r.execution.exit}`);
+  } catch (err) { say(err.message); }
+  await refresh();
+}
+
+async function executeArtifact(id) {
+  try {
+    const r = await api(`/api/link/conversations/${current}/execute`, { method: 'POST', body: JSON.stringify({ artifactId: id }) });
+    if (r.status === 'awaiting-approval') say('Execution needs operator approval — see Pending approvals.');
+  } catch (err) { say(err.message); }
+  await refresh();
+}
+
+async function closeConversation() {
+  try { await api(`/api/link/conversations/${current}/close`, { method: 'POST' }); } catch (err) { say(err.message); }
+  await refresh();
+}
+
+boot();
+</script>
+</body>
+</html>

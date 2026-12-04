@@ -1,0 +1,17 @@
+{
+  "paths": [
+    {"id": "Ethernet", "source": "LOCAL_ETHERNET_IPV4", "destination": "APPROVED_PEER_ETHERNET_IPV4", "port": 18765},
+    {"id": "Wi-Fi", "source": "LOCAL_WIFI_IPV4", "destination": "APPROVED_PEER_WIFI_IPV4", "port": 18765}
+  ],
+  "mode": "bulk",
+  "mib": 256,
+  "workers": 4,
+  "chunk_kib": 1024,
+  "timeout": 5,
+  "deadline_seconds": 120,
+  "strategy": "adaptive",
+  "label": "physical acceptance",
+  "count": 100,
+  "request_bytes": 16384,
+  "counters": true
+}

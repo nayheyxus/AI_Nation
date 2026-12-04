@@ -1,0 +1,82 @@
+{
+  "version": "public-edition-r1",
+  "product": "ai-nation-aero",
+  "bind": "127.0.0.1",
+  "port": 8860,
+  "dataDir": "data",
+  "agentLink": {
+    "services": []
+  },
+  "controlCenter": {
+    "url": "http://127.0.0.1:8787",
+    "timeoutMs": 4000
+  },
+  "providers": [
+    {
+      "id": "capital",
+      "host": "This computer",
+      "role": "COORDINATOR",
+      "endpoint": "http://127.0.0.1:8080/v1",
+      "apiKeyEnv": null,
+      "models": [
+        {
+          "id": "capital-model",
+          "name": "your-model",
+          "wire": "your-model",
+          "ctx": 8192,
+          "maxOutputTokens": 1024,
+          "detail": "your local model",
+          "caps": [
+            "chat"
+          ]
+        }
+      ]
+    }
+  ],
+  "extraModels": [],
+  "unverifiedHosts": [],
+  "limits": {
+    "maxSteps": 16,
+    "maxTokens": 1536,
+    "temperature": 0.2,
+    "inferenceTimeoutMs": 300000,
+    "toolTimeoutMs": 300000,
+    "defaultCommandTimeoutS": 60,
+    "maxToolOutputBytes": 24000,
+    "maxArtifactPreviewBytes": 65536,
+    "maxWriteBytes": 1048576,
+    "maxCtxChars": 22000
+  },
+  "capabilityCacheHours": 6,
+  "python": {
+    "path": null
+  },
+  "agents": [
+    {
+      "id": "operator",
+      "name": "Operator",
+      "glyph": "OP",
+      "color": "#ff7a3d",
+      "role": "Local intelligence on your own model. No tools.",
+      "modelId": "capital-model",
+      "tools": [],
+      "authority": "read-only",
+      "workspace": "<session>/workspace",
+      "instructions": "You are a local intelligence on the operator's computer. Answer from what you know and say what you did not check."
+    }
+  ],
+  "commons": {
+    "title": "THE COMMONS",
+    "rounds": 2,
+    "maxRounds": 4,
+    "responseBudget": 2,
+    "maxResponseBudget": 12,
+    "turnTimeoutMs": 120000,
+    "probeTimeoutMs": 3500,
+    "temperature": 0.45,
+    "maxResponseChars": 2600,
+    "maxTranscriptChars": 9000,
+    "standaloneEndpoints": []
+  },
+  "fleetNotes": {}
+}

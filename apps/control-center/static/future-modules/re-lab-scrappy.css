@@ -1,0 +1,29 @@
+/* RE Lab R1 — Scrappy the Cyber-Badger, workbench-side styles. Additive, scoped under .rc-root.
+   Reuses the Case Workspace tokens (--rc-*). No token redefinition, no animation. */
+.rs-analyst{gap:12px}
+.rs-head{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--rc-fp);border:1px solid var(--rc-edge);border-top:3px solid #4fd0c0;border-radius:3px}
+.rs-portrait-btn{flex:none;padding:0;border:0;background:none;line-height:0;border-radius:50%}
+.rs-portrait-btn:focus-visible{outline:2px solid var(--rc-blue);outline-offset:2px}
+.rs-portrait{display:block;border-radius:50%}
+.rs-head-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rs-name{font:700 15px var(--rc-ui);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-kind{font:600 11px var(--rc-eng);letter-spacing:.08em;text-transform:uppercase;color:var(--rc-silk)}
+.rs-state{font:700 8.5px var(--rc-eng);letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid}
+.rs-state.rs-normal{color:#4fd0c0;border-color:rgba(79,208,192,.5)}
+.rs-state.rs-thinking{color:var(--rc-blue);border-color:rgba(111,178,216,.5)}
+.rs-state.rs-debugging{color:var(--rc-amber);border-color:rgba(226,165,71,.6)}
+.rs-state.rs-success{color:var(--rc-sage);border-color:rgba(143,191,159,.6)}
+.rs-state.rs-playful{color:var(--rc-violet);border-color:rgba(179,157,219,.6)}
+.rs-ident{font-size:12px;color:var(--rc-ink2)}
+.rs-ident b{color:var(--rc-ink)}
+.rs-teach{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+.rs-teach-k{font:700 9px var(--rc-eng);letter-spacing:.12em;text-transform:uppercase;color:var(--rc-silk)}
+.rs-teach-b{font:600 11px var(--rc-ui);padding:3px 11px;border:1px solid #43444a;border-radius:3px;color:var(--rc-ink2);background:#202124}
+.rs-teach-b.on{border-color:#4fd0c0;color:var(--rc-ink);background:#15201f}
+.rs-teach-hint{flex-basis:100%;font-size:11px;color:var(--rc-ink3)}
+.rs-honesty{margin:0}
+
+/* Bus Pirate capture helper (instruments panel) */
+.rh-bus{display:flex;flex-direction:column;gap:9px;padding:12px;background:var(--rc-fp);border:1px solid var(--rc-edge);border-left:3px solid #4fd0c0;border-radius:3px}
+.rh-bus-text{min-height:84px;font:12px/1.5 var(--rc-mono);color:var(--rc-ink);background:var(--rc-ro);border:1px solid #2d2e31;border-radius:3px;padding:9px 11px;resize:vertical;width:100%;box-sizing:border-box}
+.rh-bus-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}

@@ -1,0 +1,57 @@
+/* Studio R0 — inherits the Doctor dialog shell and North Star tokens.
+   Color denotes status only; 8px cards, no gradients, no glow. */
+.studio-entry { margin: 0 0 var(--sp-2); width: 100%; font-family: var(--sans); font-size: var(--t-sm); letter-spacing: var(--track-label); }
+.studio-dialog { width: min(860px, calc(100vw - 2 * var(--sp-2))); }
+.studio-tabs { display: inline-flex; border: 1px solid var(--line2); border-radius: var(--r-ctl); overflow: hidden; }
+.studio-tabs button { background: transparent; color: var(--ink-dim); border: 0; padding: var(--sp-1) var(--sp-4); font-family: var(--sans); font-size: var(--t-sm); letter-spacing: var(--track-label); cursor: pointer; }
+.studio-tabs button[aria-selected="true"] { background: var(--panel2); color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.studio-toolbar .btn { margin-left: auto; }
+.studio-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-4); }
+.studio-col { display: grid; gap: var(--sp-3); align-content: start; min-width: 0; }
+.studio-dialog section, .studio-dialog form { margin: 0; }
+.studio-card { border: 1px solid var(--line); background: var(--panel2); border-radius: var(--r-card); padding: var(--sp-3); overflow-wrap: anywhere; }
+.studio-eyebrow { font-size: var(--t-xs); color: var(--ink-dim); letter-spacing: var(--track-eyebrow); margin: 0 0 var(--sp-2); }
+.studio-form { display: grid; gap: var(--sp-2); }
+.studio-form label { font-size: var(--t-sm); color: var(--ink-dim); display: grid; gap: var(--sp-0); }
+.studio-form textarea, .studio-form input, .studio-form select { font-family: var(--sans); font-size: var(--t-md); color: var(--ink); background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r-ctl); padding: var(--sp-1) var(--sp-2); width: 100%; box-sizing: border-box; }
+.studio-form textarea { resize: vertical; min-height: 96px; }
+.studio-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.studio-form .studio-displace { display: flex; gap: var(--sp-2); align-items: flex-start; border: 1px solid var(--amber); border-radius: var(--r-ctl); padding: var(--sp-2); color: var(--ink); }
+.studio-form .studio-displace input { width: auto; margin-top: 3px; }
+.studio-form .btn.primary { justify-self: start; letter-spacing: var(--track-eyebrow); padding: var(--sp-2) var(--sp-5); }
+.studio-form .btn:disabled { opacity: .45; cursor: not-allowed; }
+.studio-chip { display: inline-block; font-size: var(--t-xs); letter-spacing: var(--track-label); border: 1px solid currentColor; border-radius: var(--r-ctl); padding: 1px var(--sp-1); }
+.studio-ok { color: var(--green); }
+.studio-info { color: var(--blue); }
+.studio-busy { color: var(--amber); }
+.studio-bad { color: var(--red); }
+.studio-dim { color: var(--gray); }
+.studio-runtime-top, .studio-job-top { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.studio-node { font-family: var(--mono); font-size: var(--t-sm); }
+.studio-mono { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); }
+.studio-inline { display: inline-flex !important; gap: var(--sp-1); align-items: center; margin-left: auto; font-size: var(--t-xs); color: var(--ink-dim); }
+.studio-sentence { margin: var(--sp-2) 0; color: var(--ink-dim); font-size: var(--t-sm); line-height: 1.6; }
+.studio-why, .studio-warn { margin: var(--sp-2) 0 0; color: var(--amber); font-size: var(--t-sm); line-height: 1.6; }
+.studio-error { margin: 0; color: var(--red); font-size: var(--t-sm); line-height: 1.6; min-height: 1em; }
+.studio-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-0) var(--sp-3); margin: var(--sp-2) 0 0; font-size: var(--t-sm); }
+.studio-facts dt { color: var(--ink-dim); }
+.studio-facts dd { margin: 0; overflow-wrap: anywhere; }
+.studio-media { display: block; width: 100%; max-height: 60vh; object-fit: contain; background: var(--bg2); border-radius: var(--r-art); }
+.studio-open { margin: var(--sp-1) 0; font-size: var(--t-sm); }
+.studio-open a { color: var(--ink); }
+.studio-prov summary, .studio-recent-wrap summary { cursor: pointer; color: var(--ink-dim); font-size: var(--t-sm); }
+.studio-dialog pre { white-space: pre-wrap; font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); max-height: 200px; overflow: auto; }
+.studio-recent { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-0); }
+.studio-link { background: transparent; border: 0; color: var(--ink); text-align: left; cursor: pointer; font-family: var(--sans); font-size: var(--t-sm); padding: var(--sp-0) 0; }
+.studio-result:empty, .studio-job:empty { display: none; }
+.studio-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: var(--sp-0); }
+@media (max-width: 760px) {
+  .studio-body { grid-template-columns: minmax(0, 1fr); padding: var(--sp-3); }
+  .studio-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Studio G1: GenLab controls and gallery thumbnails */
+.studio-engine { display: inline-flex; gap: var(--sp-1); align-items: center; font-size: var(--t-sm); color: var(--ink-dim); }
+.studio-genlab { display: grid; gap: var(--sp-1); }
+.studio-thumb { width: 56px; height: 40px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: var(--sp-1); background: var(--bg2); }
+#studio-r01-download { margin-right: var(--sp-1); }

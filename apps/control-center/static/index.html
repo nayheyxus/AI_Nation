@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI NATION — Control Center</title>
+<link rel="stylesheet" href="style.css?v=7.0">
+<link rel="stylesheet" href="doctor.css?v=run-r0">
+<link rel="stylesheet" href="nation-activity.css?v=nav-r02">
+<link rel="stylesheet" href="model-molding.css?v=1">
+<link rel="stylesheet" href="north-star.css?v=operatorless-r0">
+<link rel="stylesheet" href="studio.css?v=studio-r0">
+<link rel="stylesheet" href="studio-r2.css?v=studio-r2">
+<link rel="stylesheet" href="equipment-bay/bay.css?v=bay-r2-fms-r1-ultrabrain-20261016">
+<link rel="stylesheet" href="equipment-bay/bay-shell.css?v=bay-r2-fms-r1-ultrabrain-20261016">
+</head>
+<body data-view="lab">
+
+<!-- ======================= INSTRUMENT RAIL =======================
+     Navigation maps to what a person wants to do, not to which backend
+     subsystem exists. REINDEER / RUNS / FACTS have not been removed - their
+     content moved into the machine cards and the OPERATIONS view, so a
+     permanent top-level door to each is no longer how you reach them. -->
+<aside class="rail" id="rail">
+  <div class="rail-mark" aria-hidden="true"><span class="rm-a">A</span><span class="rm-i">I</span><span class="rm-sep">//</span>N</div>
+
+  <nav class="rail-nav" aria-label="Sections in this view">
+    <a href="#top" data-nav-view="lab" data-needs="lab">CONSOLE</a>
+    <a href="#orchestration-field" data-nav-view="lab" data-needs="lab">FIELD</a>
+    <a href="#superbrain-section" data-nav-view="lab" data-needs="lab">SUPERBRAIN</a>
+    <a href="ultrabrain/index.html">ULTRABRAIN</a>
+    <a href="#fleet-section" data-nav-view="lab" data-needs="lab">MACHINES</a>
+    <a href="#activity-section" data-nav-view="lab" data-needs="lab">ACTIVITY</a>
+    <a href="#projects-section" data-nav-view="workbench" data-needs="workbench">PROJECTS</a>
+    <a href="#training-section" data-nav-view="workbench" data-needs="workbench">TRAINING</a>
+    <a href="#modellab-section" data-nav-view="workbench" data-needs="workbench">MODEL LAB</a>
+    <a href="#mcp-section" data-nav-view="workbench" data-needs="workbench">MCP / TOOLS</a>
+    <a href="#ops-section" data-nav-view="ops" data-needs="ops">ENGINEERING</a>
+    <a href="#runs-section" data-nav-view="ops" data-needs="ops">HISTORY</a>
+    <a href="#facts-section" data-nav-view="ops" data-needs="ops">VERIFIED FACTS</a>
+  </nav>
+
+  <!-- Phase 3: four permanent readouts; engineering remains one click away. -->
+  <div class="annunciators" id="annunciators" aria-label="system status readouts">
+    <div class="ann"><span class="ann-v" id="ann-nodes">–</span><span class="ann-k">NODES</span></div>
+    <div class="ann"><span class="ann-v" id="ann-online"><i class="lamp" id="ann-online-lamp"></i>–</span><span class="ann-k">ONLINE</span></div>
+    <div class="ann"><span class="ann-v" id="ann-active">0</span><span class="ann-k">ACTIVE</span></div>
+    <div class="ann rail-health" id="heart-block" title="">
+      <span class="ann-v"><svg id="heart-svg" viewBox="0 0 64 60" width="24" height="23" aria-hidden="true">
+        <path id="heart-path" d="M32 54 C 20 45, 6 34, 5 21 C 4.4 12, 11 5.5, 18.5 6.2 C 24 6.8, 29 10.5, 31.8 15.5 C 34.5 10.2, 40 6.4, 45.6 6 C 53 5.6, 59.6 12.2, 59 21.2 C 58 34, 44 45.5, 32 54 Z"/>
+        <path id="heart-crack" d="M31 12 L 34 24 L 28 32 L 35 44" />
+      </svg><span class="heart-num" id="heart-num">–</span></span>
+      <span class="ann-k heart-state" id="heart-state">HEALTH</span>
+    </div>
+  </div>
+    <button id="btn-doctor" class="btn doctor-entry" aria-haspopup="dialog" aria-controls="doctor-dialog">🩺 DOCTOR</button>
+    <button id="btn-engineer" class="btn engineer-entry" aria-haspopup="dialog" aria-controls="nation-activity-dialog">ENGINEER</button>
+        <button id="btn-studio-r01" class="btn studio-entry" aria-haspopup="dialog" aria-controls="studio-r01-dialog">STUDIO</button>
+  <details class="system-readouts" id="system-readouts">
+    <summary>SYSTEM READOUTS<span id="system-readouts-alert" class="readout-alert hidden" role="status" aria-live="polite"></span></summary>
+    <div id="system-readouts-body">
+    <div class="ann"><span class="ann-v" id="ann-modes">–/–</span><span class="ann-k">MODES WIRED</span></div>
+    <a class="ann ann-link" id="ann-orchestration-btn" href="#orchestration-control-panel" data-needs="ops" title="explicit operator controls for automatic worker wake and restoration">
+      <span class="ann-v" id="ann-auto-wake">● OFF</span><span class="ann-k">AUTO WAKE</span>
+    </a>
+    <div class="ann"><span class="ann-v" id="ann-restore">● ON</span><span class="ann-k">RESTORE</span></div>
+    <a class="ann ann-link" data-needs="lab" id="ann-superbrain-link" href="#superbrain-section" title="Superbrain Fabric · resident models">
+      <span class="ann-v" id="ann-superbrain">–/–</span><span class="ann-k">SUPERBRAIN</span>
+    </a>
+    <a class="ann ann-link" data-needs="ops" id="ann-reins-auth-link" href="#ops-section" title="how many REINS agents actually accepted the control center's credential on a PROTECTED endpoint — reachable is not the same as authenticated">
+      <span class="ann-v" id="ann-reins-auth">–/–</span><span class="ann-k">REINS AUTH</span>
+    </a>
+    <a class="ann ann-link" id="ann-reins-btn" href="#remote-control-panel" data-needs="ops" title="how much of the lab X1 can actually command remotely — click for the breakdown">
+      <span class="ann-v" id="ann-reins">–/–</span><span class="ann-k">REINS WIRED</span>
+    </a>
+    <div class="ann ann-warn hidden" id="ann-warn-box"><span class="ann-v" id="ann-warn">0</span><span class="ann-k">WARNINGS</span></div>
+    <div class="legend">
+      <span><i class="dot d-online"></i>ONLINE</span>
+      <span><i class="dot d-loading"></i>LOADING</span>
+      <span><i class="dot d-degraded"></i>DEGRADED</span>
+      <span><i class="dot d-offline"></i>OFFLINE</span>
+      <span><i class="dot d-unknown"></i>UNKNOWN</span>
+    </div>
+    </div>
+  </details>
+
+  <div class="rail-foot">
+    <button id="btn-refresh" class="btn primary"><span class="btn-icon" id="refresh-icon">⟳</span> PROBE</button>
+    <div class="checked-line" id="last-checked">awaiting first probe…</div>
+  </div>
+</aside>
+
+<!-- ======================= STAGE ======================= -->
+<div class="stage" id="top">
+
+<!-- COMMAND BAR — identity and existing detail-level switch. -->
+<header class="commandbar">
+  <button id="btn-interface" class="btn ghost" type="button" aria-haspopup="dialog" aria-controls="interface-dialog" title="Settings · Interface: Equipment Bay or Classic Console">INTERFACE</button>
+  <nav class="cb-nav" aria-label="AI Nation pages"><a id="nav-bay" class="btn ghost" href="/?shell=bay" title="Open the Equipment Bay. Your saved interface is not changed.">EQUIPMENT BAY</a><a id="nav-models" class="btn ghost" href="/equipment-bay/model-selection.html" title="Fleet model selection (REINS)">MODELS</a><a id="nav-compute" class="btn ghost" href="/compute/index.html" title="X1 Compute Management">COMPUTE</a></nav>
+  <div class="cb-identity">
+    <img class="cb-crest" src="equipment-bay/brand/app-64.png" srcset="equipment-bay/brand/app-64.png 1x, equipment-bay/brand/app-128.png 2x" width="28" height="28" alt="">
+    <h1 class="wordmark" aria-label="AI NATION">
+      <span class="wm-big">A</span><span class="wm-big wm-i">I</span><span class="wm-gap"> </span><span class="wm-rest">N<span class="wm-em">A</span>T<span class="wm-em wm-em-i">I</span>ON</span>
+    </h1>
+    <div class="cb-publisher">NNP INC</div>
+  </div>
+
+  <!-- A tidy metadata cluster. The note used to be absolutely positioned to
+       the right of the toggle with white-space:nowrap, so it ran straight
+       through the build text. It is in normal flow now and stacks. -->
+  <div class="cb-right">
+    <div class="viewswitch" role="tablist" aria-label="Detail level">
+      <span class="vs-thumb" id="vs-thumb" aria-hidden="true"></span>
+      <button role="tab" id="vs-lab" data-view="lab" aria-selected="true"
+              title="the console, Superbrain and the machines">LAB</button>
+      <button role="tab" id="vs-workbench" data-view="workbench" aria-selected="false" title="projects, training, model lab and tools">WORKBENCH</button>
+      <button role="tab" id="vs-ops" data-view="ops" aria-selected="false"
+              title="everything - engineering truth, RPC evidence, runs and verified facts">OPERATIONS</button>
+    </div>
+    <div class="cb-meta">
+      <span class="vs-note" id="vs-note"></span>
+      <span class="cb-build"><span id="app-version">BUILD —</span></span>
+    </div>
+  </div>
+</header>
+
+<!-- Two shells, one product (R0.3). Presentation only; see equipment-bay/shell-pref.js. -->
+<div id="shell-notice" class="shell-notice" role="status" aria-live="polite" hidden><span data-notice-text></span><button type="button" class="btn ghost" data-notice-action="return">RETURN TO EQUIPMENT BAY</button><button type="button" class="btn ghost" data-notice-action="retry">TRY EQUIPMENT BAY AGAIN</button></div>
+
+<main id="north-star-main" aria-label="LAB view">
+
+  <!-- ACTIVE STATUS — compact. Replaces the full-width IDLE block, which
+       spent the most valuable area on screen saying nothing was happening.
+       It orients; it does not dominate. -->
+  <section id="thought-section" data-level="lab" aria-label="current activity">
+    <div class="statusstrip" id="status-strip">
+      <span class="ss-state" id="ss-state">IDLE</span>
+      <span class="ss-sep"></span>
+      <img class="ss-mode-art" id="ss-mode-art" alt="" width="34" height="34">
+      <span class="ss-mode" id="ss-mode">—</span>
+      <span class="ss-sep"></span>
+      <span class="ss-job" id="ss-job">no active operation — the nation is quiet</span>
+      <span class="ss-elapsed" id="ss-elapsed"></span>
+    </div>
+    <div id="thought-detail"></div>
+  </section>
+
+  <!-- ASK — the reason the system exists, at the top of the page. -->
+  <section id="orchestration-field" data-level="lab" aria-label="orchestration field">
+    <div class="section-head"><h2>SUPERBRAIN</h2><span class="section-note">your request · its route · the machines doing the work</span><button class="btn ghost" id="field-motion" aria-pressed="false">MOTION ON</button></div>
+    <p id="field-status" class="field-status" role="status" aria-live="polite">IDLE · no active request</p>
+    <div class="field-grid">
+  <section id="ask-section" data-level="lab">
+    <div class="section-head">
+      <h2>SUPERBRAIN</h2>
+      <span class="section-note">one task · a suitable model already available</span>
+    </div>
+    <div class="ask-console" aria-label="Routed request">
+      <h3 class="prompt-title routed-title">Ask anything</h3>
+      <div class="mode-row" id="mode-row"></div>
+      <details class="modes-details"><summary>Change…</summary><select id="task-mode-change" aria-label="Advanced strategy"></select></details>
+      <div class="preset-row" id="preset-row"></div>
+
+      <!-- The prompt, and the identity of whoever will answer it. ONE large
+           portrait on the page: the segments keep their tiny marks so the
+           labels still carry the meaning, and the flavour lands here where
+           there is room for it. -->
+      <div class="ask-main">
+        <figure class="mode-identity" id="mode-identity">
+          <img id="mode-identity-art" alt="" width="88" height="88">
+          <figcaption>
+            <span class="mi-name" id="mode-identity-name">—</span>
+            <span class="mi-desc" id="mode-identity-desc"></span>
+          </figcaption>
+        </figure>
+        <textarea id="ask-prompt" rows="6" placeholder="Ask anything…"></textarea>
+      </div>
+
+      <div class="ask-actions">
+        <span class="ask-hint" id="ask-mode-hint"></span>
+        <label class="ask-tools hidden" id="ask-tools-wrap" title="Read-only tools via the AI NATION Tool Runtime (X1 Only path; max 2 calls). Shown only when mcp-config.json model_tools is enabled.">
+          <input type="checkbox" id="ask-tools"> READ-ONLY TOOLS
+        </label>
+        <button id="btn-new-conversation" class="btn ghost">New conversation</button>
+        <button id="btn-ask" class="btn primary big">TRANSMIT ▸</button>
+      </div>
+    </div>
+    <div id="job-panel" class="job-panel hidden"></div>
+
+    <!-- The full mode board. It carried each mode's description and its
+         wired-vs-planned stamp, which is real information - so it is folded
+         to depth rather than dropped when the selector became segmented. -->
+    <details class="modes-details" id="modes-section">
+      <summary>ALL OPERATING MODES <span class="modes-note" id="modes-note"></span></summary>
+      <div class="modes-board" id="modes-board"></div>
+    </details>
+  </section>
+      <div id="topo" class="field-gutter"><svg id="topo-lines" role="img" aria-label="No active route"></svg></div>
+      <details class="field-machines"><summary>Details · machines and Superbrain</summary>
+      <div id="sb-console-host"></div>
+  <section id="superbrain-section" data-level="lab" aria-label="superbrain">
+    <div class="section-head">
+      <h2>SUPERBRAIN</h2>
+      <span class="section-note">Fabric · REFINE over resident models</span>
+    </div>
+    <div class="sb-rig" id="sb-rig">
+      <img class="sb-art" src="art/braindeer-96.png" alt="" width="56" height="56">
+      <div class="sb-main">
+        <div class="sb-mark">SUPERBRAIN</div>
+        <div class="sb-sub" id="sb-sub">Fabric · REFINE over resident models</div>
+        <div id="sb-body"><div class="placeholder">Reading SUPERBRAIN state…</div></div>
+      </div>
+      <!-- The console and its response pane live OUTSIDE #sb-body on purpose.
+           #sb-body is rebuilt whenever machine status changes; a scroll
+           container whose children are replaced loses its scroll position, so
+           the pane must never sit inside a region that gets regenerated. -->
+
+    </div>
+
+  </section>
+  <section id="fleet-section" data-level="lab" aria-label="machines">
+    <div class="section-head">
+      <h2>MACHINES</h2>
+      <span class="section-note">one card per machine — open a card for its engine, agent, Superbrain role and facts</span>
+    </div>
+    <div class="fleet" id="fleet"><div class="placeholder">Probing the lab…</div></div>
+  </section>
+      </details>
+    </div>
+  </section>
+
+  <!-- SUPERBRAIN — a first-class capability, and NOT an operating mode.
+       It keeps its own panel rather than appearing inside the mode strip,
+       because the distinction is real: one model whose layers are split
+       across machines, which is either physically assembled or is not. -->
+
+
+  <!-- THE FLEET — one primary card per physical machine. Each machine's
+       REINS state, engine, RPC/Superbrain role, facts and journal are
+       reachable from ITS OWN card, so understanding one computer no longer
+       means reading three sections. -->
+
+
+  <!-- ACTIVITY -->
+  <section id="activity-section" data-level="lab">
+    <div class="section-head">
+      <h2>ACTIVITY</h2>
+      <span class="section-note">recent jobs this session</span>
+    </div>
+    <div id="jobs-recent" class="activity-grid"><div class="placeholder">No jobs yet — ask the lab something.</div></div>
+  </section>
+
+  <!-- PROJECTS — persistent inference/research workspaces. Separate from
+       Training Projects by design: membership here never implies training
+       inclusion, and never implies active context. Everything painted here
+       comes from /api/projects/*. Images are honest: with no vision-capable
+       worker, they carry VISION BACKEND UNAVAILABLE. -->
+  <section id="projects-section" data-level="workbench" aria-label="projects">
+    <div class="section-head">
+      <h2>PROJECTS</h2>
+      <span class="section-note">files, folders and controlled context for Ask the Lab · explicit access only</span>
+    </div>
+    <div id="pj-summary"><div class="placeholder">Reading projects…</div></div>
+    <details class="tr-work" id="pj-work-block">
+      <summary>PROJECT WORKBENCH</summary>
+      <div id="pj-body"><div class="placeholder">Select or create a project above.</div></div>
+    </details>
+  </section>
+
+  <!-- TRAINING - activation UI over the live training spine (T2+).
+       Dataset curation, jobs, evaluation/measurement, verdicts, and
+       explicit promotion all come from /api/training/*. The backend is
+       authoritative: COMPLETE is not ADOPTED; promotion is never inferred. -->
+  <section id="training-section" data-level="workbench" aria-label="training">
+    <div class="section-head">
+      <h2>TRAINING</h2>
+      <span class="section-note">active arm - start, observe, measure, verdict, explicit promote</span>
+    </div>
+    <div id="tr-summary"><div class="placeholder">Reading training projects...</div></div>
+    <details class="tr-work" id="tr-work-block" open>
+      <summary>TRAINING WORKBENCH</summary>
+      <div id="tr-body"><div class="placeholder">Select or create a project above.</div></div>
+    </details>
+    <div class="planned-block wide">
+      <span class="stamp">LIFECYCLE</span>
+      <b>Operator path (backend-gated)</b>
+      <p>Use the workbench to create a job from a preset, validate, start on the
+        approved Desktop trainer when the executor is reachable, watch progress
+        and failures, review evaluation/holdout measurement (valid / failed /
+        unavailable are distinct), record an attributed verdict, then explicitly
+        promote only when the adapter is ADOPTED and the backend accepts it.
+        Promoted catalog entries remain <code>known_good:false</code> /
+        <code>selectable:false</code> until a verified launch configuration
+        earns ENGAGE. Export-to-ENGAGE is still a separate gap — this page does
+        not pretend otherwise.</p>
+    </div>
+  </section>
+
+  <!-- MODEL LAB — evidence-first benchmarking. Separate from Training
+       evaluation. Raw dimensions, no fused score; nothing here mutates
+       routing. Values come from /api/model-lab/*. -->
+  <section id="modellab-section" data-level="workbench" aria-label="model lab">
+    <div class="section-head">
+      <h2>MODEL LAB</h2>
+      <span class="section-note">controlled evidence · exact deployments · operator decisions</span>
+    </div>
+    <div id="model-molding" aria-label="Model Molding">
+      <h3>Dasher — Benchmark Mode</h3>
+      <p id="mm-summary">Reading Model Molding…</p>
+      <p class="mm-note">Evaluated ≠ admitted. An authorized operator decides what Superbrain may use.</p>
+      <div id="mm-apex"></div>
+      <button class="btn ghost" id="mm-refresh">Refresh</button>
+      <p id="mm-message" role="status" aria-live="polite"></p>
+      <details>
+        <summary>Candidates, evidence and decisions</summary>
+        <p id="mm-execution-note" class="mm-note"></p>
+        <p id="mm-list-note" class="mm-note"></p>
+        <label>Candidate <select id="mm-candidate"></select></label>
+        <div id="mm-candidate-detail"></div>
+        <h4>Operator action</h4>
+        <p class="mm-note">Actions are attributed to the locally designated operator.</p>
+        <label>Reason <textarea id="mm-reason" maxlength="2000"></textarea></label>
+        <details>
+          <summary>Inventory an exact deployment</summary>
+          <p class="mm-note">Choose a reviewed identity manifest with model and deployment records. Missing provenance leaves the candidate blocked.</p>
+          <input id="mm-identity-file" type="file" accept=".json" aria-label="Reviewed identity manifest">
+          <button class="btn ghost" id="mm-inventory">Inventory candidate</button>
+        </details>
+        <details>
+          <summary>Compatibility preflight</summary>
+          <input id="mm-preflight-file" type="file" accept=".json" aria-label="Reviewed compatibility facts">
+          <button class="btn ghost" id="mm-preflight">Record preflight</button>
+        </details>
+        <label>Evaluation pack <select id="mm-pack"></select></label>
+        <button class="btn ghost" id="mm-run" disabled>Run bounded Gauntlet</button>
+        <details id="mm-pack-definitions"><summary>Pack definitions</summary></details>
+        <h4>Evidence for this candidate</h4>
+        <div id="mm-run-choices"></div>
+        <button class="btn ghost" id="mm-recommend">Create Mold recommendation</button>
+        <label>Mold <select id="mm-mold"></select></label>
+        <div id="mm-mold-detail"></div>
+        <div id="mm-capabilities"></div>
+        <p class="mm-note">ADMIT grants only the supported capabilities you select. HOLD and REJECT grant none. A new accepted revision preserves the old record.</p>
+        <div class="mm-actions"><button class="btn" id="mm-admit">ADMIT</button><button class="btn ghost" id="mm-hold">HOLD</button><button class="btn ghost" id="mm-reject">REJECT</button></div>
+        <label>Apex capability <select id="mm-apex-capability">
+          <option>GENERAL</option><option>CODING</option><option>POWERSHELL</option><option>FAST_TECHNICAL</option><option>RESEARCH</option><option>CRITIQUE</option><option>REASONING</option><option>INSTRUCTION_FOLLOWING</option><option>WRITING</option><option>LONG_CONTEXT</option><option>AI_NATION_GROUNDED</option><option>DEGENERATION</option>
+        </select></label>
+        <button class="btn ghost" id="mm-set-apex">Designate selected Mold as Apex</button>
+      </details>
+    </div>
+    <div id="ml-summary"><div class="placeholder">Reading Model Lab…</div></div>
+    <details class="tr-work" id="ml-work-block">
+      <summary>BENCHMARK WORKBENCH</summary>
+      <div id="ml-body"><div class="placeholder">Loading packs and runs…</div></div>
+    </details>
+  </section>
+
+  <section id="mcp-section" data-level="workbench" aria-label="mcp and tools">
+    <div class="section-head">
+      <h2>MCP / TOOLS</h2>
+      <span class="section-note">tool runtime · internal + MCP protocol providers · explicit scopes, roots and allowlists · read and write distinguished per tool · operator-driven · full provenance</span>
+    </div>
+    <div id="mcp-summary"><div class="placeholder">Reading tool runtime…</div></div>
+    <details class="tr-work" id="mcp-work-block">
+      <summary>PROVIDERS, TOOLS &amp; ACTIVITY</summary>
+      <div id="mcp-body"><div class="placeholder">Loading tools and activity…</div></div>
+    </details>
+  </section>
+
+  <!-- =================== OPERATIONS DEPTH ===================
+       Cross-cutting engineering truth. The per-machine grids that used to
+       live here now render inside each machine's own card; what remains is
+       what is genuinely about the lab as a whole. -->
+
+  <section id="ops-section" data-level="ops" aria-label="reins operations">
+    <div class="section-head">
+      <h2>REINS OPERATIONS</h2>
+      <span class="section-note">credential, coordinator and preflight — per-machine agent state lives on each machine card</span>
+      <button class="btn ghost" id="btn-ops-probe" style="margin-left:auto">⟳ RE-PROBE</button>
+    </div>
+    <div class="section-head sub"><h3>ORCHESTRATION</h3><span class="section-note">automatic wake, restoration and remote control</span></div>
+    <div class="system-control-panels">
+    <div class="remote-control" id="orchestration-control-panel" tabindex="-1" role="region" aria-labelledby="orchestration-control-title">
+      <h3 class="rc-title" id="orchestration-control-title">ORCHESTRATION</h3>
+      <div id="orchestration-control-body"></div>
+    </div>
+    <div class="remote-control" id="remote-control-panel" tabindex="-1" role="region" aria-labelledby="remote-control-title">
+      <h3 class="rc-title" id="remote-control-title">REMOTE CONTROL</h3>
+      <div id="remote-control-body"></div>
+    </div>
+    </div>
+    <div class="ops-cred" id="ops-cred"></div>
+    <div class="ops-direct" id="ops-direct"></div>
+
+    <div class="section-head sub" id="rpc-head">
+      <h3>SUPERBRAIN RPC · EXPERIMENTAL INFRASTRUCTURE</h3>
+      <span class="section-note">reachable is not owned · owned is not cached · nothing here is inferred from anything else</span>
+    </div>
+    <div class="rpc-coord" id="rpc-coord"></div>
+
+    <div class="section-head sub">
+      <h3>SUPERBRAIN PREFLIGHT</h3>
+      <span class="section-note">engages nothing, loads nothing — answers only whether the nation is ready</span>
+      <button class="btn primary" id="btn-preflight" style="margin-left:auto">RUN PREFLIGHT</button>
+    </div>
+    <div id="preflight-body"><div class="placeholder">Preflight has not been run in this session.</div></div>
+
+    <details class="ops-audit">
+      <summary>OPERATOR ACTION LOG</summary>
+      <div id="ops-audit"><div class="placeholder">No operator actions recorded.</div></div>
+    </details>
+
+    <!-- SOURCE MOUNTS. The existing per-node renderers still write here;
+         the machine cards read their output. Kept rather than rewritten so
+         no per-machine evidence is lost in the move. -->
+    <div class="src-mount" id="ops-grid"></div>
+    <div class="src-mount" id="rpc-grid"></div>
+    <div class="src-mount" id="rd-grid"></div>
+    <div class="src-mount" id="rd-summary"></div>
+    <div class="src-mount" id="rd-team"></div>
+
+  </section>
+
+  <section id="runs-section" data-level="ops">
+    <div class="section-head">
+      <h2>RUN HISTORY</h2>
+      <span class="section-note">mission log — every coordinator run, preserved</span>
+    </div>
+    <div class="split">
+      <div class="run-list" id="run-list"><div class="placeholder">Loading runs…</div></div>
+      <div class="run-detail" id="run-detail"><div class="placeholder">Select a run to open its mission log.</div></div>
+    </div>
+  </section>
+
+  <section id="facts-section" data-level="ops">
+    <div class="section-head">
+      <h2>VERIFIED LAB FACTS</h2>
+      <span class="verified-badge">✓ MEASURED / CONFIGURED — NOT MODEL OUTPUT</span>
+    </div>
+    <div id="facts" class="facts-grid"><div class="placeholder">Loading facts…</div></div>
+  </section>
+
+</main>
+
+<!-- Equipment Bay shell. A div, not a section: every <section> must carry a data-level. -->
+<div id="bay-shell" class="eb" aria-label="Equipment Bay"></div>
+
+<footer>
+  <span>AI NATION CONTROL CENTER — read-mostly control plane · no remote command execution · workers may change models at any time</span>
+</footer>
+
+</div><!-- /stage -->
+
+<!-- ENGINEERING DRAWER. Stays in place in the DOM - it is made a drawer by
+     position, not by moving it - so the existing render path keeps working. -->
+<div class="eng-scrim" id="eng-scrim"></div>
+<section id="engineering-section" class="hidden" role="dialog" aria-modal="true" aria-labelledby="eng-title" tabindex="-1">
+  <div class="section-head">
+    <h2 id="eng-title">ENGINEERING VIEW</h2>
+    <span class="section-note">verified state only — nothing here is decorative</span>
+    <button class="btn ghost" id="btn-eng-close" style="margin-left:auto">CLOSE ✕</button>
+  </div>
+  <div id="eng-body"></div>
+</section>
+
+<dialog id="machine-drawer" class="machine-drawer" aria-labelledby="machine-drawer-title">
+  <header class="machine-drawer-head"><h2 id="machine-drawer-title">MACHINE DETAILS</h2><button id="machine-drawer-close" class="btn ghost">CLOSE ✕</button></header>
+  <div id="machine-drawer-body"></div>
+</dialog>
+<script src="derive.js?v=7.0"></script>
+<script src="north-star-derive.js?v=5"></script>
+<dialog id="doctor-dialog" class="doctor-dialog" aria-labelledby="doctor-title" aria-describedby="doctor-subtitle">
+  <header class="doctor-header">
+    <div class="doctor-mascot" aria-hidden="true"><img src="art/braindeer-96.png" alt=""><span>🩺</span></div>
+    <div><div id="doctor-title" class="doctor-title">AI NATION DOCTOR</div><div id="doctor-subtitle" class="doctor-subtitle">A checkup for the herd. Facts first.</div></div>
+    <button id="doctor-close" class="btn ghost" autofocus aria-label="Close Doctor">CLOSE ✕</button>
+  </header>
+  <div class="doctor-toolbar">
+    <button id="doctor-run" class="btn doctor-run" type="button">RUN CHECKUP</button>
+    <button id="doctor-read" class="btn doctor-read" type="button">READ AGAIN</button>
+    <p><span class="doctor-run-hint">RUN CHECKUP = fresh read-only observations. Does not repair anything.</span>
+       <span class="doctor-read-hint">READ AGAIN = stored evidence only.</span></p>
+  </div>
+  <p id="doctor-status" class="doctor-status" role="status" aria-live="polite"></p>
+  <div id="doctor-report"></div>
+</dialog>
+<script src="doctor.js?v=remediation-r0"></script>
+<dialog id="nation-activity-dialog" class="doctor-dialog nation-activity-dialog" aria-labelledby="nation-activity-title" aria-describedby="nation-activity-subtitle">
+  <header class="doctor-header">
+    <div><div id="nation-activity-title" class="doctor-title">DOCTOR · ENGINEER ACTIVITY</div><div id="nation-activity-subtitle" class="doctor-subtitle">Doctor keeps AI NATION healthy. Engineer makes it better.</div></div>
+    <button id="nation-activity-close" class="btn ghost" autofocus aria-label="Close Doctor and Engineer activity">CLOSE ✕</button>
+  </header>
+  <div class="doctor-toolbar"><button id="nation-activity-read" class="btn">READ AGAIN</button><p>Read-only · no apply, deploy or restart · HUMAN GO happens elsewhere</p></div>
+  <p id="nation-activity-status" class="doctor-status" role="status" aria-live="polite"></p>
+  <div id="nation-activity-body"></div>
+  <details id="nation-activity-lab-checkup" class="na-lab-checkup">
+    <summary>Cached lab checkup · facts first · no new probes</summary>
+    <p id="nation-activity-lab-status" class="doctor-status" role="status" aria-live="polite"></p>
+    <div id="nation-activity-lab-body"></div>
+  </details>
+</dialog>
+<script src="nation-activity-derive.js?v=run-r0"></script>
+<script src="nation-activity.js?v=run-r0"></script>
+<script src="reins_switch_derive.js?v=fmms-r0"></script>
+<script src="app.js?v=operatorless-r0"></script>
+<script src="model-molding.js?v=operatorless-r0"></script>
+<dialog id="studio-dialog" class="doctor-dialog studio-dialog" aria-labelledby="studio-title" aria-describedby="studio-subtitle">
+  <header class="doctor-header">
+    <div><div id="studio-title" class="doctor-title">AI NATION STUDIO</div><div id="studio-subtitle" class="doctor-subtitle">Images and short videos, made on the lab's own GPUs.</div></div>
+    <button id="studio-close" class="btn ghost" aria-label="Close Studio">CLOSE ✕</button>
+  </header>
+  <div class="doctor-toolbar studio-toolbar">
+    <div class="studio-tabs" role="tablist" aria-label="Studio mode">
+      <button type="button" role="tab" id="studio-tab-image" aria-selected="true">IMAGE</button>
+      <button type="button" role="tab" id="studio-tab-video" aria-selected="false">VIDEO</button>
+    </div>
+    <button id="studio-refresh" class="btn" type="button">READ AGAIN</button>
+  </div>
+  <p id="studio-live" class="doctor-status" role="status" aria-live="polite"></p>
+  <div class="studio-body">
+    <div class="studio-col">
+      <section class="studio-card" aria-label="Node and runtime"><p class="studio-eyebrow">NODE · RUNTIME</p><div id="studio-runtime"></div></section>
+      <form id="studio-form" class="studio-form studio-card" novalidate>
+        <label for="studio-prompt">Prompt<textarea id="studio-prompt" maxlength="2000" rows="4" placeholder="A deer standing in a misty forest at dawn"></textarea></label>
+        <details><summary>Negative prompt</summary><textarea id="studio-negative" aria-label="Negative prompt" maxlength="1000" rows="2" placeholder="blurry, low quality, watermark"></textarea></details>
+        <div class="studio-row">
+          <label for="studio-aspect">Aspect<select id="studio-aspect"></select></label>
+          <label for="studio-duration" id="studio-duration-wrap" class="hidden">Duration<select id="studio-duration"></select></label>
+          <label for="studio-seed">Seed<input id="studio-seed" inputmode="numeric" placeholder="42"></label>
+        </div>
+        <label id="studio-displace-wrap" class="studio-displace hidden"><input type="checkbox" id="studio-displace"><span id="studio-displace-text"></span></label>
+        <button id="studio-generate" class="btn primary" type="submit" disabled>GENERATE</button>
+        <p id="studio-form-error" class="studio-error" role="alert"></p>
+      </form>
+    </div>
+    <div class="studio-col">
+      <div id="studio-job" class="studio-card studio-job" role="region" aria-label="Current job"></div>
+      <div id="studio-result" class="studio-card studio-result" role="region" aria-label="Result"></div>
+      <details class="studio-card studio-recent-wrap"><summary>Recent jobs</summary><div id="studio-recent-body"></div></details>
+    </div>
+  </div>
+</dialog>
+<script src="studio-derive.js?v=studio-r0"></script>
+<script src="studio.js?v=studio-r0"></script>
+<dialog id="studio-r01-dialog" class="doctor-dialog studio-dialog" aria-labelledby="studio-r01-title">
+  <header class="doctor-header">
+    <div><div id="studio-r01-title" class="doctor-title">AI NATION STUDIO</div><div class="doctor-subtitle">Images, storyboards and short videos on the lab's own GPUs. Nothing loads until you press Generate, and the production model stays running.</div></div>
+    <button id="studio-r01-close" class="btn ghost" aria-label="Close Studio" type="button">CLOSE ✕</button>
+  </header>
+  <div class="r2-shell">
+  <nav id="studio-r2-rail" class="r2-rail" role="tablist" aria-label="Studio workspaces">
+    <button type="button" role="tab" id="studio-r2-tab-quick" data-ws="quick" aria-controls="studio-r2-panel-quick" aria-selected="true"><b>Quick Create</b><span>One prompt, one result</span></button>
+    <button type="button" role="tab" id="studio-r2-tab-fleet" data-ws="fleet" aria-controls="studio-r2-panel-fleet" aria-selected="false"><b>Fleet Render</b><span>Same idea, several GPUs</span></button>
+    <button type="button" role="tab" id="studio-r2-tab-story" data-ws="story" aria-controls="studio-r2-panel-story" aria-selected="false"><b>Storyboard</b><span>Scenes in order</span></button>
+    <button type="button" role="tab" id="studio-r2-tab-video" data-ws="video" aria-controls="studio-r2-panel-video" aria-selected="false"><b>Video</b><span>Shots and clips</span></button>
+    <button type="button" role="tab" id="studio-r2-tab-library" data-ws="library" aria-controls="studio-r2-panel-library" aria-selected="false"><b>Library</b><span>Everything you made</span></button>
+    <button type="button" role="tab" id="studio-r2-tab-workers" data-ws="workers" aria-controls="studio-r2-panel-workers" aria-selected="false"><b>Render Fleet</b><span>GPUs and models</span></button>
+    <p class="r2-rail-foot">Opening Studio never starts a model. Workers start only for work you submit, and release their GPU when GenLab finishes.</p>
+  </nav>
+  <div class="r2-main">
+  <section id="studio-r2-panel-quick" class="r2-panel" role="tabpanel" aria-labelledby="studio-r2-tab-quick">
+  <div class="doctor-toolbar studio-toolbar">
+    <div class="studio-tabs" role="tablist" aria-label="Studio R0.1 mode">
+      <button type="button" role="tab" id="studio-r01-tab-image" aria-selected="true">IMAGE</button>
+      <button type="button" role="tab" id="studio-r01-tab-video" aria-selected="false">VIDEO</button>
+    </div>
+    <label for="studio-r01-engine" class="studio-engine">Engine<select id="studio-r01-engine"><option value="wan21">Studio node · Wan2.1</option><option value="genlab">GenLab · SDXL / Wan2.2 TI2V 5B</option></select></label>
+    <button id="studio-r01-refresh" class="btn" type="button">READ AGAIN</button>
+  </div>
+  <p id="studio-r01-live" class="doctor-status" role="status" aria-live="polite"></p>
+  <div class="studio-body">
+    <div class="studio-col">
+      <section class="studio-card" aria-label="Provider inventory"><p class="studio-eyebrow">PROVIDERS · REAL / FIXTURE / UNAVAILABLE</p><div id="studio-r01-inventory"></div></section>
+      <form id="studio-r01-form" class="studio-form studio-card" novalidate>
+        <label for="studio-r01-prompt">Prompt<textarea id="studio-r01-prompt" maxlength="2000" rows="4"></textarea></label>
+        <label for="studio-r01-negative">Negative prompt<textarea id="studio-r01-negative" maxlength="1000" rows="2"></textarea></label>
+        <div class="studio-row">
+          <label for="studio-r01-aspect" id="studio-r01-aspect-wrap">Aspect<select id="studio-r01-aspect"></select></label>
+          <label for="studio-r01-duration" id="studio-r01-duration-wrap" class="hidden">Duration<select id="studio-r01-duration"><option>1.5s</option><option>3s</option><option>5s</option></select></label>
+          <label for="studio-r01-seed">Seed<input id="studio-r01-seed" inputmode="numeric"></label>
+        </div>
+        <div id="studio-r01-genlab" class="studio-genlab hidden">
+          <div class="studio-row">
+            <label for="studio-r01-resolution" id="studio-r01-resolution-wrap">Resolution<select id="studio-r01-resolution"></select></label>
+            <label for="studio-r01-count" id="studio-r01-count-wrap">Count<input id="studio-r01-count" inputmode="numeric" value="1"></label>
+            <label for="studio-r01-preset" id="studio-r01-preset-wrap" class="hidden">Preset<select id="studio-r01-preset"></select></label>
+            <label for="studio-r01-worker">Worker<select id="studio-r01-worker"></select></label>
+          </div>
+          <label for="studio-r01-shots" id="studio-r01-shots-wrap" class="hidden">Shots (optional, one per line, up to 3; more than one is assembled on the Mac)<textarea id="studio-r01-shots" rows="3" maxlength="3100"></textarea></label>
+          <p id="studio-r01-planning" class="studio-sentence"></p>
+          <p class="studio-eyebrow">GENLAB WORKERS</p>
+          <ul id="studio-r01-workers" class="studio-recent"></ul>
+        </div>
+        <button id="studio-r01-generate" class="btn primary" type="submit" disabled>GENERATE</button>
+        <p id="studio-r01-error" class="studio-error" role="alert"></p>
+      </form>
+    </div>
+    <div class="studio-col">
+      <div id="studio-r01-job" class="studio-card studio-job" role="region" aria-label="Workflow job"></div>
+      <div id="studio-r01-result" class="studio-card studio-result" role="region" aria-label="Workflow artifact"></div>
+      <details class="studio-card studio-recent-wrap"><summary>Recent artifacts</summary><div id="studio-r01-recent"></div></details>
+    </div>
+  </div>
+
+  </section>
+  <section id="studio-r2-panel-fleet" class="r2-panel" role="tabpanel" aria-labelledby="studio-r2-tab-fleet" hidden>
+    <div class="r2-head"><div><h2>Fleet Render</h2><p class="r2-lede">Send the same idea to several GPUs at once, or give each worker its own prompt. Every worker renders its own independent job; results appear side by side with the machine that made them.</p></div>
+      <div class="r2-seg" role="group" aria-label="Media"><button type="button" id="studio-r2-fleet-mode-image" data-fleet-mode="image" aria-pressed="true">IMAGE</button><button type="button" id="studio-r2-fleet-mode-video" data-fleet-mode="video" aria-pressed="false">VIDEO</button></div></div>
+    <label id="studio-r2-fleet-prompt-wrap">Describe what you want<textarea id="studio-r2-fleet-prompt" class="r2-big-prompt" rows="3" maxlength="2000" placeholder="A lighthouse on a cliff at dusk, waves crashing, cinematic"></textarea></label>
+    <div class="r2-row">
+      <label id="studio-r2-fleet-size-label">Size<select id="studio-r2-fleet-size"></select></label>
+      <label>Seed (optional)<input id="studio-r2-fleet-seed" inputmode="numeric" placeholder="random"></label>
+      <label class="r2-check"><input type="checkbox" id="studio-r2-fleet-per"> A different prompt for each worker</label>
+    </div>
+    <p class="r2-eyebrow">CHOOSE WORKERS · NONE ARE STARTED UNTIL YOU RENDER</p>
+    <div id="studio-r2-fleet-workers" class="r2-workers"></div>
+    <div class="r2-row"><button type="button" id="studio-r2-fleet-go" class="btn primary" disabled>SELECT WORKERS</button><p id="studio-r2-fleet-status" class="r2-status" role="status" aria-live="polite"></p></div>
+    <div id="studio-r2-fleet-results" class="r2-results" aria-label="Fleet render results" hidden></div>
+  </section>
+  <section id="studio-r2-panel-story" class="r2-panel" role="tabpanel" aria-labelledby="studio-r2-tab-story" hidden>
+    <div class="r2-head"><div><h2>Storyboard</h2><p class="r2-lede">Write the story, split it into scenes, keep characters and style consistent, and render or re-render one scene at a time.</p></div>
+      <div class="r2-row"><label>Storyboard<select id="studio-r2-story-project"></select></label><button type="button" id="studio-r2-story-new" class="btn">NEW</button><button type="button" id="studio-r2-story-delete" class="btn ghost">DELETE</button></div></div>
+    <div class="r2-story">
+      <div class="r2-story-side">
+        <div class="r2-card"><p class="r2-eyebrow">STORY</p>
+          <label>Title<input id="studio-r2-story-title" maxlength="120"></label>
+          <label>Narrative<textarea id="studio-r2-story-narrative" rows="4" maxlength="4000" placeholder="Dog walks to the store, buys gum, and pays the cashier."></textarea></label>
+          <div class="r2-row"><button type="button" id="studio-r2-story-split" class="btn">SPLIT INTO SCENES</button><button type="button" id="studio-r2-story-plan" class="btn ghost" disabled>SUGGEST SHOTS WITH AI</button></div>
+          <p id="studio-r2-story-plan-why" class="r2-fine"></p></div>
+        <div class="r2-card"><p class="r2-eyebrow">CONTINUITY</p>
+          <label>Visual style (added to every scene)<textarea id="studio-r2-story-style" rows="2" maxlength="400" placeholder="warm afternoon light, storybook illustration"></textarea></label>
+          <p class="r2-fine">Recurring characters: tag them on a scene and their look is added to that scene's prompt.</p>
+          <ul id="studio-r2-story-chars" class="r2-chars"></ul>
+          <button type="button" id="studio-r2-story-char-add" class="btn ghost">＋ CHARACTER</button></div>
+        <div class="r2-card"><p class="r2-eyebrow">RENDER</p>
+          <label>Image size<select id="studio-r2-story-size"></select></label>
+          <button type="button" id="studio-r2-story-to-video" class="btn">SEND SCENES TO VIDEO</button></div>
+      </div>
+      <div><p id="studio-r2-story-status" class="r2-status" role="status" aria-live="polite"></p><div id="studio-r2-story-scenes" class="r2-scenes"></div></div>
+    </div>
+  </section>
+  <section id="studio-r2-panel-video" class="r2-panel" role="tabpanel" aria-labelledby="studio-r2-tab-video" hidden>
+    <div class="r2-head"><div><h2>Video</h2><p class="r2-lede">Build a short sequence shot by shot. Each shot is rendered as its own clip on one GPU; a multi-shot sequence is assembled into one video on the Mac.</p></div></div>
+    <div class="r2-video">
+      <div class="r2-card">
+        <label>Overall description<textarea id="studio-r2-video-prompt" rows="2" maxlength="2000" placeholder="A paper boat drifting down a rainy street"></textarea></label>
+        <div class="r2-row"><label>Clip preset<select id="studio-r2-video-preset"></select></label><label>Worker<select id="studio-r2-video-worker"></select></label></div>
+        <p class="r2-eyebrow">SHOT TIMELINE</p>
+        <ol id="studio-r2-video-shots" class="r2-shots"></ol>
+        <button type="button" id="studio-r2-video-add" class="btn ghost">＋ ADD SHOT</button>
+        <div class="r2-row"><button type="button" id="studio-r2-video-go" class="btn primary" disabled>RENDER SEQUENCE</button></div>
+        <p id="studio-r2-video-status" class="r2-status" role="status" aria-live="polite"></p>
+        <div class="r2-staged"><b>Coming with backend support:</b> image-to-video from a Library image, sequences longer than one job, and re-assembling clips from different jobs. These stay off until GenLab offers them; nothing is simulated.</div>
+      </div>
+      <div id="studio-r2-video-result" aria-label="Assembled output"></div>
+    </div>
+  </section>
+  <section id="studio-r2-panel-library" class="r2-panel" role="tabpanel" aria-labelledby="studio-r2-tab-library" hidden>
+    <div class="r2-head"><div><h2>Library</h2><p class="r2-lede">Every image and video, with the prompt, worker and settings that made it. Reopen anything in Quick Create or drop it into a storyboard.</p></div>
+      <button type="button" id="studio-r2-library-refresh" class="btn">READ AGAIN</button></div>
+    <div class="r2-libbar"><div class="r2-seg" role="group" aria-label="Filter"><button type="button" data-lib-mode="all" aria-pressed="true">ALL</button><button type="button" data-lib-mode="image" aria-pressed="false">IMAGES</button><button type="button" data-lib-mode="video" aria-pressed="false">VIDEOS</button></div>
+      <label class="r2-check"><input type="checkbox" id="studio-r2-library-done"> Finished only</label>
+      <input type="search" id="studio-r2-library-q" placeholder="Search prompts or workers" aria-label="Search the library">
+      <p id="studio-r2-library-status" class="r2-status" role="status" aria-live="polite"></p></div>
+    <div class="r2-library"><div id="studio-r2-library-grid" class="r2-libgrid"></div><aside id="studio-r2-library-detail" class="r2-detail" aria-label="Item details" hidden></aside></div>
+  </section>
+  <section id="studio-r2-panel-workers" class="r2-panel" role="tabpanel" aria-labelledby="studio-r2-tab-workers" hidden>
+    <div class="r2-head"><div><h2>Render Fleet</h2><p class="r2-lede">The GPUs Studio can render on, what each one can actually do, and its live state. A machine being online does not make it ready: READY is shown only when GenLab reports it.</p></div>
+      <button type="button" id="studio-r2-workers-refresh" class="btn">READ AGAIN</button></div>
+    <p id="studio-r2-workers-status" class="r2-status" role="status" aria-live="polite"></p>
+    <div id="studio-r2-workers-grid" class="r2-workers"></div>
+  </section>
+  </div>
+  </div>
+</dialog>
+<script src="studio-r01-derive.js?v=studio-r0.1&amp;g1=1.1"></script>
+<script src="studio-r01.js?v=studio-r0.1&amp;g1=1"></script>
+<script src="studio-r2-derive.js?v=studio-r2-nav"></script>
+<script src="studio-r2.js?v=studio-r2"></script>
+<dialog id="interface-dialog" class="doctor-dialog interface-dialog" aria-labelledby="interface-title">
+  <header class="doctor-header">
+    <div><div id="interface-title" class="doctor-title">SETTINGS · INTERFACE</div><div class="doctor-subtitle">Presentation only. Switching never restarts, cancels or retries work.</div></div>
+    <button id="interface-close" class="btn ghost" type="button" aria-label="Close settings">CLOSE ✕</button>
+  </header>
+  <fieldset class="interface-choice">
+    <legend>Interface</legend>
+    <label><input type="radio" name="aination-shell" value="bay" id="shell-opt-bay"> Equipment Bay (default) <span id="shell-opt-bay-why" class="interface-why"></span></label>
+    <label><input type="radio" name="aination-shell" value="classic" id="shell-opt-classic"> Classic Console</label>
+  </fieldset>
+</dialog>
+<script src="equipment-bay/shell-pref.js?v=bay-r2-fms-r1-ultrabrain-20261016"></script>
+<script src="equipment-bay/bay-model.js?v=bay-r2-fms-r1-ultrabrain-20261016"></script>
+<script src="equipment-bay/bay-render.js?v=bay-r2-fms-r1-ultrabrain-20261016"></script>
+<script src="equipment-bay/bay-ask.js?v=bay-r2-fms-r1-ultrabrain-20261016"></script>
+<script src="equipment-bay/bay-shell.js?v=bay-r2-fms-r1-ultrabrain-20261016"></script>
+<!-- Fleet Model Selection R1: the Bay Models drawer (ES module; reuses model-selection.js). -->
+<script type="module" src="equipment-bay/bay-models.js?v=bay-r2-fms-r1-ultrabrain-20261016"></script>
+</body>
+</html>

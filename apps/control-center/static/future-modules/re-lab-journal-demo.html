@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE Lab — Scrappy's Field Journal R0 (standalone demo)</title>
+<link rel="stylesheet" href="./re-lab-case.css">
+<link rel="stylesheet" href="./re-lab-journal.css">
+</head>
+<body>
+<nav class="rc-entry-nav" aria-label="RE Lab navigation">
+  <span aria-current="page">SCRAPPY&rsquo;S FIELD JOURNAL R0</span>
+  <a href="./re-lab-case.html">CASE WORKSPACE</a>
+  <a href="./index.html">LABS</a>
+</nav>
+<div class="rc-banner rc-warn" style="margin:10px 14px 0" id="rj-syn-banner"></div>
+<div id="rj-host"></div>
+<div id="rj-prepared" style="display:none;margin:0 14px 14px"></div>
+
+<script src="./re-lab-journal.js"></script>
+<script src="./re-lab-journal-synthetic.js"></script>
+<script>
+(function () {
+  'use strict';
+  var J = window.AINationRELabScrappyJournal;
+  var SYN = window.SCRAPPY_JOURNAL_SYNTHETIC;
+  document.getElementById('rj-syn-banner').textContent = SYN.banner;
+
+  /* The demo provides SYNTHETIC case evidence to the journal so the truth rules can be
+   * exercised. In integration, the host passes the real case packet's evidence instead. */
+  function evidenceProvider(caseId) { return (SYN.evidence[caseId]) || []; }
+
+  var adapter = J.LocalStorageAdapter(window.localStorage);
+  var store = J.JournalStore(adapter, evidenceProvider);
+
+  /* Create + seed synthetic journals on first run, through the real store API. */
+  SYN.cases.forEach(function (c) {
+    var j = store.load(c.case_id);
+    if (!j) {
+      j = store.create(c);
+      store.setObjective(c.case_id, c.objective);
+      (SYN.seed[c.case_id].entries || []).forEach(function (e) {
+        store.addEntry(c.case_id, e.section, e.kind, e.text, e);
+      });
+      if (SYN.seed[c.case_id].next_experiment) {
+        store.setNextExperiment(c.case_id, SYN.seed[c.case_id].next_experiment, 'synthetic demo');
+      }
+      (SYN.seed[c.case_id].lessons || []).forEach(function (l) {
+        store.addLesson(c.case_id, l);
+      });
+    }
+  });
+
+  var api = J.mountJournal(document.getElementById('rj-host'), {
+    adapter: adapter,
+    cases: SYN.cases,
+    evidenceProvider: evidenceProvider,
+    onUseWithScrappy: function (prep) {
+      /* R0 demo: show the prepared context. NOTHING is submitted and no model is invoked;
+       * in integration the host places `prep.context.prompt` into the authorized question
+       * composer and submits only on an explicit operator action, then records the use via
+       * store.markHandoffUsed(...). */
+      var box = document.getElementById('rj-prepared');
+      box.style.display = '';
+      box.innerHTML =
+        '<div class="rc-banner rc-info"><b>PREPARED FOR SCRAPPY — NOT SENT.</b> ' +
+        'No model request was made. This demo cannot and does not invoke any model.</div>' +
+        '<textarea class="rc-inp rj-packet" rows="12" style="width:100%;box-sizing:border-box" readonly>' +
+        prep.context.prompt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+        '</textarea>';
+      box.scrollIntoView({ block: 'end' });
+    }
+  });
+  window.__RJ_DEMO = api;
+})();
+</script>
+</body>
+</html>

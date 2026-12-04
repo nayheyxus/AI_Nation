@@ -1,0 +1,11 @@
+{
+  "bind": "127.0.0.1",
+  "port": 8870,
+  "harnessUrl": "http://127.0.0.1:8860",
+  "r4ConfigPath": "../../native/app/config.json",
+  "allowedLogins": [],
+  "localPreview": false,
+  "timeoutMs": 15000,
+  "maxBodyBytes": 65536,
+  "auditLog": "aero-mobile-audit.jsonl"
+}

@@ -1,0 +1,128 @@
+{
+  "$id": "sb.attempt/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accounting": {
+      "type": "object"
+    },
+    "attempt_id": {
+      "pattern": "^att_[A-Za-z0-9_]+$",
+      "type": "string"
+    },
+    "code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dispatch": {
+      "type": "object"
+    },
+    "dispatch_class": {
+      "enum": [
+        "UNDISPATCHED",
+        "POTENTIALLY_DISPATCHED",
+        "DISPATCHED"
+      ]
+    },
+    "footprint": {
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "gates": {
+      "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "PRIMARY",
+        "RETRY",
+        "FALLBACK"
+      ]
+    },
+    "node": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+      "type": "string"
+    },
+    "offer_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "COMPLETED",
+        "TIMEOUT",
+        "CANCELLED",
+        "INTERRUPTED",
+        "TRANSPORT_FAILED",
+        "BAD_RESPONSE",
+        "CAP_EXCEEDED",
+        "CAPABILITY_UNAVAILABLE",
+        "CONTEXT_REFUSED",
+        "DEADLINE_REFUSED",
+        "GUARD_REFUSED",
+        "GUARD_UNCERTAIN",
+        "MODEL_CHANGED"
+      ]
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "completion": {
+          "enum": [
+            "COMPLETE",
+            "PREFIX",
+            "NONE"
+          ]
+        },
+        "result_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "streamed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "completion",
+        "result_id",
+        "streamed"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "sb.attempt/v1"
+    },
+    "selection": {
+      "type": "object"
+    },
+    "seq": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "attempt_id",
+    "node",
+    "seq",
+    "kind",
+    "offer_id",
+    "footprint",
+    "dispatch_class",
+    "outcome",
+    "code",
+    "output",
+    "gates"
+  ],
+  "type": "object"
+}

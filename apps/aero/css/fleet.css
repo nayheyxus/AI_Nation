@@ -1,0 +1,29 @@
+/* AI NATION Aero — Native R3 (Grok) · machine-card model control. Copper actions, calm default. */
+.fleet-ctl { margin: 4px 0 8px; }
+.fleet-ctl:empty { display: none; }
+.fc-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; }
+.fc-state i { width: 8px; height: 8px; border-radius: 50%; background: #6b7787; box-shadow: 0 0 0 2px rgba(255,255,255,.06); }
+.fc-run i { background: #57d99a; box-shadow: 0 0 8px rgba(87,217,154,.6); }
+.fc-busy i { background: #f0b45a; } .fc-load i { background: #7cd8ff; animation: fcpulse 1.2s infinite; }
+.fc-stop i { background: #9aa3ad; } .fc-warn i { background: #f0b45a; } .fc-off i { background: #d46a6a; }
+@keyframes fcpulse { 50% { opacity: .35; } }
+.fc-sub { flex: 1; min-width: 0; font-size: 11px; color: var(--text-2, #9aa); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-btn { appearance: none; border: 1px solid rgba(214,140,82,.55); background: linear-gradient(180deg, rgba(214,140,82,.32), rgba(160,90,46,.28)); color: #ffe7d2;
+  border-radius: 8px; padding: 4px 12px; font: 600 11.5px/1.3 inherit; cursor: pointer; }
+.fc-btn:hover:not(:disabled) { filter: brightness(1.15); }
+.fc-btn.stop { border-color: rgba(220,120,100,.55); background: rgba(150,60,50,.28); color: #ffd9d0; }
+.fc-btn.ghost { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.16); color: var(--text-1, #dde); }
+.fc-btn:disabled { opacity: .45; cursor: not-allowed; }
+.fc-more { margin-top: 6px; font-size: 11px; color: var(--text-2, #9aa); }
+.fc-more summary { cursor: pointer; color: var(--text-3, #889); list-style: none; }
+.fc-more summary::before { content: '▸ '; } .fc-more[open] summary::before { content: '▾ '; }
+.fc-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.fc-row select { max-width: 220px; background: rgba(10,16,26,.8); color: inherit; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 3px 4px; }
+.fc-note { margin: 4px 0; } .fc-tech { margin: 4px 0; font-size: 10.5px; opacity: .8; word-break: break-word; }
+p.fc-warn { color: #f3c784; margin: 4px 0; }
+.fc-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(4,8,14,.55); backdrop-filter: blur(6px); }
+.fc-card { width: min(460px, calc(100vw - 32px)); padding: 18px 18px 14px; border-radius: 14px; background: rgba(14,22,34,.96);
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.fc-card h3 { margin: 0 0 10px; font-size: 15px; } .fc-card p { margin: 6px 0; font-size: 12.5px; line-height: 1.45; color: var(--text-1, #dde); }
+.fc-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

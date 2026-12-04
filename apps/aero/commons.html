@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI NATION · The Commons — R0</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/aero.css">
+  <link rel="stylesheet" href="css/commons.css">
+</head>
+<body class="commons-body">
+  <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+
+  <div class="commons" id="commons">
+    <aside class="cc-rail glass-pane" aria-label="Rooms">
+      <div class="brand">
+        <div class="wordmark"><div class="wm-top">AI<span>//</span>NATION</div><div class="wm-sub">THE COMMONS · R0</div></div>
+      </div>
+      <div class="rail-head"><span>Rooms</span><button class="btn-ghost sm" id="newRoom" title="New room">+ New</button></div>
+      <div class="rail-list" id="roomList" role="list"></div>
+      <div class="rail-foot">
+        <a class="rail-link" href="/index.html" title="Back to the Aero workspace">&larr; Workspace</a>
+        <span class="simtag">LIVE · CONVERSATION ONLY</span>
+      </div>
+    </aside>
+
+    <main class="cc-main glass-pane">
+      <header class="cc-head">
+        <div class="cc-brandline">
+          <span class="crest" id="ccCrest"></span>
+          <div class="cc-title"><h1 id="roomTitle">The Commons</h1><span class="cc-state" id="roomState">idle</span></div>
+        </div>
+        <div class="cc-actions">
+          <button class="btn-ghost sm" id="pauseBtn" disabled title="Finish the current turn, then hold">Pause</button>
+          <button class="btn-stop" id="stopBtn" disabled>Stop</button>
+          <button class="btn-ghost sm" id="continueBtn" disabled title="One more bounded round">Continue</button>
+          <button class="btn-ghost sm" id="settingsBtn" aria-expanded="false">Settings</button>
+        </div>
+      </header>
+
+      <section class="participants" id="participants" aria-label="Participants"></section>
+
+      <div class="settings" id="settings" hidden>
+        <label>Rounds <select id="roundsSel"></select></label>
+        <label>Response budget <select id="budgetSel"></select></label>
+        <p><b>Response budget</b> counts inference attempts — replies, passes, failures and busy turns alike. Two rounds of two participants is four attempts.</p>
+      </div>
+
+      <section class="thread" id="thread" role="log" aria-live="polite" tabindex="0"></section>
+
+      <footer class="cc-composer">
+        <div class="mention-pop" id="mentionPop" hidden></div>
+        <div class="cc-box">
+          <textarea id="input" rows="1" aria-label="Message the room" placeholder="Speak to the room…   @ to mention a participant"></textarea>
+          <div class="cc-row">
+            <div class="cc-meta" id="meta">probing participants…</div>
+            <button class="orb" id="sendBtn" aria-label="Send to the room"></button>
+          </div>
+        </div>
+        <div class="cc-hint" id="hint">Enter sends · Shift+Enter newline. Participants decide their own replies; nothing here can run a command or touch a file.</div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/aero-art.js"></script>
+  <script src="js/commons.js"></script>
+  <script>document.getElementById('ccCrest').innerHTML = '<img src="' + AINA.art.crest + '" alt="">';</script>
+</body>
+</html>

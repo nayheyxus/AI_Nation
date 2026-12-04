@@ -1,0 +1,59 @@
+{
+  "$id": "sb.events/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attempt_id": {
+      "type": "string"
+    },
+    "chunk_bytes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "detail": {
+      "type": "object"
+    },
+    "node": {
+      "type": "string"
+    },
+    "provisional": {
+      "const": true
+    },
+    "schema": {
+      "const": "sb.events/v1"
+    },
+    "seq": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "stream_id": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "GRAPH_ACCEPTED",
+        "GRAPH_REJECTED",
+        "NODE_SELECTED",
+        "NODE_STARTED",
+        "NODE_STREAM",
+        "NODE_COMPLETED",
+        "NODE_GATED",
+        "NODE_FAILED",
+        "NODE_SKIPPED",
+        "FALLBACK_USED",
+        "GRAPH_COMMITTED",
+        "GRAPH_COMPLETED",
+        "GRAPH_DEGRADED",
+        "GRAPH_FAILED",
+        "GRAPH_CANCELLED",
+        "EVENTS_TRUNCATED"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "seq",
+    "type"
+  ],
+  "type": "object"
+}

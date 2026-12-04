@@ -1,0 +1,89 @@
+SCRAPPY NATIVE GHIDRA TOOL MODE R0 — WORK ONLY
+
+Status: candidate for independent review. No SOURCE landing, LIVE configuration
+or real-Qwen test is authorized by this file. The captured experiment is replay
+evidence, not standing permission to call a model.
+
+Architecture
+The new explicit mode uses Ask's existing job registry and worker-thread launch.
+The provider uses coordinator.chat, the existing protected raw-response path.
+It does not use query_worker_stream's answer-only normalization or the legacy
+prompt-JSON MCP protocol. Both general Scrappy paths remain unchanged.
+One existing node_reservation INFERENCE claim surrounds the sequence. Existing
+fleet policy, REINS-owned resident-worker checks, final transport freshness,
+HTTP bounds and uncertainty/quarantine rules remain authoritative. No lifecycle
+or alternate-worker path is available. Native admission cannot evict an existing
+Ask job. The adapter adds scoped job states; it does not reinterpret general jobs.
+
+Opt-in
+The accepted GHIDRA_WORK_CONFIG file remains mandatory. Its only new optional
+field is native_tools: true. Absence is false. No such configuration is created
+by this change. Existing root marker, runtime pin and case allowlist checks stay.
+Only a completed genuine Ghidra job transferred from Cleanroom is eligible.
+Installed runtime pins are verified again in Preparing Ghidra context before
+provider acquisition. Current case/target and all five program identity fields
+are checked repeatedly, including around tool-result adoption.
+
+Operator flow
+Select an analyzed program in Ghidra analysis inside Field Station. Separately
+select ASK SCRAPPY WITH GHIDRA — EXPERIMENTAL, type a question and choose Ask once.
+Keep the exact question, request ID, Ask job ID and selected identity. A lost
+status response is UNKNOWN; Check exact job performs GET only. A late admission
+ACK is retained for its original selection even after its view is abandoned.
+An unconfirmed admission without a job ID is retained as UNKNOWN, never retried.
+Cancel is cooperative: an in-flight operation may finish; no next exchange starts
+after cancellation is observed. Closing/navigating destroys presentation timers,
+handlers and HTTP controllers; it does not claim to stop the model. Recovery is
+deliberate. Restarted unfinished sessions are UNKNOWN and never resumed.
+
+Closed native contract
+Only message.tool_calls is dispatchable. One call per exchange, maximum three
+tools and four model exchanges, including synthesis. All eight accepted Ghidra
+schemas are offered. Arguments are strict JSON with duplicate/nonfinite refusal.
+The existing Integration.query and Lab.broker execute and validate every call.
+No retry, format repair, autonomous follow-up, new analysis or arbitrary path,
+script, shell, hardware or mutation tool exists. Refusal stops the session.
+
+Context
+The fixed proven profile is x1-local, Qwen3-8B-Q4_K_M, llama.cpp
+b11160-70c4e1582, one 4096-token slot. Drift refuses. Every request is rendered
+with the served /apply-template and counted with /tokenize before dispatch.
+The complete system/selection/question/native history/tool results and offered
+schemas are counted. Completion cap is <=640, minimum 256, plus 64 reserve.
+Only on final synthesis, schemas may be explicitly omitted and recounted if
+needed. Identity, question, history and code are never silently shortened.
+A broker-truncated or nonzero-offset decompilation refuses the model sequence;
+the full function remains saved outside the prompt. Bounded search/list excerpts
+retain the broker's explicit truncation and pagination markers.
+
+Evidence and interpretation
+ACTUAL GHIDRA RESULT is displayed directly from broker receipts. The model must
+return a closed JSON final object with interpretation, hypothesis, unknown,
+program_id, analysis_sha256 and name/address citations. Citations must name
+functions actually returned to this session in the selected genuine analysis.
+Unknown addresses and identity mismatches are refused. This checks citation
+integrity, not semantic truth; operator review remains required. No native answer
+calls Case Fabric, BadgerBook approval, VERIFIED or USED paths. Existing reviewed
+note controls remain deliberate and unverified.
+
+Evidence under the approved WORK root
+native-sessions/<operator-request-id>/ stores job state, exact requests/provider
+responses, tokenizer/template evidence, requested calls, full broker receipts,
+delivered projections and full decompiled functions. Contents never become model
+authority. Restart does not reissue inference. Max 50 sessions per configured
+root; quota exhaustion refuses. No automatic deletion or background work.
+
+Verification
+tests/test_ghidra_native.py: exact historical replay, strict final synthetic
+variants, authority/ownership, malformed inputs, boundaries and recovery.
+tests/re-lab-ghidra-native.test.mjs: presentation, no duplicate submission,
+late admission, navigation, cancellation and destroy/remount cleanup.
+re_lab_ghidra.native_browser_proof: merged Field Station, actual router/Ask job/
+broker, visibly labeled replay-only provider and synthetic final answer.
+tests/fixtures/ghidra-native-real/provenance.json hashes untouched real-experiment
+inputs. current-template-accounting contains actual served utility results for
+the new system prompt with recorded tool history; these are not new inference.
+The historical prose final intentionally fails the new strict final contract.
+
+Independent acceptance and a separately authorized bounded in-app real model
+test are still required. No release, SOURCE mutation or deployment is implied.

@@ -1,0 +1,4 @@
+/* Standalone page only (index.html). The shell itself is fully scoped under .eb in bay.css
+   so it can be mounted inside the production page without touching its styles. */
+html, body { height: 100%; margin: 0; background: #0e0f10; }
+#bay-app { height: 100%; }

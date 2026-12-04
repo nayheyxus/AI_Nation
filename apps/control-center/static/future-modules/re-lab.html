@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE Lab · AI Nation Labs</title>
+<!-- RE LAB — MODULE API (default) via /api/labs/r0/re-lab, TIER 0 only, DYNAMIC DISABLED_R0; FIXTURE (explicit) shows an authored case. Browser requests go only to same-origin /api/labs/r0 routes. -->
+<link rel="icon" href="../equipment-bay/brand/app-64.png">
+<link rel="stylesheet" href="labs.css">
+<link rel="stylesheet" href="re-lab.css">
+<link rel="stylesheet" href="re-lab-case-entry.css">
+</head>
+<body class="labs labs-re">
+<header class="lbar" id="lbar"></header>
+<nav class="rc-entry-nav" aria-label="RE Lab navigation">
+  <a id="rc-workspace" href="./re-lab-case.html">← CASE WORKSPACE</a>
+  <span aria-current="page">FULL FORENSICS</span>
+</nav>
+<script>
+  (function () {
+    var caseId = new URLSearchParams(window.location.search).get('case');
+    if (caseId) document.getElementById('rc-workspace').href = './re-lab-case.html?case=' + encodeURIComponent(caseId);
+  })();
+</script>
+<main id="main" tabindex="-1"></main>
+<footer class="lfoot" id="lfoot"></footer>
+<script src="labs-core.js"></script>
+<script src="module-facade.js"></script>
+<script src="labs-adapters.js"></script>
+<script src="labs-bridge.js"></script>
+<script src="labs-live-adapters.js"></script>
+<script src="fixtures/re-lab.fixture.js"></script>
+<script src="re-lab.js"></script>
+</body>
+</html>

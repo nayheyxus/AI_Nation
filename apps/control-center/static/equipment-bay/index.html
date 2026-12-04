@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Nation · Equipment Bay (prototype)</title>
+<!-- Equipment Bay standalone prototype: additive and read-only. The production two-shell mount is
+     static/index.html (R0.3). Opens directly from disk (fixtures A–L). ?source=live reads existing
+     GET endpoints only when served by the Control Center. ?fixture=B selects a fixture. -->
+<link rel="icon" href="brand/app-64.png">
+<link rel="stylesheet" href="bay-standalone.css">
+<link rel="stylesheet" href="bay.css">
+</head>
+<body>
+<div id="bay-app" class="eb" aria-live="polite"></div>
+<script src="bay-model.js"></script>
+<script src="bay-fixtures.js"></script>
+<script src="bay-render.js"></script>
+<script src="bay-ask.js"></script>
+<script src="bay-app.js"></script>
+</body>
+</html>

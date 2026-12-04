@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI NATION</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">     <!-- R0/R1 layout, unchanged -->
+  <link rel="stylesheet" href="css/aero.css">     <!-- AERO: glass, aurora, collectible cards -->
+  <link rel="stylesheet" href="css/compact.css">  <!-- AERO: Quick Start shell -->
+  <link rel="stylesheet" href="css/native.css">   <!-- NATIVE R1: modern glass, one title bar, calm default -->
+  <link rel="stylesheet" href="css/native-r2.css"> <link rel="stylesheet" href="css/fleet.css"> <!-- NATIVE R3: model controls --> <!-- NATIVE R2: Commons in-app view -->
+</head>
+<body class="mode-expanded">
+  <!-- AERO: shared painted aurora (Quick Start lineage), behind both shells -->
+  <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+
+  <!-- ===================== EXPANDED WORKSPACE (R1 structure) ===================== -->
+  <div class="app" id="app">
+    <aside class="sidebar glass-pane" id="sidebar" aria-label="Machines, agents and sessions">
+      <div class="brand">
+        <div class="wordmark"><div class="wm-top">AI<span>//</span>NATION</div><div class="wm-sub">AERO R4</div></div>
+      </div>
+      <div class="seg" role="tablist">
+        <button data-view="models" role="tab">Machines</button>
+        <button data-view="agents" role="tab">Agents</button>
+      </div>
+      <div class="side-scroll" id="sideList"></div>
+      <div class="side-sessions">
+        <div class="sec-head"><span>Sessions</span><button class="btn-ghost sm" data-agent="operator" title="New task with Operator">+ New</button></div>
+        <div class="session-list" id="sessionList"></div>
+      </div>
+      <div class="plumbing" id="plumbing"></div>
+    </aside>
+
+    <main class="main glass-pane">
+      <div class="simband">LIVE · real local inference · tool calls require authorization · Quick Start shares this session</div>
+      <header class="topbar" id="topbar"></header>
+      <div class="banner-slot" id="bannerSlot"></div>
+      <section class="transcript" id="transcript" aria-live="polite"></section>
+      <section class="media" id="media" hidden></section>
+      <footer class="composer" id="composer">
+        <div class="composer-box">
+          <textarea id="input" rows="1" aria-label="Message"></textarea>
+          <div class="composer-row">
+            <div class="composer-meta" id="composerMeta"></div>
+            <label class="switch" title="Off by default. Enabling is logged by the harness. fs.write may then run without asking; shell.run and python.run still need per-call approval."><input type="checkbox" id="authToggle"><span class="track"></span><span id="authLabel">Authorize writes</span></label>
+            <button class="btn-run" id="runBtn">Start</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <aside class="inspector glass-pane" id="inspector" aria-label="Task details"></aside>
+    <div class="scrim" id="scrim"></div>
+  </div>
+
+  <!-- ===================== COMPACT QUICK START (same live session) ===================== -->
+  <div class="qs-desktop" id="compact" aria-label="Quick Start">
+    <div class="qs-desk-note">Compact Quick Start · same live harness session — not a native window · <kbd>Ctrl</kbd>+<kbd>.</kbd> switches modes</div>
+    <div class="qsw" role="dialog" aria-label="AI NATION Quick Start">
+      <div class="glass">
+        <header class="titlebar">
+          <span class="crest" id="qsCrest"></span>
+          <div class="brand"><span class="wm">AI NATION</span><span class="sub">Quick Start · Agents</span></div>
+          <button type="button" class="gbtn" data-action="new" title="New chat" aria-label="New chat"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          <button type="button" class="gbtn wide" data-action="expand" title="Expand to Workspace (same session)"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9.5 2.5H13.5V6.5M13.5 2.5 9 7M6.5 13.5H2.5V9.5M2.5 13.5 7 9"/></svg><span>Workspace</span></button>
+        </header>
+
+        <section class="fleet" aria-label="Machines">
+          <div class="cards" id="qsCards"></div>
+          <div class="identity" id="qsIdentity"></div>
+          <div class="routes" id="qsRoutes" role="radiogroup" aria-label="Agent"></div>
+          <div class="fleetfoot"><span id="qsFleetNote"></span><span class="simtag" id="qsModeTag">LIVE</span></div>
+        </section>
+
+        <div class="qs-task" id="qsTask" role="status"></div>
+
+        <section class="chat" aria-label="Conversation">
+          <div class="thread" id="qsThread" role="log" aria-live="polite" tabindex="0"></div>
+        </section>
+
+        <footer class="qcomposer">
+          <div class="row">
+            <label for="qsInput" class="sr">Message</label>
+            <textarea id="qsInput" rows="2"></textarea>
+            <button type="button" class="orb" id="qsSend" aria-label="Send"></button>
+          </div>
+          <div class="cfoot" id="qsFoot"></div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden></div>
+
+  <script src="js/fixtures.js"></script>
+  <script src="js/adapters.js"></script>   <!-- R2: the live harness adapter (R1's) -->
+  <script src="js/aero-art.js"></script>
+  <script src="js/compact.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/native.js"></script> <script src="js/fleet.js"></script> <!-- NATIVE R3: machine-card model controls -->  <!-- NATIVE R1: title bar, navigation (incl. LABS), honest glass -->
+  <script>document.getElementById('qsCrest').innerHTML = AINA.art.sigil;</script>
+</body>
+</html>

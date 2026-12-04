@@ -1,0 +1,61 @@
+{
+  "$id": "sb.occupancy/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "dist_offer": {
+      "additionalProperties": false,
+      "properties": {
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "state": {
+          "enum": [
+            "ABSENT",
+            "AVAILABLE",
+            "BUSY",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "reasons"
+      ],
+      "type": "object"
+    },
+    "footprint": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "footprint_resolved": {
+      "type": "boolean"
+    },
+    "inputs_status": {
+      "type": "object"
+    },
+    "nodes": {
+      "type": "object"
+    },
+    "schema": {
+      "const": "sb.occupancy/v1"
+    }
+  },
+  "required": [
+    "schema",
+    "nodes",
+    "dist_offer",
+    "footprint",
+    "footprint_resolved",
+    "inputs_status"
+  ],
+  "type": "object"
+}

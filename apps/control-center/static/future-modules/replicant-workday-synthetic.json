@@ -1,0 +1,138 @@
+{
+  "schema_version": "REPLICANT WORKLIST v3",
+  "day": "2026-10-13",
+  "label": "Synthetic service desk \u00b7 12 requests",
+  "source": "import",
+  "requests": [
+    {
+      "request_id": "AUTO-OK",
+      "account": "99000001",
+      "source_request": "Enable autopay, then check that it currently shows ON.",
+      "scope": "current_state",
+      "expected": {
+        "autopay": "ON"
+      }
+    },
+    {
+      "request_id": "AUTO-WRONG",
+      "account": "99000002",
+      "source_request": "Autopay should now be ON.",
+      "scope": "current_state",
+      "expected": {
+        "autopay": "ON"
+      }
+    },
+    {
+      "request_id": "ORDER-OK",
+      "account": "99000003",
+      "source_request": "Check the visible Fiber drop work-order status is Completed.",
+      "scope": "current_state",
+      "expected": {
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    },
+    {
+      "request_id": "ORDER-WRONG",
+      "account": "99000004",
+      "source_request": "Check the visible Fiber drop status is Completed.",
+      "scope": "current_state",
+      "expected": {
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    },
+    {
+      "request_id": "ORDER-MISSING",
+      "account": "99000005",
+      "source_request": "Check the visible Fiber drop status.",
+      "scope": "current_state",
+      "expected": {
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    },
+    {
+      "request_id": "ACCOUNT-AMBIGUOUS",
+      "account": "99000006",
+      "source_request": "Confirm autopay is ON for this request.",
+      "scope": "current_state",
+      "expected": {
+        "autopay": "ON"
+      }
+    },
+    {
+      "request_id": "MORE-PAGES",
+      "account": "99000007",
+      "source_request": "Check the Fiber drop status; there may be older jobs.",
+      "scope": "current_state",
+      "expected": {
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    },
+    {
+      "request_id": "TRUNCATED",
+      "account": "99000008",
+      "source_request": "Check the Fiber drop status from the large work-order list.",
+      "scope": "current_state",
+      "expected": {
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    },
+    {
+      "request_id": "GAIIA-OFFLINE",
+      "account": "99000009",
+      "source_request": "Check autopay after the service desk update.",
+      "scope": "current_state",
+      "expected": {
+        "autopay": "ON"
+      }
+    },
+    {
+      "request_id": "PLAN-CHANGE",
+      "account": "99000010",
+      "source_request": "Upgrade the service plan to 1 Gig and confirm completion.",
+      "scope": "completed_change",
+      "expected": {
+        "unsupported": "Service plan = 1 Gig"
+      }
+    },
+    {
+      "request_id": "LINKAGE-UNKNOWN",
+      "account": "99000011",
+      "source_request": "Confirm request SYNTH-WO-11 caused autopay to be enabled.",
+      "scope": "completed_change",
+      "expected": {
+        "autopay": "ON",
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    },
+    {
+      "request_id": "VISIBILITY-UNKNOWN",
+      "account": "99000012",
+      "source_request": "Check the visible Fiber drop status with uncertain table coverage.",
+      "scope": "current_state",
+      "expected": {
+        "work_order": {
+          "work_type": "Fiber drop",
+          "status": "Completed"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UltraBrain — AI Nation Control Center</title><link rel="icon" href="../equipment-bay/brand/app-64.png"><link rel="stylesheet" href="phase-a.css?v=ultrabrain-phase-b-1"><link rel="stylesheet" href="workspace.css?v=ultrabrain-phase-b-1"></head><body>
+
+<nav class="cc-nav" aria-label="Control Center modules"><a href="../index.html">AI NATION / Control Center</a><a href="../index.html?shell=classic#superbrain-section">Superbrain</a><a href="../future-modules/index.html">Labs</a><a href="../future-modules/replicant.html">Replicant</a><span aria-current="page">UltraBrain · RESEARCH</span></nav><header class="top">
+  <div class="brand">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+      <defs><radialGradient id="sg"><stop offset="0" stop-color="#3fd3ff" stop-opacity=".55"/><stop offset="1" stop-color="#3fd3ff" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="23" cy="23" r="22" fill="url(#sg)"/>
+      <circle cx="23" cy="23" r="9" fill="#071018" stroke="#3fd3ff" stroke-width="1.5"/>
+      <g stroke="#3fd3ff" stroke-opacity=".6" stroke-width="1.4" fill="#0b1720">
+        <path d="M9 9L17 17M37 9L29 17M9 37L17 29M37 37L29 29" fill="none"/>
+        <rect x="4" y="4" width="8" height="8" rx="2"/><rect x="34" y="4" width="8" height="8" rx="2"/>
+        <rect x="4" y="34" width="8" height="8" rx="2"/><rect x="34" y="34" width="8" height="8" rx="2"/>
+      </g>
+      <circle cx="23" cy="23" r="3" fill="#eaf7ff"/>
+    </svg>
+    <div>
+      <div class="kicker">AI NATION · EXPERIMENTAL SINGLE-MODEL MULTI-MACHINE INFERENCE</div>
+      <h1>ULTRABRAIN <span>— RESEARCH MODE</span></h1>
+    </div>
+  </div>
+  <div class="status-row">
+    <div class="pill warn"><i></i><span id="observationStatus">CACHED OBSERVATIONS · NOT READ</span></div>
+    <div class="pill warn"><i></i>NO PHYSICAL EXPERIMENT ACTIVE</div>
+    <div class="pill"><i></i>PHASE B · PLANNING + EVIDENCE</div>
+  </div>
+</header>
+
+<div class="observation-bar"><button class="btn-ghost" id="readCached">Read cached observations</button><span id="cacheReceipt">No node contact. Values not yet read.</span></div><div id="planWarnings" role="status" aria-live="polite"></div><main class="app">
+  <!-- ═════════ LEFT: controls ═════════ -->
+  <div class="col">
+    <section class="panel">
+      <h2>RESEARCH VIEW <span class="tag dim">NO EXECUTION</span></h2>
+      <div class="pbody">
+        <div class="sec">
+          <p class="lbl">EXPERIMENT</p>
+          <button class="opt" data-exp="A"><b>A · THROUGHPUT</b><small>Independent 8B-class serving vs an experimental two-stage pipeline.</small></button>
+          <button class="opt" data-exp="B"><b>B · CAPACITY</b><small>A larger model split across machines vs local-only.</small></button>
+        </div>
+        <div class="sec">
+          <p class="lbl">EXECUTION MODE</p>
+          <button class="opt" data-mode="indep"><b>INDEPENDENT</b><small>Each machine runs its own model.</small></button>
+          <button class="opt" data-mode="shard"><b>LAYER SHARDING</b><small>One model split across machines, sequential execution.</small></button>
+          <button class="opt" data-mode="pipe"><b>PIPELINE</b><small>Proposed overlapping processing across multiple requests.</small><span class="tag exp">EXPERIMENTAL — OVERLAP NOT VERIFIED</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>MODEL CANDIDATE <span class="tag illus">ILLUSTRATIVE</span></h2>
+      <div class="pbody">
+        <div class="sec" id="modelOpts"></div><div class="sec"><p class="lbl">CONCURRENCY / KV ENVELOPE</p><div class="seg" id="concurrencySeg"><button data-concurrency="1">1</button><button data-concurrency="2">2</button><button data-concurrency="4">4</button></div></div>
+        <div class="sec">
+          <p class="lbl">CONTEXT LENGTH (KV CACHE SCALE)</p>
+          <div class="seg" id="ctxSeg">
+            <button data-ctx="4">4K</button><button data-ctx="8">8K</button><button data-ctx="16">16K</button><button data-ctx="32">32K</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>PARTICIPANTS <span class="tag dim">ILLUSTRATION</span></h2>
+      <div class="pbody">
+        <div class="pchips" id="pchips"></div>
+        <p class="note" style="margin:10px 0 12px">Selecting a machine changes the plan only. Availability comes from cached observations; it never grants execution authority.</p>
+        <button class="switch" id="animSw">
+          <span><b>ILLUSTRATE FLOW</b><small>Animate the concept — not live traffic</small></span>
+          <span class="knob"></span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═════════ CENTER ═════════ -->
+  <div class="col">
+    <section class="panel">
+      <h2><span>MACHINE BAY · COMBINED TOPOLOGY</span><span style="display:flex;gap:6px"><span class="tag cyan" id="modeTag">LAYER SHARDING</span><span class="tag dim">ILLUSTRATIVE LINKS</span></span></h2>
+      <div class="topo-wrap"><svg id="topo" viewBox="0 0 1000 540" role="img" aria-label="UltraBrain machine topology illustration"></svg></div>
+    </section>
+
+    <section class="panel">
+      <h2><span id="allocTitle">MODEL ALLOCATION</span><span class="tag illus">ILLUSTRATIVE / NOT MEASURED</span></h2>
+      <div class="pbody" id="alloc"></div><div class="pbody" id="allocationControls"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span>EXECUTION SCHEDULE · CONCEPTUAL</span><span id="tlTag" class="tag dim">SEQUENTIAL</span></h2>
+      <div class="pbody" id="timeline"></div>
+    </section>
+  </div>
+
+  <!-- ═════════ RIGHT ═════════ -->
+  <div class="col details-col">
+    <section class="panel">
+      <h2>NODE DETAIL <span class="tag dim">CLICK A MACHINE</span></h2>
+      <div class="pbody" id="detail"></div>
+    </section>
+    <section class="panel">
+      <h2>MODE BRIEF <span id="modeBriefTag"></span></h2>
+      <div class="pbody" id="modeBrief"></div>
+    </section>
+    <section class="panel">
+      <h2>PROGRAM READINESS</h2>
+      <div class="pbody">
+        <ul class="ready" id="readiness">
+          <li>Live node agents<span class="st na">NOT CONNECTED</span></li>
+          <li>Measured free-memory budgets<span class="st pd">PENDING</span></li>
+          <li>Split-execution runtime support<span class="st pd">UNVERIFIED</span></li>
+          <li>LAN activation hand-off benchmark<span class="st pd">PENDING</span></li>
+          <li>Pipeline overlap<span class="st ex">NOT VERIFIED</span></li>
+          <li>Correctness vs single-node reference<span class="st pd">NOT RUN</span></li>
+          <li>Accepted evidence records<span class="st pd">0</span></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═════════ LOWER ═════════ -->
+  <div class="lower">
+    <section class="panel">
+      <h2><span>EXPERIMENT COMPARISON</span><span class="etabs"><button data-exp="A">A · THROUGHPUT</button><button data-exp="B">B · CAPACITY</button></span></h2>
+      <div class="pbody" id="exp"></div>
+    </section>
+    <section class="panel">
+      <h2>ACTIVITY &amp; EVIDENCE <span class="tag dim">LOCAL RESEARCH EVENTS</span></h2>
+      <div class="pbody evidence-import"><p class="note">Import a local UltraBrainEvidenceV1 JSON file (maximum 256 KiB / 50 records). No upload, execution or automatic approval. Imported values remain source-reported.</p><label class="lbl" for="evidenceFile">LOCAL EVIDENCE FILE</label><input id="evidenceFile" type="file" accept=".json,application/json"><details><summary>Paste evidence JSON</summary><label class="sr-only" for="evidenceText">Evidence JSON</label><textarea id="evidenceText" maxlength="262144"></textarea><button class="btn-ghost" id="importText">Import pasted evidence</button></details><p><a href="evidence-example.json" download>Download synthetic format example</a></p><button class="btn-ghost" id="exportEvidence">Export evidence</button><button class="btn-ghost" id="exportPlan">Export plan</button><p id="importStatus" role="status" aria-live="polite">No imported records.</p></div><div class="log" id="log"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>AI NATION CONTROL CENTER · ULTRABRAIN · RESEARCH WORKSPACE</span>
+  <span>READS CONTROL CENTER CACHES ONLY · NO NODE CONTACT · NO EXECUTION AUTHORITY</span>
+</footer>
+
+<script src="planner.js?v=ultrabrain-phase-b-1"></script><script src="topology.js?v=ultrabrain-phase-b-1"></script><script src="app.js?v=ultrabrain-phase-b-1"></script></body></html>

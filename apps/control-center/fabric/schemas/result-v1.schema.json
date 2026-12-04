@@ -1,0 +1,168 @@
+{
+  "$id": "sb.result/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accounting_anomalies": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "type": "string"
+          },
+          "dispatch_class": {
+            "enum": [
+              "UNDISPATCHED",
+              "POTENTIALLY_DISPATCHED",
+              "DISPATCHED"
+            ]
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "reason": {
+            "enum": [
+              "UNDISPATCHED_WITH_RESPONSE_EVIDENCE",
+              "POTENTIALLY_DISPATCHED_WITH_RESPONSE_EVIDENCE"
+            ]
+          }
+        },
+        "required": [
+          "attempt_id",
+          "dispatch_class",
+          "reason",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "annotations": {
+      "type": "array"
+    },
+    "authority": {
+      "const": "NONE"
+    },
+    "commit": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "content_trust": {
+      "const": "UNTRUSTED_MODEL_OUTPUT"
+    },
+    "dispositions": {
+      "type": "object"
+    },
+    "schema": {
+      "const": "sb.result/v1"
+    },
+    "side_effects": {
+      "const": "NONE"
+    },
+    "state": {
+      "enum": [
+        "COMPLETED",
+        "DEGRADED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "supersedes": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "terminal_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "totals": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts_with_unknown_usage": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "contradictory": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dispatched_complete": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dispatched_no_output": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dispatched_prefix": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "planned_attempt_slots": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "potentially_dispatched": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "provider_usage_sum": {
+          "type": "object"
+        },
+        "undispatched": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unused_attempt_slots": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wire_bytes_observed": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "planned_attempt_slots",
+        "unused_attempt_slots",
+        "undispatched",
+        "potentially_dispatched",
+        "dispatched_complete",
+        "dispatched_prefix",
+        "dispatched_no_output",
+        "contradictory",
+        "wire_bytes_observed",
+        "provider_usage_sum",
+        "attempts_with_unknown_usage"
+      ],
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "state",
+    "terminal_code",
+    "commit",
+    "authority",
+    "side_effects",
+    "content_trust",
+    "dispositions",
+    "supersedes",
+    "warnings",
+    "totals",
+    "accounting_anomalies"
+  ],
+  "type": "object"
+}

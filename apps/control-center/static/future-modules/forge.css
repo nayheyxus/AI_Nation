@@ -1,0 +1,141 @@
+/* MODEL FORGE — a foundry line. Personality: heat (amber) marks the one place work is happening. */
+.labs-forge { --acc: var(--amber); }
+.labs-forge .f-proj { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.labs-forge .f-proj-id .big { display: block; font-size: 34px; color: var(--ink); margin-bottom: 6px; }
+.labs-forge .f-proj-id p { max-width: 60ch; }
+.labs-forge .f-runstate { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.labs-forge .f-runstate p { font-size: 11px; }
+.labs-forge .f-states { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid #26272a; }
+
+/* the line */
+.labs-forge .stns { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+.labs-forge .stn { position: relative; display: flex; align-items: stretch; min-width: 0; }
+.labs-forge .stn-b { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 10px 9px 9px; margin-right: 18px;
+  background: #18191b; border: 1px solid #303135; border-top: 3px solid #3a3b3f; border-radius: 2px; }
+.labs-forge .stn:last-child .stn-b { margin-right: 0; }
+.labs-forge .stn-top { display: flex; align-items: center; justify-content: space-between; }
+.labs-forge .stn-n { font: 700 22px/1 var(--eng); font-stretch: condensed; color: var(--ink3); }
+.labs-forge .stn-lamp { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #47484c; background: #131415; }
+.labs-forge .stn-l { color: var(--ink2); }
+.labs-forge .stn-name { font: 600 13px/1.2 var(--ui); color: var(--ink); min-height: 2.4em; }
+.labs-forge .stn-out { font-size: 10.5px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.labs-forge .stn-st .st { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.labs-forge .s-done .stn-b { border-top-color: #8a877f; }
+.labs-forge .s-done .stn-n { color: var(--ink2); }
+.labs-forge .s-done .stn-lamp { background: var(--ink2); border-color: var(--ink2); }
+.labs-forge .s-active .stn-b { border-color: rgba(226,165,71,.55); border-top-color: var(--amber); background: #1f1c15; }
+.labs-forge .s-active .stn-n { color: var(--amber); }
+.labs-forge .s-active .stn-lamp { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 3px rgba(226,165,71,.18); }
+.labs-forge .s-failed .stn-b { border-color: rgba(224,100,90,.6); border-style: dashed; border-top: 3px solid var(--red); background: #1e1515; }
+.labs-forge .s-failed .stn-n { color: var(--red); }
+.labs-forge .s-failed .stn-lamp { background: var(--red); border-color: var(--red); }
+.labs-forge .s-waiting .stn-b { border-style: dotted; }
+.labs-forge .s-waiting .stn-name { color: var(--ink2); }
+.labs-forge .stn.is-sel .stn-b { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* rail between stations: solid = carried, dashed amber = moving (simulated), dotted = not yet */
+.labs-forge .rail { position: absolute; right: 0; top: 30px; width: 18px; height: 0; border-top: 2px solid #8a877f; }
+.labs-forge .rail::after { content: ""; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-left-color: inherit; border-left: 5px solid #8a877f; }
+.labs-forge .rail.r-active { border-top: 2px dashed var(--amber); }
+.labs-forge .rail.r-active::after { border-left-color: var(--amber); }
+.labs-forge .rail.r-waiting, .labs-forge .rail.r-failed { border-top: 2px dotted #4a4b4f; }
+.labs-forge .rail.r-waiting::after, .labs-forge .rail.r-failed::after { border-left-color: #4a4b4f; }
+.labs-forge .f-readout { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.labs-forge .f-fault > .st { align-self: start; }
+.labs-forge .f-fault { margin-top: 10px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; padding: 10px 12px; border: 1px dashed rgba(224,100,90,.7); background: #1a1212; border-radius: 2px; }
+.labs-forge .f-fault p { margin: 0 0 4px; }
+.labs-forge .f-fault-msg { color: var(--red); font-size: 12px; overflow-wrap: anywhere; }
+
+/* columns */
+.labs-forge .f-cols { grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) minmax(0, 1.05fr); align-items: start; }
+.labs-forge .f-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.labs-forge .f-ds { padding: 10px 0 12px; border-bottom: 1px solid #26272a; display: flex; flex-direction: column; gap: 8px; }
+.labs-forge .f-ds:last-of-type { border-bottom: 0; }
+.labs-forge .f-ds-h { display: flex; flex-direction: column; }
+.labs-forge .f-ds-h h3 { font: 600 14px var(--ui); }
+.labs-forge .f-ds-num { display: flex; align-items: baseline; gap: 8px; }
+.labs-forge .f-split { display: flex; height: 8px; gap: 2px; }
+.labs-forge .f-split .tr { background: #8a877f; } .labs-forge .f-split .ev { background: var(--hatch) #2a2b2e; border: 1px solid #5a5b60; }
+.labs-forge .f-gpu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 12px 0; padding: 10px; background: var(--ro); border: 1px solid #000; border-radius: 2px; }
+.labs-forge .f-gpu > div { display: flex; flex-direction: column; gap: 2px; }
+.labs-forge .f-gpu .big small { font-size: 14px; color: var(--ink2); }
+.labs-forge .f-fits { list-style: none; margin: 0; padding: 0; font: 12px var(--mono); color: var(--ink2); display: flex; flex-direction: column; gap: 2px; }
+.labs-forge .f-fits b { color: var(--ink); margin-right: 4px; }
+.labs-forge .f-fits .warn { color: var(--amber); }
+.labs-forge .f-job-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.labs-forge .f-job-h b { color: var(--ink); }
+.labs-forge .f-prog { position: relative; height: 14px; background: var(--ro); border: 1px solid #000; border-radius: 2px; overflow: hidden; }
+.labs-forge .f-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #8a877f; }
+.labs-forge .f-prog-fill.moving { background: repeating-linear-gradient(-45deg, var(--amber) 0 6px, #b98535 6px 12px); background-size: 17px 17px; animation: f-crawl 1.4s linear infinite; }
+@keyframes f-crawl { to { background-position: 17px 0; } }
+.labs-forge .f-prog-ep { position: absolute; top: 0; bottom: 0; width: 1px; background: #000; }
+.labs-forge .f-chart { margin: 10px 0 0; }
+.labs-forge .f-chart svg { width: 100%; height: auto; display: block; }
+.labs-forge .f-chart .grid { stroke: #222326; }
+.labs-forge .f-chart .epl { stroke: #34353a; stroke-dasharray: 2 3; }
+.labs-forge .f-chart .ax { font: 8px var(--mono); fill: var(--ink3); }
+.labs-forge .f-chart .trl { fill: none; stroke: var(--amber); stroke-width: 1.6; }
+.labs-forge .f-chart .evpt { fill: var(--case); stroke: var(--ink); stroke-width: 1.4; }
+.labs-forge .f-chart figcaption { font-size: 10.5px; display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.labs-forge .lg { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--amber); }
+.labs-forge .lg.ev-k { width: 7px; height: 7px; border: 1.5px solid var(--ink); margin-left: 8px; }
+.labs-forge .f-chart-empty { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; height: 120px; margin-top: 10px; border: 1px dashed #4a4844; border-radius: 2px; background-color: var(--ro); }
+
+.labs-forge .f-eval { width: 100%; border-collapse: collapse; }
+.labs-forge .f-eval th, .labs-forge .f-eval td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #26272a; vertical-align: top; }
+.labs-forge .f-eval thead th { font: 600 9.5px var(--eng); letter-spacing: .14em; text-transform: uppercase; color: var(--silk); }
+.labs-forge .f-eval th[scope="row"] { font-weight: 400; display: flex; flex-direction: column; gap: 2px; }
+.labs-forge .f-evl { color: var(--ink); font-weight: 600; }
+.labs-forge .f-eval th[scope="row"] .faint { font-size: 10.5px; }
+.labs-forge .f-bars { position: relative; display: block; height: 14px; background: var(--ro); border: 1px solid #000; margin-bottom: 4px; min-width: 90px; }
+.labs-forge .f-bars .b { position: absolute; left: 0; height: 4px; }
+.labs-forge .f-bars .base { top: 2px; background: #5d5f63; }
+.labs-forge .f-bars .tuned { top: 7px; background: var(--amber); }
+.labs-forge .f-bars .floor { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px solid var(--ink); }
+.labs-forge .f-evnum { font-size: 11px; color: var(--ink2); }
+.labs-forge .f-evnum b { color: var(--ink); }
+
+.labs-forge .f-cart { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 12px 20px; background: #232427; border: 1px solid #5a5b60; border-radius: 2px; box-shadow: inset 4px 0 0 #8a877f; }
+.labs-forge .f-cart.q { box-shadow: inset 4px 0 0 var(--amber); border-color: rgba(226,165,71,.6); }
+.labs-forge .f-cart-notch { position: absolute; right: 10px; top: -1px; width: 22px; height: 6px; background: var(--fp); border: 1px solid #5a5b60; border-top: 0; }
+.labs-forge .f-cart-n { font-size: 13px; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.labs-forge .f-cart-meta, .labs-forge .f-cart-d { font-size: 11px; color: var(--ink2); }
+.labs-forge .f-plate { align-self: flex-start; margin-top: 4px; font: 700 10px var(--eng); letter-spacing: .2em; color: var(--amber); border: 2px solid var(--amber); padding: 3px 8px; }
+.labs-forge .f-cart.empty { background: var(--hatch) var(--ro); border: 1px dashed #4a4844; box-shadow: none; align-items: flex-start; }
+.labs-forge .f-qual { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.labs-forge .f-qual li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; color: var(--ink2); }
+.labs-forge .f-qual li .st { justify-self: start; }
+.labs-forge .f-acts .acts { margin-top: 2px; }
+
+/* inspector bits */
+.labs-forge .f-pre { white-space: pre-wrap; margin: 0; font-size: 11.5px; color: var(--ink); }
+.labs-forge .f-sample { border-left: 2px solid #3a3b3f; padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 3px; }
+.labs-forge .f-sample p { font-size: 12.5px; }
+.labs-forge .f-prov { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.labs-forge .f-prov li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0 8px 14px; border-left: 2px solid #8a877f; position: relative; }
+.labs-forge .f-prov li::before { content: ""; position: absolute; left: -5px; top: 12px; width: 8px; height: 8px; background: var(--case); border: 2px solid #8a877f; border-radius: 50%; }
+.labs-forge .f-prov li.miss { border-left-style: dotted; border-left-color: #4a4b4f; }
+.labs-forge .f-prov code { font: 10.5px var(--mono); color: var(--ink2); overflow-wrap: anywhere; }
+
+@media (max-width: 1280px) {
+  .labs-forge .f-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .labs-forge .f-cols > .f-col:first-child { grid-column: 1 / -1; }
+  .labs-forge .f-cols > .f-col:first-child .fp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  .labs-forge .f-cols > .f-col:first-child .fp-h { grid-column: 1 / -1; }
+}
+@media (max-width: 1100px) {
+  .labs-forge .stns { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
+  .labs-forge .stn:nth-child(4) .rail { display: none; }
+  .labs-forge .f-proj { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .labs-forge .f-proj-id { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .labs-forge .f-cols { grid-template-columns: minmax(0, 1fr); }
+  .labs-forge .f-cols > .f-col:first-child .fp { display: block; }
+  .labs-forge .stns { grid-template-columns: minmax(0, 1fr); }
+  .labs-forge .stn-b { margin-right: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .labs-forge .stn-name { min-height: 0; }
+  .labs-forge .rail { display: none; }
+  .labs-forge .f-proj { grid-template-columns: minmax(0, 1fr); }
+  .labs-forge .f-qual li { grid-template-columns: minmax(0, 1fr); }
+  .labs-forge .f-fault { grid-template-columns: minmax(0, 1fr); }
+}

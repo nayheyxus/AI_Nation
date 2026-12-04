@@ -1,0 +1,624 @@
+{
+  "$defs": {
+    "assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "bounded_inputs": {
+          "items": {
+            "pattern": "^(\\$input|[A-Za-z][A-Za-z0-9_]{0,15}\\.output)$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "capacity_basis": {
+          "enum": [
+            "ASSUMED_FOR_EXPANSION"
+          ]
+        },
+        "capacity_tokens": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "framing_bytes_per_input": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "input_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "const": "CAPACITY"
+        },
+        "node": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+          "type": "string"
+        },
+        "output_reserve_tokens": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "overhead_tokens_upper": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "per_input_max_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "revalidate": {
+          "const": "AGAINST_SELECTED_OFFER"
+        },
+        "system_template_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tokenizer_bound": {
+          "const": "TOKENS_LE_UTF8_BYTES"
+        }
+      },
+      "required": [
+        "node",
+        "kind",
+        "capacity_tokens",
+        "capacity_basis",
+        "overhead_tokens_upper",
+        "tokenizer_bound",
+        "system_template_bytes",
+        "input_bytes",
+        "framing_bytes_per_input",
+        "output_reserve_tokens",
+        "bounded_inputs",
+        "per_input_max_bytes",
+        "revalidate"
+      ],
+      "type": "object"
+    },
+    "basis_rule": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "COMPLETED",
+            "DEGRADED"
+          ]
+        },
+        "warning": {
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "commit",
+        "basis",
+        "state"
+      ],
+      "type": "object"
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "gate": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}\\.[a-z_0-9]+$",
+              "type": "string"
+            },
+            "in": {
+              "items": {
+                "pattern": "^[A-Z][A-Z0-9_]*$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "gate",
+            "in"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "node": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+              "type": "string"
+            },
+            "outcome_in": {
+              "items": {
+                "enum": [
+                  "COMPLETED",
+                  "FAILED",
+                  "SKIPPED"
+                ]
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "node",
+            "outcome_in"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "min_complete": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "of": {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "min_complete",
+            "of"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "fallback": {
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "select": {
+          "$ref": "#/$defs/select"
+        },
+        "timeout_s": {
+          "maximum": 300,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "select"
+      ],
+      "type": "object"
+    },
+    "gate": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "enum": [
+            "CLASSIFY",
+            "DISCARD"
+          ]
+        },
+        "kind": {
+          "pattern": "^[a-z_0-9]+$",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "against": {
+              "pattern": "^(\\$input|[A-Za-z][A-Za-z0-9_]{0,15}\\.output)$",
+              "type": "string"
+            },
+            "issues_from": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+              "type": "string"
+            },
+            "max_issues": {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "preserve_requirements": {
+              "const": true
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "class",
+        "params"
+      ],
+      "type": "object"
+    },
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        },
+        "max_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "on_missing": {
+          "enum": [
+            "SKIP_NODE",
+            "OMIT_INPUT"
+          ]
+        },
+        "overflow": {
+          "const": "REFUSE"
+        },
+        "ref": {
+          "pattern": "^(\\$input|[A-Za-z][A-Za-z0-9_]{0,15}\\.output)$",
+          "type": "string"
+        },
+        "trust": {
+          "enum": [
+            "TRUSTED",
+            "UNTRUSTED"
+          ]
+        }
+      },
+      "required": [
+        "ref",
+        "label",
+        "trust",
+        "max_bytes",
+        "overflow"
+      ],
+      "type": "object"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_output_bytes": {
+          "maximum": 65536,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_output_tokens": {
+          "maximum": 2048,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_wire_bytes": {
+          "maximum": 4194304,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_output_tokens",
+        "max_output_bytes",
+        "max_wire_bytes"
+      ],
+      "type": "object"
+    },
+    "node": {
+      "additionalProperties": false,
+      "properties": {
+        "fallback": {
+          "items": {
+            "$ref": "#/$defs/fallback"
+          },
+          "maxItems": 16,
+          "type": "array"
+        },
+        "gates": {
+          "items": {
+            "$ref": "#/$defs/gate"
+          },
+          "maxItems": 4,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "invoke"
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "prompt": {
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "items": {
+                "$ref": "#/$defs/input"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            "system_template": {
+              "pattern": "^[A-Z][A-Z0-9_]*$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "system_template",
+            "inputs"
+          ],
+          "type": "object"
+        },
+        "retry": {
+          "maximum": 16,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "select": {
+          "$ref": "#/$defs/select"
+        },
+        "stream": {
+          "type": "boolean"
+        },
+        "timeout_s": {
+          "maximum": 300,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "timeout_s",
+        "retry",
+        "select",
+        "prompt",
+        "limits",
+        "gates",
+        "fallback",
+        "stream"
+      ],
+      "type": "object"
+    },
+    "placement": {
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "relation": {
+          "const": "DISTINCT_FOOTPRINT"
+        }
+      },
+      "required": [
+        "relation",
+        "nodes"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+                "type": "string"
+              },
+              "when": {
+                "$ref": "#/$defs/condition"
+              }
+            },
+            "required": [
+              "from"
+            ],
+            "type": "object"
+          },
+          "maxItems": 4,
+          "type": "array"
+        },
+        "bases": {
+          "items": {
+            "$ref": "#/$defs/basis_rule"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "type": "array"
+        },
+        "on_no_committable": {
+          "const": "FAIL"
+        },
+        "partial_ok": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "prefer": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "prefer",
+        "partial_ok",
+        "on_no_committable",
+        "bases"
+      ],
+      "type": "object"
+    },
+    "select": {
+      "additionalProperties": false,
+      "properties": {
+        "constraints": {
+          "additionalProperties": false,
+          "properties": {
+            "latency_class": {
+              "enum": [
+                "FAST",
+                "STANDARD",
+                "SLOW"
+              ]
+            },
+            "min_context_tokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "require_identity": {
+              "enum": [
+                "ANY",
+                "EXACT_PROFILE",
+                "COMPANION_RECEIPT"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "role": {
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "constraints"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "sb.graph/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/assumption"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "deadline_s": {
+      "maximum": 300,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "graph_id": {
+      "pattern": "^g_[a-z0-9_]{1,40}$",
+      "type": "string"
+    },
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "envelope_ref": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "input_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "envelope_ref",
+        "input_bytes"
+      ],
+      "type": "object"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "type": "array"
+    },
+    "placement": {
+      "items": {
+        "$ref": "#/$defs/placement"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "schema": {
+      "const": "sb.graph/v1"
+    },
+    "template": {
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "type": "string"
+    },
+    "timing": {
+      "additionalProperties": false,
+      "properties": {
+        "selection_budget_basis": {
+          "enum": [
+            "DECLARED",
+            "DERIVED_FROM_OBSERVATION"
+          ]
+        },
+        "selection_budget_s": {
+          "exclusiveMinimum": 0,
+          "maximum": 60,
+          "type": "number"
+        },
+        "tolerance_s": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "selection_budget_s",
+        "selection_budget_basis",
+        "tolerance_s"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "deadline_s",
+    "timing",
+    "input",
+    "nodes",
+    "placement",
+    "result"
+  ],
+  "type": "object"
+}

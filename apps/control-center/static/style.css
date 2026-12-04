@@ -1,0 +1,1984 @@
+/* AI NATION Control Center v0.4 — laboratory instrument / network
+   operations board. Charcoal + off-white, thin technical lines,
+   restrained status colors, North Star type ramp (Phase 1) beside role-based mono
+   telemetry. No gradients, NO GLOW, no cyberpunk.
+
+   REVISED RULE, v0.4 — recorded rather than left to drift.
+   v0.3 said "square corners". It now says: SOFT CORNERS ON CONTAINERS,
+   SQUARE ON DATA. Cards, panels and controls carry an 8px radius; rows,
+   cells and anything the eye scans in a column stay square, because a
+   radius on a data row weakens the alignment that makes a dense column
+   readable at a glance.
+
+   What did NOT change, and was considered and rejected:
+     - glow on status pills. Emission makes a healthy node as loud as a
+       failing one and blooms on charcoal, costing the small-type legibility
+       this board depends on. Pills are SOLID: fill + hairline, no shadow.
+     - large radius (16px). At 14px type it eats corner space and softens
+       the instrument language for no legibility gain.
+     - frosted glass as a surface treatment. Blur needs something behind
+       it; on flat opaque panels it is a slightly muddier grey. It is used
+       ONLY where layers genuinely cross - the engineering drawer and its
+       scrim.
+   Color remains status-only. The accent is still ink. */
+
+:root {
+  --bg: #131416;          /* charcoal room */
+  --bg2: #0e0f10;
+  --panel: #191b1d;       /* instrument face */
+  --panel2: #15171a;
+  --ink: #e8e4da;         /* off-white ink */
+  --ink-dim: #9a968c;
+  --faint: #5b5951;
+  --line: #2e3033;        /* thin technical line */
+  --line2: #45474a;
+  --green: #6fbf73;
+  --amber: #d9a04b;
+  --red: #d05f5f;
+  --blue: #7da7c4;
+  --gray: #77756e;
+  --accent: var(--ink);   /* the "accent" is ink — color is for status only */
+  /* Phase 2. The REINDEER subsystem referenced --ok/--warn/--bad, which were
+     never defined, so 11 sites silently rendered a foreign palette through their
+     hex fallbacks (#3fb950 / #d29922 / #f85149 — GitHub, not AI NATION). They are
+     defined here as aliases of the real status roles rather than deleted, so the
+     subsystem keeps its vocabulary and stops inventing a second one. */
+  --ok: var(--green);
+  --warn: var(--amber);
+  --bad: var(--red);
+  --mono: "Cascadia Mono", "Consolas", "SF Mono", Menlo, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* v0.4 geometry + rhythm. One scale, referenced everywhere, so density
+     is a single decision instead of ninety separate paddings. */
+  --r-card: 8px;      /* panels, cards, controls */
+  --r-ctl: 6px;       /* buttons, inputs, pills */
+  --r-data: 0px;      /* rows, cells - square, deliberately */
+  /* Phase 2. A fourth radius role: pixel-art portraits. The radius exists only so
+     the corner pixel does not fight the 1px frame; it does not scale with the art,
+     so five values (3/4/5/6/6px) were drift rather than a decision. */
+  --r-art: 4px;
+  /* Phase 2. A state edge on a container. Was split 2px/3px with no rule.
+     A structural indent border is NOT a state edge and stays 1px. */
+  --w-edge: 3px;
+  --sp-1: 6px;
+  --sp-2: 10px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 34px;
+
+  /* Phase 1 North Star — type ramp + tracking + spacing */
+  --t-xs: 11px;
+  --t-sm: 12px;
+  --t-md: 14px;
+  --t-lg: 16px;
+  --t-xl: 20px;
+  --t-2xl: 28px;
+  --track-0: 0;
+  --track-label: .06em;
+  --track-eyebrow: .18em;
+  --sp-0: 4px;
+
+  --ease: cubic-bezier(.32,.72,0,1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--t-md);
+  line-height: 1.45;
+  display: flex;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+/* ======================= INSTRUMENT RAIL ======================= */
+
+.rail {
+  width: 190px; flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: var(--bg2);
+  padding: 18px 14px;
+  display: flex; flex-direction: column; gap: 22px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+
+.rail-mark {
+  font-family: var(--mono); font-size: var(--t-sm); letter-spacing: var(--track-label);
+  color: var(--faint);
+  border: 1px solid var(--line); padding: var(--sp-0) 8px; width: fit-content;
+}
+.rail-mark .rm-a { color: var(--ink); }
+.rail-mark .rm-i { color: var(--ink); border-bottom: 1px solid var(--green); }
+.rail-mark .rm-sep { color: var(--faint); margin: 0 2px; }
+
+.annunciators { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--line); }
+.ann {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 7px var(--sp-2);
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+}
+.ann:last-child { border-bottom: none; }
+.ann-v {
+  font-family: var(--mono); font-size: var(--t-lg); font-weight: 700; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.ann-k { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); }
+.ann-warn .ann-v { color: var(--amber); }
+.ann-btn { cursor: pointer; font: inherit; color: inherit; text-align: inherit; width: 100%; }
+.ann-btn:hover .ann-k { color: var(--ink-dim); }
+
+/* REMOTE CONTROL breakdown — which workers X1 can actually command */
+.remote-control { border-bottom: 1px solid var(--line); background: var(--bg2); padding: 8px var(--sp-2); }
+.rc-title { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); margin-bottom: var(--sp-1); }
+/* F1 (Phase 1 fix pass) — at the 11px floor a 190px rail cannot hold three
+   columns. Content width is 142px (190 - 28 rail padding - 20 panel padding);
+   the fixed tracks plus gaps consumed 118px, leaving 24px for an address that
+   needs ~59px at 11px mono. The result truncated the host octet — the only part
+   of 10.0.0.__ that carries information, in the panel whose entire job is saying
+   which machine is at which address. The address now wraps to its own row.
+   Geometry changes here and ONLY here, because the 11px floor made the previous
+   geometry arithmetically impossible at any track split. North Star Phase 3
+   moves this panel out of the rail (W3), where three columns become affordable
+   again; treat this as an early, contained instalment of that eviction.
+   Pattern mirrors #orchestration-control-panel .rc-row, already in this file. */
+.rc-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name state" "addr addr";
+  gap: 2px var(--sp-1);
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); padding: 2px 0;
+}
+.rc-row b { grid-area: name; }
+.rc-row > span:nth-of-type(1) { grid-area: state; text-align: right; }
+.rc-row > span:nth-of-type(2) { grid-area: addr; overflow-wrap: anywhere; }
+.rc-row b { color: var(--ink-dim); font-weight: 700; }
+.rc-row.rc-on, .rc-row.rc-on b { color: var(--green); }
+.rc-row.rc-bad, .rc-row.rc-bad b { color: var(--red); }
+#orchestration-control-panel .rc-row {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "label value" "action action";
+  gap: 3px var(--sp-1); padding: var(--sp-0) 0;
+}
+#orchestration-control-panel .rc-row b { grid-area: label; }
+#orchestration-control-panel .rc-row span { grid-area: value; text-align: right; }
+#orchestration-control-panel .orchestration-act {
+  grid-area: action; width: 100%; justify-content: center; padding: 3px var(--sp-1);
+}
+/* Phase 2 — the lamp carried state in COLOUR ALONE. It now carries a SHAPE too,
+   so all four states survive colour-blindness and a monochrome screenshot:
+     unknown = hollow ring · on = solid · partial = half · off = bar */
+.lamp { width: 8px; height: 8px; display: inline-block; background: none;
+        box-shadow: inset 0 0 0 1px var(--gray); }
+.lamp.on      { background: var(--green); box-shadow: none; }
+.lamp.partial { background: var(--amber); box-shadow: none;
+                clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+.lamp.off     { background: var(--red); box-shadow: none;
+                clip-path: polygon(0 35%, 100% 35%, 100% 65%, 0 65%); }
+
+/* health heart — deliberately hand-drawn, not a gauge */
+.heart-block { text-align: center; padding: 8px 0 2px; border: 1px solid var(--line); background: var(--panel2); }
+#heart-svg path { fill: none; stroke: var(--ink-dim); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#heart-crack { display: none; }
+.heart-num { font-family: var(--mono); font-size: var(--t-xl); font-weight: 700; margin-top: 2px; }
+.heart-state { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); padding-bottom: var(--sp-1); }
+.heart-block.h-GOOD #heart-path { stroke: var(--green); animation: heartbeat 2.6s ease-in-out infinite; }
+.heart-block.h-DEGRADED #heart-path { stroke: var(--amber); animation: heartbeat 4s ease-in-out infinite; }
+.heart-block.h-SICK #heart-path { stroke: var(--amber); stroke-dasharray: 7 4; animation: none; }
+.heart-block.h-SICK #heart-crack { display: block; stroke: var(--amber); stroke-width: 1.6; }
+.heart-block.h-CRITICAL #heart-path { stroke: var(--red); stroke-dasharray: 4 5; }
+.heart-block.h-CRITICAL #heart-crack { display: block; stroke: var(--red); stroke-width: 2; }
+.heart-block.h-CRITICAL .heart-num { color: var(--red); }
+@keyframes heartbeat { 0%,100% { transform: scale(1); } 6% { transform: scale(1.06); } 12% { transform: scale(1); } }
+#heart-svg { transform-origin: center; }
+.heart-block.h-GOOD #heart-svg, .heart-block.h-DEGRADED #heart-svg { animation: heartbeat 2.8s ease-in-out infinite; }
+
+.rail-nav { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.rail-nav a {
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--ink-dim); text-decoration: none;
+  padding: 8px var(--sp-0); border-bottom: 1px solid var(--line);
+}
+.rail-nav a:hover { color: var(--ink); background: var(--panel); }
+
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-2); }
+.checked-line { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); line-height: 1.5; }
+.legend { display: flex; flex-direction: column; gap: 3px; }
+.legend span { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--faint); display: inline-flex; align-items: center; gap: var(--sp-1); }
+
+.dot { width: 7px; height: 7px; display: inline-block; }
+.d-online   { background: var(--green); }
+.d-offline  { background: var(--red); }
+.d-degraded { background: var(--amber); }
+.d-loading  { background: var(--blue); }
+.d-unknown  { background: var(--gray); }
+
+/* ======================= STAGE / MASTHEAD ======================= */
+
+.stage { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.masthead {
+  text-align: center;
+  padding: var(--sp-5) var(--sp-4) 20px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+/* corner ticks — instrument face, not a webpage header */
+.masthead::before, .masthead::after {
+  content: ""; position: absolute; width: 14px; height: 14px; top: 10px;
+  border-top: 1px solid var(--line2);
+}
+.masthead::before { left: 12px;  border-left: 1px solid var(--line2); }
+.masthead::after  { right: 12px; border-right: 1px solid var(--line2); }
+
+.wordmark {
+  margin: 0; font-family: var(--mono); font-weight: 700;
+  font-size: 24px; /* Phase-1 documented exception — brand mark, not UI type ramp */ letter-spacing: var(--track-eyebrow); color: var(--ink);
+  line-height: 1;
+}
+.wm-big { font-size: 1em; position: relative; }
+.wm-big::after {
+  content: ""; position: absolute; left: 8%; right: 12%; bottom: -6px;
+  border-bottom: 2px solid var(--ink);
+}
+.wm-i::after { border-bottom-color: var(--green); }
+.wm-gap { letter-spacing: var(--track-0); }
+.wm-rest { color: var(--ink-dim); }
+/* the hidden second AI: the A and I inside NATION carry the same accent
+   language as the standalone AI — brighter ink + the same underline, at
+   reduced weight so NATION still reads as one word first */
+.wm-em { color: var(--ink); position: relative; }
+.wm-em::after {
+  content: ""; position: absolute; left: 10%; right: 14%; bottom: -6px;
+  border-bottom: 1px solid var(--ink);
+}
+.wm-em-i::after { border-bottom-color: var(--green); }
+.mast-sub {
+  margin-top: 14px;
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow);
+  color: var(--faint);
+}
+.mast-dot { margin: 0 var(--sp-2); color: var(--line2); }
+
+main { max-width: 1180px; width: 100%; margin: 0 auto; padding: 26px 26px 60px; }
+section { margin-bottom: 46px; }
+
+.section-head {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 7px; margin-bottom: var(--sp-3);
+}
+h2 { margin: 0; font-family: var(--sans); font-size: var(--t-sm); letter-spacing: var(--track-eyebrow); color: var(--ink); font-weight: 700; }
+.section-note { font-size: var(--t-sm); color: var(--faint); font-family: var(--sans); }
+
+.placeholder { color: var(--ink-dim); font-family: var(--sans); font-size: var(--t-sm); padding: 14px; }
+
+/* stamped labels */
+.stamp {
+  font-family: var(--sans); font-size: var(--t-xs); font-weight: 700; letter-spacing: var(--track-eyebrow);
+  border: 1px solid currentColor; padding: 2px 7px;
+  display: inline-block; transform: rotate(-1.2deg);
+}
+.stamp.wired { color: var(--green); }
+.stamp.planned { color: var(--faint); border-style: dashed; transform: rotate(1deg); }
+
+/* ======================= BUTTONS ======================= */
+
+.btn {
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line2);
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  padding: 8px 14px; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+}
+.btn:hover { border-color: var(--ink-dim); }
+.btn:active { transform: translateY(1px); }
+/* Phase 2 — .btn.primary differed from .btn by ONE step of border brightness
+   (--line2 -> --ink-dim). That is not a hierarchy. See PHASE 2 ACTION GRAMMAR. */
+.btn.ghost { border-color: var(--line); color: var(--ink-dim); padding: 5px var(--sp-2); font-size: var(--t-xs); }
+.btn.big { font-size: var(--t-md); padding: var(--sp-2) 26px; }
+.btn-icon.spinning { animation: spin 0.9s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ======================= CURRENT THOUGHT ======================= */
+.thought-route,
+.route-summary {
+  margin: 8px 0;
+  color: var(--blue);
+  letter-spacing: var(--track-label);
+}
+
+.route-summary {
+  padding: 8px var(--sp-2);
+  border-left: var(--w-edge) solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 5%, transparent);
+}
+
+.panel-frame {
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  position: relative;
+  padding: 22px var(--sp-4) 18px;
+  /* A job ending collapses this panel from the active view to IDLE. Without a
+     floor the document shortens by a few hundred pixels and the browser clamps
+     the page scroll — which reads to the operator as the page jumping while
+     they are reading something further down. */
+  min-height: 180px;
+}
+.frame-label {
+  position: absolute; top: -8px; left: 16px;
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow);
+  color: var(--faint); background: var(--bg); padding: 0 8px;
+}
+.thought-big { font-family: var(--sans); font-size: var(--t-2xl); font-weight: 700; letter-spacing: var(--track-label); }
+.thought-big.dim { color: var(--faint); }
+.thought-note { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim); margin-top: var(--sp-1); }
+.thought-prompt {
+  font-size: var(--t-md); color: var(--ink); margin: var(--sp-2) 0 14px;
+  border-left: var(--w-edge) solid var(--line2); padding-left: 12px;
+  font-style: italic; max-width: 70ch;
+}
+.thought-nodes { display: flex; flex-direction: column; gap: 3px; margin-top: var(--sp-2); }
+.thought-node-row { font-family: var(--mono); font-size: var(--t-sm); color: var(--ink-dim); display: flex; gap: 12px; }
+.thought-node-row b { color: var(--ink); width: 76px; font-weight: 700; }
+.thought-node-row .tn-act { color: var(--blue); }
+.thought-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.thought-mode { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--ink-dim); border: 1px solid var(--line2); padding: 3px 9px; }
+.pulse { display: inline-block; width: 9px; height: 9px; background: var(--blue); animation: dot-pulse 1s ease-in-out infinite; }
+@keyframes dot-pulse { 50% { opacity: 0.25; } }
+
+/* ======================= TOPOLOGY ======================= */
+
+.topo { position: relative; padding: 8px 0 var(--sp-0); }
+.topo-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.topo-lines line, .topo-lines path {
+  stroke: var(--line2); stroke-width: 1.5; fill: none;
+}
+.topo-lines .lk-down { stroke: var(--red); stroke-dasharray: 3 6; opacity: 0.75; }
+.topo-lines .lk-active { stroke: var(--green); stroke-width: 2; stroke-dasharray: 6 8; animation: line-flow 0.9s linear infinite; }
+.topo-lines .lk-council { stroke-width: 2.2; }
+@keyframes line-flow { to { stroke-dashoffset: -14; } }
+
+.topo-row { display: flex; justify-content: center; gap: 26px; position: relative; z-index: 1; flex-wrap: wrap; }
+.topo-row-coord { margin-bottom: 74px; }
+.topo-row-workers { align-items: stretch; }
+
+.node-glyph {
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  min-width: 218px; max-width: 265px;
+  padding: 14px var(--sp-3) 12px;
+  cursor: pointer;
+  position: relative;
+  text-align: left;
+  font-family: inherit; color: inherit; /* it's a <button> */
+}
+.node-glyph:hover { border-color: var(--ink-dim); }
+.node-glyph:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.node-glyph.coord { min-width: 300px; }
+/* status tick strip down the left edge — instrument, not glow */
+.node-glyph::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: var(--w-edge); background: var(--gray); }
+.node-glyph.s-ONLINE::before   { background: var(--green); }
+.node-glyph.s-OFFLINE::before  { background: var(--red); }
+.node-glyph.s-DEGRADED::before { background: var(--amber); }
+.node-glyph.s-LOADING::before  { background: var(--blue); }
+
+.glyph-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
+.glyph-name { font-family: var(--mono); font-size: var(--t-lg); font-weight: 700; letter-spacing: var(--track-label); }
+.glyph-state { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--ink-dim); display: inline-flex; align-items: center; gap: 5px; }
+.glyph-mood {
+  font-family: var(--mono); font-weight: 700;
+  font-size: var(--t-2xl); letter-spacing: var(--track-label); line-height: 1.05;
+  margin: var(--sp-1) 0 8px;
+}
+.node-glyph.coord .glyph-mood { font-size: var(--t-2xl); }
+.glyph-mood.m-good { color: var(--ink); }
+.glyph-mood.m-warn { color: var(--amber); }
+.glyph-mood.m-bad  { color: var(--red); }
+.glyph-mood.m-dim  { color: var(--faint); }
+.glyph-tel { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); line-height: 1.65; }
+.glyph-tel .t-dim { color: var(--faint); }
+.glyph-role { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); margin-top: 8px; }
+/* REINS posture — small infrastructure state, same visual language as the
+   role/state stamps. ONLINE ≠ WIRED INTO THE NATION. */
+.glyph-infra { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); margin-top: 3px; }
+.glyph-infra.p-managed { color: var(--green); }
+.glyph-infra.p-local   { color: var(--ink-dim); }
+.glyph-infra.p-status  { color: var(--amber); }
+.glyph-infra.p-down    { color: var(--red); }
+.glyph-infra.p-direct  { color: var(--faint); }
+.glyph-flags { position: absolute; top: -7px; right: 10px; display: flex; gap: var(--sp-1); }
+
+.topo-hint { text-align: center; font-family: var(--sans); font-size: var(--t-xs); color: var(--faint); margin-top: var(--sp-3); letter-spacing: var(--track-label); }
+
+/* ======================= ENGINEERING VIEW ======================= */
+
+.eng-card { border: 1px solid var(--line2); background: var(--panel); padding: 18px 20px; }
+.eng-head { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: 12px; }
+.eng-name { font-family: var(--mono); font-size: var(--t-xl); font-weight: 700; }
+.eng-machine { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); }
+.eng-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .eng-cols { grid-template-columns: 1fr; } }
+
+.badge {
+  font-family: var(--mono); font-size: var(--t-xs); font-weight: 700; letter-spacing: var(--track-label);
+  padding: 3px 9px; display: inline-flex; align-items: center; gap: var(--sp-1);
+  border: 1px solid currentColor;
+}
+.badge .dot { width: 6px; height: 6px; }
+.b-ONLINE   { color: var(--green); }
+.b-OFFLINE  { color: var(--red); }
+.b-DEGRADED { color: var(--amber); }
+.b-LOADING  { color: var(--blue); }
+.b-UNKNOWN  { color: var(--gray); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.tag {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  padding: 2px 7px; border: 1px solid var(--line); color: var(--ink-dim);
+}
+.tag.warn { color: var(--amber); border-color: var(--amber); }
+.tag.shared { color: var(--blue); border-color: var(--line2); }
+.tag.cap { color: var(--ink-dim); }
+
+.kv { display: grid; grid-template-columns: 118px 1fr; gap: 3px var(--sp-2); font-size: var(--t-sm); }
+.kv .k { color: var(--faint); font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); padding-top: 1px; }
+.kv .v { font-family: var(--mono); word-break: break-all; color: var(--ink); }
+.kv .v.dim { color: var(--ink-dim); font-style: italic; }
+.model-list-full { margin: var(--sp-0) 0 0; padding-left: var(--sp-3); }
+.model-list-full li { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); word-break: break-all; }
+
+.model-line { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); padding: var(--sp-1) var(--sp-2); margin: 8px 0; min-width: 0; background: var(--panel2); }
+.model-line .m-icon { color: var(--faint); font-size: var(--t-xs); flex-shrink: 0; }
+.model-name { font-family: var(--mono); font-size: var(--t-sm); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.more-models { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); cursor: pointer; flex-shrink: 0; background: none; border: none; padding: 0; text-decoration: underline; }
+
+.stat-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; }
+.stat { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); }
+.stat b { color: var(--ink); font-weight: 600; }
+
+/* REINS */
+.reins-panel { border-top: 1px dashed var(--line2); padding-top: 12px; margin-top: var(--sp-0); }
+.reins-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.k-title { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--ink); font-weight: 700; }
+.reins-model-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); padding: var(--sp-0) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.reins-model-row:last-child { border-bottom: none; }
+.reins-model-row .model-name { font-size: var(--t-xs); min-width: 0; }
+.v.model-ellip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; }
+.reins-actions { display: flex; gap: 8px; margin-top: var(--sp-2); flex-wrap: wrap; }
+.reins-fb { font-family: var(--mono); font-size: var(--t-xs); margin-top: 8px; min-height: 14px; color: var(--ink-dim); }
+
+/* ======================= SUPERBRAIN =======================
+   A machine-level operating state, not another card in the modes board.
+   Same charcoal instrument language, but built as one heavy rig: double
+   rule, corner ticks, a spine of four machine rails and one very large
+   state legend. No gradients, no glow, no second design system. */
+
+.ann-link { text-decoration: none; color: inherit; }
+.ann-link:hover .ann-k { color: var(--ink-dim); }
+
+#superbrain-section { margin-bottom: 46px; }
+
+.sb-rig {
+  position: relative;
+  border: 1px solid var(--line2);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line);  /* double rule, not a shadow */
+  background: var(--panel);
+  padding: 26px 26px 22px;
+}
+.sb-rig::before, .sb-rig::after {
+  content: ""; position: absolute; width: 16px; height: 16px;
+  border-top: 1px solid var(--line2); bottom: auto; top: 8px;
+}
+.sb-rig::before { left: 8px; border-left: 1px solid var(--line2); }
+.sb-rig::after  { right: 8px; border-right: 1px solid var(--line2); }
+
+.sb-mark {
+  font-family: var(--mono); font-weight: 700;
+  font-size: var(--t-md); letter-spacing: var(--track-eyebrow); color: var(--ink);
+}
+.sb-sub { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--faint); margin-top: var(--sp-1); }
+
+.sb-head {
+  display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); padding: 18px 0 14px; margin-bottom: var(--sp-3);
+}
+.sb-state {
+  font-family: var(--mono); font-weight: 700; line-height: 1;
+  font-size: var(--t-2xl); letter-spacing: var(--track-label);
+}
+.sb-state.sb-ready { color: var(--green); }
+.sb-state.sb-live  { color: var(--blue); }
+.sb-state.sb-warn  { color: var(--amber); }
+.sb-state.sb-bad   { color: var(--red); }
+.sb-state.sb-idle  { color: var(--faint); }
+.sb-note { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim); margin-top: 7px; max-width: 62ch; }
+.sb-count { margin-left: auto; text-align: right; }
+.sb-count .sb-count-v { font-family: var(--mono); font-size: var(--t-2xl); font-weight: 700; }
+.sb-count .sb-count-k { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); display: block; }
+.sb-count.sb-ready .sb-count-v { color: var(--green); }
+.sb-count.sb-warn .sb-count-v  { color: var(--amber); }
+
+/* four machine rails — the physical topology, one row per machine */
+.sb-minds { display: flex; flex-direction: column; border: 1px solid var(--line); }
+.sb-mind {
+  display: grid;
+  grid-template-columns: 96px 74px 108px 1fr auto;
+  gap: 14px; align-items: baseline;
+  padding: 9px 12px; background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+  position: relative;
+}
+.sb-mind:last-child { border-bottom: none; }
+.sb-mind::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w-edge); background: var(--gray); }
+.sb-mind.sb-ready::before { background: var(--green); }
+.sb-mind.sb-bad::before   { background: var(--red); }
+
+/* F3 (Phase 1 fix pass) — dense fixed-track containment at the 11px floor.
+   Each .sb-mind is an INDEPENDENT grid, so an item that outgrows its track
+   pushes that track wider and the four rails stop aligning with each other —
+   and the four aligned rails are the Superbrain signature image. Measured at
+   11px (Cascadia Mono 0.600em): .sb-transport "RPC · 10.107.53.73" needs
+   ~131px in a 108px track (~174px with a port), and .sb-backend "llama.cpp-rpc"
+   needs ~94px in a 74px track. Both already overflowed at 10px; the floor made
+   it worse. Tracks are NOT widened — .sb-mind's composition belongs to Phase 6.
+   Values that must stay fully readable WRAP inside their track (no information
+   is destroyed and no title attribute is required); short values and .sb-detail,
+   which already carries a title tooltip, ellipsize. */
+.sb-mind > * { min-width: 0; }
+.sb-mind .sb-id,
+.sb-mind .sb-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-mind .sb-backend,
+.sb-mind .sb-transport { overflow-wrap: anywhere; }
+.sb-mind.sb-idle::before  { background: var(--line2); }
+.sb-mind .sb-id { font-size: var(--t-md); font-weight: 700; color: var(--ink); letter-spacing: var(--track-label); }
+.sb-mind .sb-backend { letter-spacing: var(--track-label); color: var(--ink-dim); }
+.sb-mind .sb-transport { color: var(--faint); font-size: var(--t-xs); letter-spacing: var(--track-label); }
+.sb-mind .sb-detail { color: var(--faint); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-mind .sb-status { font-weight: 700; letter-spacing: var(--track-label); color: var(--ink-dim); }
+.sb-mind.sb-ready .sb-status { color: var(--green); }
+.sb-mind.sb-bad .sb-status   { color: var(--red); }
+.sb-lamp { width: 7px; height: 7px; display: inline-block; background: var(--gray); margin-right: 7px; }
+.sb-mind.sb-ready .sb-lamp { background: var(--green); }
+.sb-mind.sb-bad .sb-lamp   { background: var(--red); }
+
+/* assembly — real observed stages only, never a fabricated percentage */
+.sb-assembly { margin-top: var(--sp-3); border: 1px solid var(--line); background: var(--panel2); padding: 12px 14px; }
+.sb-assembly-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
+.sb-stage-label { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--ink); }
+.sb-elapsed { font-family: var(--mono); font-size: var(--t-xl); font-weight: 700; color: var(--blue); }
+.sb-ladder { display: flex; gap: 2px; margin: var(--sp-2) 0 8px; }
+.sb-tick { flex: 1; height: 12px; border: 1px solid var(--line2); background: transparent; }
+.sb-tick.on { background: var(--blue); border-color: var(--blue); }
+.sb-tick.cur { border-color: var(--blue); animation: dot-pulse 0.9s infinite; }
+.sb-stage-line { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); }
+.sb-honest { font-family: var(--sans); font-size: var(--t-xs); color: var(--faint); margin-top: var(--sp-1); }
+
+/* allocation + metrics readouts */
+.sb-readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: var(--sp-3); }
+.sb-cell { background: var(--panel2); padding: 9px 12px; }
+.sb-cell .sb-k { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); display: block; }
+.sb-cell .sb-v { font-family: var(--mono); font-size: var(--t-md); color: var(--ink); }
+.sb-cell .sb-v.missing { color: var(--faint); font-style: italic; font-size: var(--t-xs); }
+
+.sb-actions { display: flex; gap: var(--sp-2); margin-top: 18px; flex-wrap: wrap; align-items: center; }
+.btn.sb-engage { border-color: var(--green); color: var(--green); font-size: var(--t-md); padding: 11px 30px; letter-spacing: var(--track-eyebrow); }
+/* Phase 2 — ENGAGE was green: a STATUS colour used as emphasis on an action, and
+   louder at rest than DISENGAGE, the destructive one. It is now the primary action
+   of its surface, in ink. The disabled-hover case existed only to undo the green
+   fill and is therefore gone. */
+.btn.sb-danger { border-color: var(--line2); color: var(--ink-dim); }
+.btn.sb-danger:hover:enabled { border-color: var(--red); color: var(--red); }
+.sb-fb { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); min-height: 14px; }
+.sb-fb.bad { color: var(--red); }
+/* R1-H: Superbrain routing line + legacy 27B labelling (kept visually small) */
+.sb-route { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); margin: 2px 0 6px; }
+.sb-route.fabric .sb-route-label { color: var(--green); letter-spacing: var(--track-label); }
+.sb-legacy-tag { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); letter-spacing: var(--track-label); margin-bottom: 6px; }
+
+.sb-console { margin-top: 18px; border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+.sb-console textarea {
+  width: 100%; background: var(--bg2); border: 1px solid var(--line);
+  color: var(--ink); font-family: var(--mono); font-size: var(--t-md); padding: 12px; resize: vertical;
+}
+.sb-console textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--ink-dim); }
+.sb-console-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: var(--sp-2); }
+
+.sb-history { margin-top: 14px; }
+.sb-q { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--faint); margin-bottom: var(--sp-0); }
+.sb-answer {
+  white-space: pre-wrap; background: var(--bg2); border: 1px solid var(--line);
+  border-left: var(--w-edge) solid var(--green); padding: 12px 14px; font-size: var(--t-md);
+  max-height: 420px; overflow-y: auto;
+}
+/* The pane keeps ONE height for its whole life. It used to gain `min-height`
+   only while streaming, so finishing a generation shrank the box — and a
+   scroll container that shrinks clamps scrollTop, throwing the reader upward.
+   `scroll-behavior: auto` keeps the tail-follow instant rather than inheriting
+   the page's smooth scrolling. */
+.sb-answer { scroll-behavior: auto; overflow-anchor: none; min-height: 300px; }
+.sb-answer.streaming { border-left-color: var(--blue); }
+.sb-answer.interrupted { border-left-color: var(--amber); color: var(--ink-dim); }
+.sb-answer.failed { border-left-color: var(--red); color: var(--red); }
+
+.sb-history-list { margin-top: 12px; display: flex; flex-direction: column; gap: var(--sp-1); }
+.sb-history-row { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); display: flex; gap: 12px; }
+.sb-history-row b { color: var(--ink-dim); font-weight: 700; }
+
+.sb-q8 { margin-top: var(--sp-3); border-top: 1px dashed var(--line); padding-top: var(--sp-2); }
+.sb-q8 .sb-q8-row { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+
+@media (max-width: 860px) {
+  .sb-mind { grid-template-columns: 1fr auto; gap: var(--sp-0) var(--sp-2); }
+  .sb-mind .sb-transport, .sb-mind .sb-detail { grid-column: 1 / -1; }
+  .sb-state { font-size: var(--t-2xl); }
+}
+
+/* ======================= MODES BOARD ======================= */
+
+.modes-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+.mode-cell { background: var(--panel2); padding: 12px 14px; position: relative; }
+.mode-cell .m-name { font-family: var(--sans); font-size: var(--t-sm); font-weight: 700; letter-spacing: var(--track-label); }
+.mode-cell .m-desc { font-size: var(--t-xs); color: var(--ink-dim); margin-top: var(--sp-0); line-height: 1.4; }
+.mode-cell .stamp { position: absolute; top: 10px; right: 10px; }
+.mode-cell.planned .m-name { color: var(--faint); }
+
+/* ======================= ASK CONSOLE ======================= */
+
+.ask-console { border: 1px solid var(--line2); background: var(--panel); padding: 18px; }
+.mode-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--sp-2); }
+.mode-btn {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  background: var(--panel2); color: var(--ink);
+  border: 1px solid var(--line2); padding: var(--sp-1) 13px; cursor: pointer;
+}
+.mode-btn:hover { border-color: var(--ink-dim); }
+.mode-btn.selected { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 700; }
+.mode-btn.unwired { color: var(--faint); border-style: dashed; }
+.mode-btn.unwired .nyw { font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--amber); margin-left: var(--sp-1); }
+.mode-btn.unwired.selected { background: none; border-color: var(--amber); color: var(--amber); font-weight: 400; }
+
+.preset-row { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.preset { font-size: var(--t-xs); color: var(--ink-dim); background: none; border: 1px dashed var(--line); padding: var(--sp-0) var(--sp-2); cursor: pointer; font-family: var(--sans); }
+.preset:hover { color: var(--ink); border-color: var(--line2); }
+
+.ask-console textarea {
+  width: 100%; background: var(--bg2); border: 1px solid var(--line);
+  color: var(--ink); font-family: var(--mono); font-size: var(--t-md);
+  padding: 12px; resize: vertical;
+}
+.ask-console textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--ink-dim); }
+.ask-actions { display: flex; justify-content: space-between; align-items: center; margin-top: var(--sp-2); gap: 12px; }
+.ask-hint { font-size: var(--t-xs); color: var(--ink-dim); font-family: var(--sans); }
+
+/* ======================= JOBS / ACTIVITY ======================= */
+
+.job-panel { margin-top: 14px; border: 1px solid var(--line2); background: var(--panel); padding: var(--sp-3) 18px; }
+.job-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.job-id { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); }
+.activity-mode { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink); letter-spacing: var(--track-label); }
+
+.stage-track { display: flex; align-items: center; flex-wrap: wrap; margin: 14px 0 var(--sp-2); }
+.stage-node { display: flex; align-items: center; }
+.stage-dot { width: 9px; height: 9px; background: var(--line2); flex-shrink: 0; }
+.stage-node.done .stage-dot { background: var(--green); }
+.stage-node.active .stage-dot { background: var(--blue); animation: dot-pulse 0.8s infinite; }
+.stage-node.failed .stage-dot { background: var(--red); }
+.stage-name { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--ink-dim); margin: 0 var(--sp-2) 0 var(--sp-1); }
+.stage-node.done .stage-name { color: var(--ink); }
+.stage-node.active .stage-name { color: var(--blue); }
+.stage-node.failed .stage-name { color: var(--red); }
+.stage-link { width: 22px; height: 1px; background: var(--line2); margin-right: var(--sp-2); }
+
+.stage-log { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); margin-bottom: var(--sp-2); }
+.job-answer {
+  white-space: pre-wrap; background: var(--bg2);
+  border: 1px solid var(--line); border-left: var(--w-edge) solid var(--line2);
+  padding: 12px 14px; font-size: var(--t-md); max-height: 440px; overflow-y: auto;
+}
+.job-answer.failed { border-left-color: var(--red); color: var(--red); }
+.job-answer.streaming { border-left-color: var(--blue); }
+.job-answer.interrupted { border-left-color: var(--amber); color: var(--ink-dim); }
+.stream-cursor { color: var(--blue); animation: dot-pulse 0.8s infinite; }
+.stream-meta { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); margin: var(--sp-0) 0 7px; }
+.stream-warning { font-family: var(--mono); font-size: var(--t-xs); color: var(--amber); margin: 7px 0; }
+
+.activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-2); }
+.activity-item { border: 1px solid var(--line); background: var(--panel2); padding: var(--sp-2) 12px; cursor: pointer; }
+.activity-item:hover { border-color: var(--ink-dim); }
+.activity-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.activity-prompt { font-size: var(--t-xs); color: var(--ink-dim); margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ======================= RUNS ======================= */
+
+.split { display: grid; grid-template-columns: 330px 1fr; gap: var(--sp-3); }
+@media (max-width: 940px) { .split { grid-template-columns: 1fr; } }
+
+.run-list { max-height: 620px; overflow-y: auto; padding-right: 2px; }
+.run-item {
+  border: 1px solid var(--line); border-left: var(--w-edge) solid var(--line2);
+  background: var(--panel2); padding: var(--sp-2) 12px; margin-bottom: 8px; cursor: pointer;
+}
+.run-item:hover { border-color: var(--ink-dim); }
+.run-item.selected { border-color: var(--ink); border-left-color: var(--ink); }
+.run-item .rid { font-family: var(--mono); font-size: var(--t-sm); color: var(--ink); }
+.run-item .meta { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; }
+.run-item .pp { font-size: var(--t-xs); color: var(--ink-dim); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mini-flag { color: var(--amber); }
+.mini-flag.bad { color: var(--red); }
+
+.run-detail { border: 1px solid var(--line); background: var(--panel); padding: 18px; max-height: 620px; overflow-y: auto; }
+.run-detail h3 { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--ink); margin: 18px 0 8px; }
+.run-detail h3:first-child { margin-top: 0; }
+.run-meta-row { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); margin-bottom: var(--sp-0); }
+.chip { font-family: var(--sans); font-size: var(--t-xs); border: 1px solid var(--line); padding: 3px 9px; color: var(--ink-dim); display: inline-flex; align-items: center; gap: var(--sp-1); }
+.chip b { color: var(--ink); }
+
+.synthesis-block {
+  background: var(--bg2); border: 1px solid var(--line2); border-left: var(--w-edge) solid var(--green);
+  padding: 14px var(--sp-3); white-space: pre-wrap; font-size: var(--t-md);
+}
+.answer-block { white-space: pre-wrap; background: var(--bg2); border: 1px solid var(--line); padding: var(--sp-2) 12px; font-size: var(--t-sm); }
+.avail-row { font-family: var(--mono); font-size: var(--t-xs); padding: 2px 0; }
+.ok-AVAILABLE { color: var(--green); }
+.ok-UNAVAILABLE { color: var(--red); }
+
+details.worker-fold { border: 1px solid var(--line); margin-bottom: 8px; background: var(--panel2); }
+details.worker-fold summary {
+  cursor: pointer; padding: 9px 12px; list-style: none;
+  font-family: var(--sans); font-size: var(--t-sm); color: var(--ink);
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+}
+details.worker-fold summary:hover { background: var(--panel); }
+details.worker-fold summary::before { content: "▸"; color: var(--faint); }
+details.worker-fold[open] summary::before { content: "▾"; }
+details.worker-fold .fold-body { padding: var(--sp-0) 12px 12px; }
+
+/* ======================= FACTS ======================= */
+
+.verified-badge {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--green); border: 1px solid var(--green); padding: 3px var(--sp-2);
+}
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.fact-card { border: 1px solid var(--line); border-left: var(--w-edge) solid var(--green); background: var(--panel2); padding: 12px var(--sp-3); }
+.fact-card h3 { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--green); margin: 0 0 8px; }
+.fact-card ul { margin: 0; padding-left: var(--sp-3); }
+.fact-card li { font-size: var(--t-sm); color: var(--ink); margin-bottom: 5px; }
+
+/* ======================= FOOTER / RESPONSIVE ======================= */
+
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  padding: var(--sp-3) var(--sp-4); text-align: center;
+  margin-top: auto;
+}
+
+@media (max-width: 860px) {
+  body { flex-direction: column; }
+  .rail {
+    width: 100%; height: auto; position: static;
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px;
+    border-right: none; border-bottom: 1px solid var(--line);
+    padding: var(--sp-2) 14px;
+  }
+  .rail-mark { order: 0; }
+  .annunciators { flex-direction: row; order: 1; }
+  .ann { border-bottom: none; border-right: 1px solid var(--line); flex-direction: column; align-items: center; gap: 1px; padding: 5px var(--sp-2); }
+  .ann:last-child { border-right: none; }
+  .heart-block { order: 2; padding: var(--sp-0) var(--sp-2); display: flex; align-items: center; gap: 8px; }
+  .heart-block svg { width: 30px; height: 28px; }
+  .heart-num { font-size: var(--t-md); margin: 0; }
+  .heart-state { padding: 0; }
+  .rail-nav { flex-direction: row; border-top: none; order: 3; flex-wrap: wrap; }
+  .rail-nav a { border-bottom: none; padding: var(--sp-1) 8px; }
+  .rail-foot { margin: 0; order: 4; flex-direction: row; align-items: center; }
+  .legend { display: none; }
+  .wordmark { font-size: 24px; /* Phase-1 documented exception */ }
+  .mast-sub { letter-spacing: var(--track-eyebrow); }
+  .topo-row { flex-direction: column; align-items: center; gap: 18px; }
+  .topo-row-coord { margin-bottom: 40px; }
+  .node-glyph, .node-glyph.coord { width: 100%; max-width: 420px; min-width: 0; }
+  .glyph-mood, .node-glyph.coord .glyph-mood { font-size: var(--t-2xl); }
+  main { padding: 18px 14px 40px; }
+}
+
+/* ======================= REINS OPERATIONS (Phase 6.5) =======================
+   An engineering panel per physical machine. Same instrument language as the
+   rest of the board: thin rules, mono telemetry, large state typography,
+   status colour used ONLY for status. Six facts per machine, each on its own
+   row, because collapsing them is the failure this panel exists to prevent. */
+
+.section-head.sub { margin-top: var(--sp-5); }
+h3 { margin: 0; font-family: var(--sans); font-size: var(--t-sm); letter-spacing: var(--track-eyebrow); color: var(--ink-dim); font-weight: 700; }
+
+/* tone vocabulary shared by every Phase 6.5 readout */
+.t-ok   { color: var(--green); }
+.t-warn { color: var(--amber); }
+.t-bad  { color: var(--red); }
+.t-idle { color: var(--gray); }
+.t-live { color: var(--blue); }
+
+.ops-cred {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); border: 1px solid var(--line); border-left: var(--w-edge) solid var(--line2);
+  padding: 7px 11px; margin-bottom: var(--sp-3);
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
+}
+.ops-cred b { color: var(--ink-dim); font-weight: 700; }
+.ops-cred .cred-note { color: var(--faint); font-style: italic; letter-spacing: var(--track-0); }
+
+.ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: var(--sp-3); }
+
+/* One machine = one instrument panel. */
+.ops-panel {
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  padding: var(--sp-3) 18px 14px;
+  display: flex; flex-direction: column;
+}
+.ops-panel.p-stale  { border-color: var(--amber); }
+.ops-panel.p-failed { border-color: var(--red); }
+
+.ops-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line2); padding-bottom: 8px; }
+.ops-name { font-family: var(--mono); font-size: var(--t-xl); font-weight: 700; letter-spacing: var(--track-eyebrow); }
+.ops-machine { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); flex: 1; letter-spacing: var(--track-0); }
+.ops-fresh { font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label); white-space: nowrap; }
+.ops-fresh .fresh-age { color: var(--faint); letter-spacing: var(--track-0); margin-left: var(--sp-1); }
+
+/* The loud banner for the exact incident this phase answers. */
+.ops-superseded {
+  margin-top: var(--sp-2); border: 1px solid var(--red); border-left: var(--w-edge) solid var(--red);
+  padding: 7px var(--sp-2); font-family: var(--mono); font-size: var(--t-xs); color: var(--red);
+  letter-spacing: var(--track-label);
+}
+
+/* fact rows: label left, big state right, mono detail beneath */
+.ops-fact { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.ops-fact:last-of-type { border-bottom: none; }
+.ops-fact-k { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); padding-top: var(--sp-0); }
+/* F3 — .ops-fact-k wraps naturally at its space ("SUPERBRAIN RPC" fits the 96px
+   track on two lines), but .k-sub carries unbroken model identifiers such as
+   qwen3.5:32b-instruct-q8_0 (~182px at 11px mono) with no break opportunity.
+   Allow it to break inside the track rather than overflow it. */
+.ops-fact-k .k-sub { display: block; color: var(--line2); letter-spacing: var(--track-label); margin-top: 3px; overflow-wrap: anywhere; }
+.ops-fact-v { min-width: 0; }
+.ops-state { font-family: var(--mono); font-size: var(--t-md); font-weight: 700; letter-spacing: var(--track-label); }
+.ops-state.small { font-size: var(--t-sm); }
+.ops-sub { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); letter-spacing: var(--track-0); margin-top: 3px; word-break: break-word; }
+.ops-sub.dim { color: var(--faint); }
+.ops-mono { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); letter-spacing: var(--track-label); }
+
+.ops-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line2); }
+.btn.ops-act { font-size: var(--t-xs); padding: var(--sp-1) 14px; letter-spacing: var(--track-label); }
+.btn.ops-act.restore { border-color: var(--green); color: var(--green); }
+.btn.ops-act.danger:hover:enabled { border-color: var(--red); color: var(--red); }
+
+/* every dead button explains itself */
+.ops-why { font-family: var(--sans); font-size: var(--t-xs); color: var(--faint); letter-spacing: var(--track-0); margin-top: 8px; line-height: 1.6; }
+.ops-why b { color: var(--ink-dim); font-weight: 700; }
+
+/* live operation readout — real transitions, never a fake progress bar */
+.ops-op { margin-top: 12px; border: 1px solid var(--line2); padding: 9px 11px; }
+.ops-op-head { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); display: flex; gap: var(--sp-2); align-items: baseline; }
+.ops-op-trans { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim); letter-spacing: var(--track-label); margin-top: 5px; }
+.ops-check { font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-0); margin-top: var(--sp-0); display: flex; gap: 7px; }
+.ops-check .ck-mark { width: 10px; flex-shrink: 0; }
+
+/* machines with no agent are DIRECT, never "broken" */
+.ops-direct { margin-top: var(--sp-3); display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: var(--sp-3); }
+.ops-direct-panel { border: 1px dashed var(--line2); background: var(--panel2); padding: 14px 18px; }
+.ops-direct-panel .ops-name { font-size: var(--t-lg); }
+.ops-direct-tag { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--gray); margin-top: 8px; }
+
+/* ---------- SUPERBRAIN RPC ---------- */
+
+.rpc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-3); }
+.rpc-panel { border: 1px solid var(--line); background: var(--panel2); padding: 14px var(--sp-3); }
+.rpc-panel.weak-evidence { border-style: dashed; }
+.rpc-head { display: flex; align-items: baseline; gap: var(--sp-2); border-bottom: 1px solid var(--line); padding-bottom: 7px; margin-bottom: var(--sp-0); }
+.rpc-name { font-family: var(--mono); font-size: var(--t-md); font-weight: 700; letter-spacing: var(--track-eyebrow); }
+.rpc-dev { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); letter-spacing: var(--track-label); }
+.rpc-ep { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); margin-left: auto; letter-spacing: var(--track-0); }
+.rpc-evidence {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); border-top: 1px solid var(--line); margin-top: var(--sp-2); padding-top: 8px;
+}
+.rpc-evidence.weak { color: var(--amber); }
+.rpc-conflict { font-family: var(--mono); font-size: var(--t-xs); color: var(--amber); margin-top: 8px; letter-spacing: var(--track-0); }
+.rpc-coord {
+  margin-top: var(--sp-3); border: 1px solid var(--line); padding: 11px 14px;
+  display: flex; gap: var(--sp-3); align-items: baseline; flex-wrap: wrap;
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+}
+.rpc-coord .coord-k { color: var(--faint); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); }
+.rpc-coord .coord-note { color: var(--faint); letter-spacing: var(--track-0); font-size: var(--t-xs); }
+
+/* ---------- PREFLIGHT ---------- */
+
+.pf-verdict { border: 1px solid var(--line2); background: var(--panel); padding: 18px 22px; }
+.pf-verdict.ready { border-color: var(--green); }
+.pf-headline { font-family: var(--sans); font-size: var(--t-xl); font-weight: 700; letter-spacing: var(--track-eyebrow); }
+.pf-sub { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--ink-dim); margin-top: 5px; }
+.pf-counts { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); margin-top: 8px; letter-spacing: var(--track-label); }
+.pf-groups { margin-top: var(--sp-3); display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.pf-group { border-top: 1px solid var(--line); padding-top: 9px; }
+.pf-group-k { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); margin-bottom: 7px; }
+.pf-row { display: flex; gap: var(--sp-2); align-items: baseline; padding: var(--sp-0) 0; font-family: var(--mono); font-size: var(--t-xs); }
+.pf-row .pf-state { width: 62px; flex-shrink: 0; font-weight: 700; letter-spacing: var(--track-label); }
+.pf-row .pf-name { color: var(--ink-dim); flex-shrink: 0; }
+.pf-row .pf-detail { color: var(--faint); letter-spacing: var(--track-0); font-size: var(--t-xs); }
+.pf-row.pf-advisory .pf-state { opacity: 0.75; }
+.pf-remedy { margin-top: var(--sp-3); border-top: 1px solid var(--line2); padding-top: 12px; display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.pf-remedy-k { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); width: 100%; }
+.pf-operator {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  border: 1px solid var(--line2); color: var(--gray); padding: var(--sp-1) 12px;
+}
+
+/* ---------- audit ---------- */
+
+.ops-audit { margin-top: 26px; border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.ops-audit summary { font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow); color: var(--faint); cursor: pointer; }
+.ops-audit summary:hover { color: var(--ink-dim); }
+.audit-row { display: flex; gap: 12px; font-family: var(--mono); font-size: var(--t-xs); padding: var(--sp-0) 0; border-bottom: 1px solid var(--line); letter-spacing: var(--track-0); }
+.audit-row .a-at { color: var(--faint); white-space: nowrap; }
+.audit-row .a-node { color: var(--ink-dim); font-weight: 700; width: 62px; }
+.audit-row .a-act { width: 62px; letter-spacing: var(--track-label); }
+.audit-row .a-detail { color: var(--faint); }
+
+@media (max-width: 900px) {
+  .ops-fact { grid-template-columns: 80px 1fr; gap: 9px; }
+  .ops-name { font-size: var(--t-lg); }
+  .pf-headline { font-size: var(--t-lg); }
+  .pf-row { flex-wrap: wrap; }
+}
+
+/* Operator attestation — dated proof, visually separated from live readings so
+   it can never be read as current state. Muted, bracketed, never green. */
+.rpc-attest {
+  margin-top: var(--sp-2); border: 1px dashed var(--line2); border-left: var(--w-edge) solid var(--gray);
+  padding: 8px var(--sp-2); background: var(--bg2);
+}
+.rpc-attest-k {
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow);
+  color: var(--gray); display: flex; justify-content: space-between; gap: var(--sp-2);
+}
+.rpc-attest-k .attest-when { color: var(--faint); letter-spacing: var(--track-label); }
+.rpc-attest-v { font-family: var(--mono); font-size: var(--t-md); font-weight: 700; color: var(--ink-dim); margin-top: var(--sp-0); }
+.rpc-attest-note { font-family: var(--sans); font-size: var(--t-xs); color: var(--faint); letter-spacing: var(--track-0); margin-top: var(--sp-1); line-height: 1.6; }
+
+/* A superseded attestation: the machine is not answering NOW, so the dated
+   proof is greyed and captioned rather than sitting there looking reassuring. */
+.rpc-attest.superseded { border-left-color: var(--red); opacity: 0.72; }
+.rpc-attest.superseded .rpc-attest-v { color: var(--gray); text-decoration: line-through; }
+.rpc-attest-superseded {
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--red);
+  letter-spacing: var(--track-0); margin-top: 5px; line-height: 1.6;
+}
+
+/* A documented, expected absence — amber, never green: it explains the red row
+   above it without excusing it. */
+.rpc-expected {
+  margin-top: var(--sp-2); border: 1px solid var(--line2); border-left: var(--w-edge) solid var(--amber);
+  padding: 8px var(--sp-2); background: var(--bg2);
+}
+.rpc-expected-k {
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow);
+  color: var(--amber); display: flex; justify-content: space-between; gap: var(--sp-2);
+}
+
+/* RPC lifecycle controls — shown only where the NODE advertised the ability. */
+.rpc-lifecycle { margin-top: var(--sp-2); border-top: 1px solid var(--line2); padding-top: 9px; }
+.rpc-lifecycle .ops-actions { margin-top: 8px; padding-top: 0; border-top: none; }
+
+
+/* ---------------------------------------------------------------------------
+   REINDEER — desired vs observed, side by side, never merged.
+
+   Colour carries meaning here and is used sparingly: green means a fact was
+   MEASURED and passed. A missing measurement is grey and dashed, never green,
+   because the whole point of the panel is that an unmeasured fact and a good
+   one look different at a glance.
+--------------------------------------------------------------------------- */
+
+.rd-team { margin-left: auto; }
+.rd-summary {
+  font-family: var(--sans); font-size: var(--t-sm); color: var(--ink-dim);
+  padding: 0 0 12px;
+}
+.rd-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--sp-3);
+}
+
+.rd-card {
+  border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px var(--sp-3);
+  background: var(--panel); border-left-width: var(--w-edge);
+}
+.rd-card.ok     { border-left-color: var(--ok); }
+.rd-card.warn   { border-left-color: var(--warn); }
+.rd-card.bad    { border-left-color: var(--bad); }
+.rd-card.idle   { border-left-color: var(--faint); }
+.rd-card.legacy { border-left-color: var(--accent); }
+
+.rd-head { display: flex; align-items: center; gap: var(--sp-2); }
+.rd-node { font-size: var(--t-md); letter-spacing: var(--track-label); }
+.rd-state {
+  margin-left: auto; font-family: var(--mono); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); padding: 2px 8px; border-radius: var(--r-ctl);
+  border: 1px solid currentColor; white-space: nowrap;
+}
+.rd-state.ok     { color: var(--ok); }
+.rd-state.warn   { color: var(--warn); }
+.rd-state.bad    { color: var(--bad); }
+.rd-state.idle   { color: var(--faint); }
+.rd-state.legacy { color: var(--accent); }
+
+.rd-hw {
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--faint);
+  margin: var(--sp-0) 0 var(--sp-2);
+}
+
+.rd-row {
+  display: flex; gap: var(--sp-2); align-items: baseline;
+  font-family: var(--mono); font-size: var(--t-sm); padding: 1.5px 0;
+}
+.rd-k { color: var(--faint); min-width: 88px; }
+.rd-v { color: var(--ink); word-break: break-word; }
+.rd-row.rd-note .rd-k { min-width: 88px; }
+
+.rd-yes  { color: var(--ok); }
+.rd-no   { color: var(--bad); }
+/* An unmeasured fact. Dashed and grey on purpose — it must not read as good
+   news, and it must not read as an alarm either. */
+.rd-none { color: var(--faint); font-style: italic; }
+.rd-why  { color: var(--ink-dim); }
+/* An rc8 capability. Blue, like the NOT DEPLOYED chip — it is a LEGACY fact
+   about a different mechanism, and drawing it in success green made it read
+   as "REINS Next Stage 2 is ready", which it never means. */
+.rd-legacy { color: var(--accent); }
+/* A configuration fact that is neither good nor bad. "no approved rc8 profile"
+   is MSI's normal state; red would send someone hunting a fault. */
+.rd-idle   { color: var(--faint); }
+
+.rd-tag {
+  font-size: var(--t-xs); letter-spacing: var(--track-label); padding: 1px var(--sp-1);
+  border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--faint);
+}
+.rd-tag.bad { color: var(--bad); border-color: currentColor; }
+
+.rd-meta { margin-bottom: var(--sp-2); }
+.rd-why-box {
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+  border-left: 2px solid var(--line); padding: var(--sp-0) 0 var(--sp-0) var(--sp-2);
+  margin: 0 0 var(--sp-2);
+}
+
+.rd-svcs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  border-top: 1px solid var(--line); padding-top: var(--sp-2);
+}
+@media (max-width: 620px) { .rd-svcs { grid-template-columns: 1fr; } }
+.rd-svc h4 {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); margin: 0 0 var(--sp-1); font-weight: 600;
+}
+.rd-svc .rd-k { min-width: 74px; }
+
+.rd-prov { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rd-prov > summary {
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); cursor: pointer; list-style: none;
+}
+.rd-prov > summary::-webkit-details-marker { display: none; }
+.rd-prov > summary::before { content: "▸ "; }
+.rd-prov[open] > summary::before { content: "▾ "; }
+.rd-prov-note {
+  font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim);
+  margin: 8px 0; line-height: 1.5;
+}
+
+.rd-journal { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rd-journal h4 {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); margin: 0 0 var(--sp-1); font-weight: 600;
+}
+.rd-j {
+  display: flex; gap: var(--sp-2); font-family: var(--mono); font-size: var(--t-xs);
+  color: var(--ink-dim); padding: 1px 0;
+}
+.rd-j span:first-child { color: var(--faint); min-width: 62px; }
+
+/* rc8's answer, kept below REINS Next's own seven and visibly apart from
+   them. Same block, different question. */
+.rd-prov-legacy {
+  margin-top: 8px; padding-top: var(--sp-1); border-top: 1px dashed var(--line);
+}
+
+
+/* ======================= v0.4 — VIEW LEVELS =======================
+   The board answers two different questions for two different people.
+   LAB: is the nation alive, and can I ask it something? Five sections.
+   OPERATIONS: everything, including the parts that only mean something
+   if you built it.
+
+   THE HONEST BIT. `[data-escalated]` is set by app.js on any OPERATIONS
+   section that is currently showing a WARN or BAD readout, and it wins
+   over the LAB filter. A calm default is a default, not a filter: the
+   board is allowed to be quiet only while there is nothing wrong. */
+
+body[data-view="lab"] main > section[data-level="ops"]:not([data-escalated]) {
+  display: none;
+}
+
+.viewswitch {
+  position: relative; display: inline-flex; align-items: center;
+  margin-top: 14px; padding: 3px; gap: 2px;
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+}
+.viewswitch button {
+  position: relative; z-index: 1; appearance: none; border: 0; background: none;
+  color: var(--ink-dim); font-family: var(--sans); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); padding: var(--sp-1) 14px; cursor: pointer;
+  border-radius: calc(var(--r-ctl) - 2px);
+  transition: color .22s var(--ease);
+}
+.viewswitch button[aria-selected="true"] { color: var(--bg); font-weight: 600; }
+.viewswitch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vs-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; z-index: 0;
+  background: var(--ink); border-radius: calc(var(--r-ctl) - 2px);
+  transition: transform .38s var(--ease), width .38s var(--ease);
+}
+.vs-note {
+  position: absolute; left: calc(100% + 14px); white-space: nowrap;
+  font-family: var(--sans); font-size: var(--t-xs); color: var(--faint);
+}
+/* An escalated section says why it is here, so its presence in LAB is never
+   mysterious. */
+section[data-escalated]::before {
+  content: "SURFACED — this needs attention";
+  display: block; margin-bottom: var(--sp-2);
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--amber);
+}
+
+/* ======================= v0.4 — GEOMETRY PASS =======================
+   Containers soften; data stays square. Applied by naming the containers
+   rather than with a blanket rule, so nothing inherits a radius by accident. */
+.panel-frame, .ops-card, .rd-card, .rpc-card, .sb-rig, .ask-console,
+.run-list, .run-detail, .activity-grid > *, .facts-grid > *,
+.remote-control, .job-panel, .topo-node {
+  border-radius: var(--r-card);
+}
+.btn, input, textarea, select, .preset-row button, .mode-row button {
+  border-radius: var(--r-ctl);
+}
+.row, .ops-row, .rd-row, .fact-row, table, th, td { border-radius: var(--r-data); }
+
+/* Breathing room. The single most effective change here and the one with
+   no aesthetic cost at all. */
+main > section { margin-bottom: var(--sp-5); }
+.section-head { padding-bottom: var(--sp-2); margin-bottom: var(--sp-3); }
+.ops-grid, .rd-grid, .rpc-grid, .activity-grid, .facts-grid { gap: var(--sp-3); }
+.ops-card, .rd-card, .rpc-card { padding: var(--sp-3); }
+
+/* ======================= v0.4 — STATUS PILLS =======================
+   Shape AND colour, so state survives being glanced at. Solid by rule:
+   fill plus hairline, never a shadow. See the header note. */
+.pill {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  font-family: var(--mono); font-size: var(--t-xs); font-weight: 600;
+  letter-spacing: var(--track-label); text-transform: uppercase;
+  padding: 3px 9px; border-radius: var(--r-ctl);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  box-shadow: none;
+}
+.pill > .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.pill.ok { color: var(--green); }  .pill.warn { color: var(--amber); }
+.pill.bad { color: var(--red); }   .pill.info { color: var(--blue); }
+.pill.idle { color: var(--gray); }
+
+/* ======================= v0.4 — SEGMENTED MODES =======================
+   Operating modes are mutually exclusive, which is exactly what a segmented
+   control encodes. A row of look-alike buttons made the reader compare
+   labels to find the current state; the thumb shows it. */
+.mode-seg {
+  position: relative; display: inline-flex; flex-wrap: wrap; padding: var(--sp-0); gap: 2px;
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.mode-seg button {
+  position: relative; z-index: 1; appearance: none; border: 0; background: none;
+  color: var(--ink-dim); font-family: var(--sans); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); text-transform: uppercase; padding: 9px var(--sp-3);
+  cursor: pointer; border-radius: var(--r-ctl);
+  transition: color .22s var(--ease), opacity .22s var(--ease);
+}
+.mode-seg button[aria-selected="true"] { color: var(--bg); font-weight: 600; }
+.mode-seg button.unwired { opacity: .52; }
+.mode-seg button.unwired .nyw {
+  display: block; font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--amber);
+  margin-top: 2px;
+}
+.mode-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mode-thumb {
+  position: absolute; top: 4px; z-index: 0; background: var(--ink);
+  border-radius: var(--r-ctl);
+  transition: transform .38s var(--ease), width .38s var(--ease), height .38s var(--ease);
+}
+/* A planned-but-not-wired mode is dimmed AND says so - it never becomes a
+   button that silently does nothing. */
+.mode-seg-note { font-family: var(--sans); font-size: var(--t-xs); color: var(--faint); margin-left: var(--sp-3); }
+
+/* ======================= v0.4 — ENGINEERING DRAWER =======================
+   Was a section that appeared in the page flow and pushed everything down.
+   As a drawer it overlays, which is what "one level down" always meant.
+   This is the one place frosted glass earns its cost: there is real content
+   behind it. */
+.eng-scrim {
+  position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--bg2) 52%, transparent);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none; transition: opacity .34s var(--ease);
+}
+.eng-scrim.open { opacity: 1; pointer-events: auto; }
+
+#engineering-section {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 61;
+  width: min(560px, 94vw); margin: 0;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-left: 1px solid var(--line2);
+  padding: var(--sp-4); overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform .38s var(--ease);
+}
+#engineering-section.open { transform: translateX(0); }
+/* `.hidden` is display:none and is still what app.js toggles. Keeping it
+   authoritative means the drawer cannot be left half-open by a render that
+   predates this stylesheet. */
+#engineering-section:focus { outline: none; }
+
+@media (max-width: 700px) {
+  #engineering-section { width: 100vw; }
+  .vs-note { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-thumb, .mode-thumb, .eng-scrim, #engineering-section { transition: none; }
+}
+
+/* ======================= v0.5 — INFORMATION ARCHITECTURE =================
+   Calm by default, depth on demand, failures always surface.
+
+   The art is the only loud thing here, and it is loud on purpose: SNES
+   cyber-reindeer against a restrained instrument panel. The discipline of
+   the surroundings is what makes the art read as intentional rather than as
+   a themed dashboard. So: no glow is added AROUND the portraits, no gradient
+   behind them, no scaling them up into hero images. They are 34-56px. */
+
+/* ---------- compact status strip ---------- */
+.statusstrip {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  font-family: var(--mono); font-size: var(--t-sm);
+}
+.ss-state {
+  font-weight: 600; letter-spacing: var(--track-label); font-size: var(--t-sm);
+  padding: 3px var(--sp-2); border-radius: var(--r-ctl);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.ss-state.idle { color: var(--gray); }
+.ss-state.live { color: var(--blue); }
+.ss-state.bad  { color: var(--red); }
+.ss-sep { width: 1px; height: 18px; background: var(--line2); }
+.ss-mode-art { border-radius: var(--r-art); image-rendering: pixelated; flex: none; }
+.ss-mode { letter-spacing: var(--track-label); color: var(--ink); }
+.ss-job { color: var(--ink-dim); }
+.ss-elapsed { margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* ---------- machine cards ---------- */
+.fleet {
+  display: grid; gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+}
+.mcard {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-card); padding: var(--sp-3);
+  display: flex; flex-direction: column; gap: var(--sp-2);
+}
+/* A hairline of state on the card edge. Colour is still status-only. */
+.mcard[data-tone="bad"]  { border-left: var(--w-edge) solid var(--red); }
+.mcard[data-tone="warn"] { border-left: var(--w-edge) solid var(--amber); }
+.mcard[data-tone="ok"]   { border-left: var(--w-edge) solid var(--line2); }
+.mcard-head { display: flex; align-items: center; gap: var(--sp-2); }
+.mcard-art {
+  border-radius: var(--r-art); image-rendering: pixelated; flex: none;
+  border: 1px solid var(--line2);
+}
+.mcard-id { min-width: 0; flex: 1 1 auto; }
+.mcard-name {
+  font-family: var(--mono); font-size: var(--t-lg); font-weight: 600; letter-spacing: var(--track-label);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.mcard-coord {
+  font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--faint);
+  border: 1px solid var(--line2); border-radius: var(--r-ctl); padding: 1px 5px;
+}
+.mcard-hw {
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mrows { display: flex; flex-direction: column; }
+.mrow {
+  display: flex; justify-content: space-between; gap: var(--sp-2);
+  font-family: var(--mono); font-size: var(--t-sm); padding: var(--sp-0) 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.mrow .k { color: var(--faint); letter-spacing: var(--track-label); }
+.mrow .v { color: var(--ink-dim); text-align: right; }
+
+/* A failure inside a CLOSED tab still shows on the card face. */
+.mcard-alerts { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.mchip {
+  appearance: none; cursor: pointer; font-family: var(--mono); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); text-transform: uppercase; padding: var(--sp-0) 9px;
+  border-radius: var(--r-ctl); color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
+}
+.mchip:hover { color: var(--ink); }
+.mchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mtabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line); }
+.mtabs button {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); padding: 7px var(--sp-2); border-bottom: 2px solid transparent;
+}
+.mtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.mtabs button:hover { color: var(--ink-dim); }
+.mtabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* A tab holding something wrong is marked before you open it. */
+.mtabs button.has-alert::after {
+  /* Phase 2 — was a bare coloured dot, so colour was the only carrier. A glyph
+     reads without colour; the alert chip on the card face spells the word. */
+  content: "!"; color: var(--amber); font-weight: 700; font-size: var(--t-xs); margin-left: 5px;
+  vertical-align: middle;
+}
+.mtab-body { min-height: 40px; }
+/* The mounted panels came from grid layouts; inside a card they are the
+   whole width. */
+.mtab-body > .ops-card, .mtab-body > .rd-card, .mtab-body > .rpc-card,
+.mtab-body > .eng-card { border: 0; padding: 0; background: none; }
+
+/* ---------- superbrain ---------- */
+.sb-rig { display: flex; align-items: flex-start; gap: var(--sp-3); flex-wrap: wrap; }
+.sb-art {
+  border-radius: var(--r-art); image-rendering: pixelated; flex: none;
+  border: 1px solid var(--line2);
+}
+.sb-main { flex: 1 1 320px; min-width: 0; }
+.sb-participation { display: flex; gap: var(--sp-1); margin-left: auto; flex-wrap: wrap; }
+.sbp {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  padding: 3px 8px; border-radius: var(--r-ctl);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+}
+.sbp.ok { color: var(--green); }
+.sbp.out { color: var(--gray); }
+.sb-model { margin-top: var(--sp-3); border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.sb-model > summary {
+  cursor: pointer; font-family: var(--sans); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); color: var(--ink-dim);
+}
+
+/* ---------- planned, and honest about it ---------- */
+.planned-block {
+  margin-top: var(--sp-3); padding: var(--sp-3);
+  border: 1px dashed var(--line2); border-radius: var(--r-card);
+  background: var(--panel2);
+}
+.planned-block.wide { margin-top: 0; }
+.planned-block b {
+  display: block; margin: 8px 0 var(--sp-1); font-family: var(--sans);
+  font-size: var(--t-sm); letter-spacing: var(--track-label); color: var(--ink);
+}
+.planned-block p {
+  margin: 0 0 8px; font-size: var(--t-sm); color: var(--ink-dim);
+  max-width: 68ch; line-height: 1.6;
+}
+.planned-block p:last-child { margin-bottom: 0; }
+
+/* ---------- all-modes detail ---------- */
+.modes-details { margin-top: var(--sp-3); }
+.modes-details > summary {
+  cursor: pointer; font-family: var(--sans); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); color: var(--faint);
+}
+.modes-details .modes-note { margin-left: var(--sp-2); color: var(--ink-dim); }
+.modes-details .modes-board { margin-top: var(--sp-2); }
+
+/* Tiny mode marks inside the segmented selector - they sit beside the label
+   and never replace it. Legibility first. */
+.mode-seg button .mode-mark {
+  width: 18px; height: 18px; border-radius: var(--r-art); image-rendering: pixelated;
+  vertical-align: middle; margin-right: var(--sp-1); opacity: .85;
+}
+
+/* Source mounts: the old grids still render, feeding the machine tabs.
+   Hidden rather than deleted so no evidence is lost in the move. */
+.src-mount { display: none !important; }
+
+/* ======================= v0.6 — REFINEMENT PASS ==========================
+   Targeted adjustments. The structure from v0.5 is unchanged: one card per
+   machine, prompt near the top, Superbrain first-class, failures surfaced. */
+
+/* ---------- the stamped badge, brought back ----------
+   The earlier build had a status tag that looked STAMPED ON rather than
+   drawn: sitting a degree or two off true, with a double rule. It gave the
+   panel a bit of life, and it survived in `.stamp` for wired/planned. It is
+   restored here for state, in red or green, and used in exactly two places
+   so it stays a flourish rather than a theme. */
+.stamp-status {
+  display: inline-block; font-family: var(--mono);
+  font-size: var(--t-xs); font-weight: 700; letter-spacing: var(--track-eyebrow);
+  padding: 3px 9px; border: 1px solid currentColor;
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  transform: rotate(-1.6deg);
+  border-radius: var(--r-data);   /* stamps are cut, not rounded */
+}
+.stamp-status.ok   { color: var(--green); transform: rotate(-1.6deg); }
+.stamp-status.bad  { color: var(--red);   transform: rotate(1.8deg); }
+.stamp-status.warn { color: var(--amber); transform: rotate(1.1deg); }
+.stamp-status.idle { color: var(--gray);  transform: rotate(-.8deg); }
+
+/* ---------- a genuinely generous prompt ---------- */
+.ask-main { display: flex; gap: var(--sp-3); align-items: stretch; margin-top: var(--sp-2); }
+.ask-main textarea {
+  flex: 1 1 auto; min-height: 150px; resize: vertical;
+  font-size: var(--t-md); line-height: 1.6; padding: var(--sp-3);
+}
+.mode-identity {
+  margin: 0; flex: 0 0 auto; width: 116px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-align: center;
+}
+.mode-identity img {
+  width: 88px; height: 88px; border-radius: var(--r-art);
+  image-rendering: pixelated; border: 1px solid var(--line2);
+}
+.mode-identity figcaption { display: flex; flex-direction: column; gap: 3px; }
+.mi-name {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--ink);
+}
+.mi-desc {
+  font-family: var(--mono); font-size: var(--t-xs); line-height: 1.45; color: var(--faint);
+}
+@media (max-width: 700px) {
+  .ask-main { flex-direction: column; }
+  .mode-identity { flex-direction: row; width: auto; text-align: left; align-items: center; }
+  .mode-identity figcaption { align-items: flex-start; }
+}
+
+/* ---------- a lone wrapped machine card is centred ----------
+   Grid stretched the orphan across the full row, which read as a mistake.
+   Flex lets a row of three stay a row of three and the fourth sit in the
+   middle underneath. */
+.fleet {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: var(--sp-3);
+}
+.fleet > .mcard { flex: 1 1 330px; max-width: 430px; }
+.fleet > .placeholder { flex: 1 1 100%; }
+
+/* ---------- superbrain placement readout ---------- */
+.sb-place-head {
+  margin: var(--sp-3) 0 var(--sp-1); font-family: var(--sans);
+  font-size: var(--t-xs); letter-spacing: var(--track-label); color: var(--faint);
+}
+.sb-place { display: flex; flex-direction: column; }
+.sb-place-row {
+  display: grid; grid-template-columns: 90px 1fr 1fr; gap: var(--sp-2);
+  font-family: var(--mono); font-size: var(--t-xs); padding: var(--sp-0) 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink-dim);
+}
+.sb-place-row b { color: var(--ink); letter-spacing: var(--track-label); }
+.sb-place-row.out { color: var(--faint); }
+.sb-place-row.out b { color: var(--faint); }
+
+/* ======================= v0.8 — THE MASTHEAD, ONCE =======================
+
+   WHAT ACTUALLY BROKE, so it is not re-diagnosed as a CSS problem later.
+
+   `renderHeart()` did this, and had done since the heart lived in the rail:
+
+       block.className = "heart-block h-" + h.state;
+
+   An assignment, not a toggle. The heart element carries the masthead's
+   layout class, and every probe wiped it - so the positioning below stopped
+   applying and the rail-era `.heart-block` rule (border, panel background,
+   block padding) took over instead. That is the bordered box, and it is why
+   AI NATION dropped to a second row: the heart became a full-width block
+   above it. It broke at every viewport, not just narrow ones; a preview that
+   never calls renderHeart looks perfect, which is exactly how it shipped.
+
+   renderHeart now toggles only its own `h-` tone classes. This file no
+   longer contains three generations of command-bar rules fighting by source
+   order - the previous two were deleted rather than overridden.
+
+   THE LAYOUT. One composition, ~88px tall:
+
+       [ health ] AI NATION            [ LAB | OPERATIONS ]
+                  NNP INC              everything - 10 sections
+                                       BUILD 0.6.0
+
+   The brand is centred with left:50% + translateX(-50%), so it is centred on
+   the MASTHEAD rather than on whatever space is left over. The health badge
+   hangs off its left edge and the right cluster is pinned to the right, and
+   neither participates in computing the centre. */
+
+.commandbar {
+  position: relative;
+  display: flex; align-items: center;
+  min-height: 88px;
+  padding: 0 0 var(--sp-3);
+  margin-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The brand, mathematically centred on the bar. */
+.cb-identity {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  text-align: center; line-height: 1; white-space: nowrap;
+}
+.cb-identity .wordmark { margin: 0; }
+.cb-publisher {
+  margin-top: var(--sp-1); font-family: var(--mono); font-size: var(--t-xs);
+  letter-spacing: var(--track-eyebrow); color: var(--faint); text-indent: .38em;
+}
+
+/* Attached to the brand, outside its box, so it cannot shift the centre. */
+.cb-health {
+  position: absolute; right: 100%; top: 50%;
+  transform: translateY(-50%); margin-right: 18px;
+  display: flex; align-items: center; gap: var(--sp-2);
+  white-space: nowrap; cursor: help;
+  /* Neutralise the rail-era .heart-block skin, which still applies here
+     because the element legitimately carries that class for its tone. */
+  border: 0; background: none; padding: 0; text-align: left;
+}
+.cb-health .heart-num {
+  font-family: var(--mono); font-size: var(--t-xl); font-weight: 700; margin: 0;
+}
+.cb-health .heart-state {
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-eyebrow);
+  color: var(--faint); padding: 0;
+}
+.cb-health-txt { display: flex; flex-direction: column; line-height: 1.15; }
+
+/* One tidy metadata cluster, pinned right. Nothing wraps into anything. */
+.cb-right {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-1);
+}
+.cb-meta {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint); text-align: right;
+}
+.cb-meta .vs-note, .cb-meta .cb-build { position: static; white-space: nowrap; }
+.cb-build { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); letter-spacing: var(--track-label); }
+
+/* Only when the absolute pieces genuinely cannot fit does the bar become a
+   normal stack. Well below any desktop width. */
+@media (max-width: 820px) {
+  .commandbar {
+    flex-direction: column; align-items: center; gap: var(--sp-2);
+    min-height: 0; padding-top: var(--sp-2);
+  }
+  .cb-identity, .cb-right, .cb-health {
+    position: static; transform: none; margin: 0;
+  }
+  .cb-identity { order: -1; }
+  .cb-health { justify-content: center; }
+  .cb-right { align-items: center; }
+  .cb-meta { align-items: center; text-align: center; }
+}
+
+/* ---------------- SUPERBRAIN model manager (Phase 6.7) ----------------
+   Calm by default: the switch strip is empty when nothing is happening, and
+   the library lives inside the MODEL & PLACEMENT details. Depth on demand:
+   per-entry provenance, availability detail and paths are all there when the
+   details element is open. Nothing here invents status — the stamps repeat
+   what /api/superbrain/models probed. */
+
+.sb-switch {
+  margin-top: 8px; padding: 8px var(--sp-2); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+  display: block; line-height: 1.5;
+}
+.sb-switch.live { border-color: var(--blue); color: var(--ink); }
+.sb-switch.ok   { border-color: var(--green); color: var(--green); }
+.sb-switch.bad  { border-color: var(--red); color: var(--red); }
+.sb-switch .dot { margin-right: var(--sp-1); }
+.sb-switch-rb { margin-top: var(--sp-0); color: var(--ink-dim); }
+.sb-switch-rb.ok  { color: var(--green); }
+.sb-switch-rb.bad { color: var(--red); }
+
+.sb-lib-head {
+  margin-top: var(--sp-3); border-top: 1px dashed var(--line); padding-top: var(--sp-2);
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--faint);
+}
+.sb-lib { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sb-lib-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: 1px solid var(--line); padding: 8px var(--sp-2);
+}
+.sb-lib-row.is-active { border-left: var(--w-edge) solid var(--green); }
+.sb-lib-row.is-missing { opacity: .75; }
+.sb-lib-main { flex: 1; min-width: 0; }
+.sb-lib-name { font-family: var(--mono); font-size: var(--t-sm); letter-spacing: var(--track-label); margin-right: 8px; }
+.sb-lib-active { font-family: var(--sans); font-size: var(--t-xs); color: var(--faint); margin-right: 8px; letter-spacing: var(--track-label); }
+.sb-lib-active.on { color: var(--green); }
+.sb-lib-meta { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); margin-top: 3px; }
+.sb-lib-src { font-size: var(--t-xs); color: var(--faint); margin-top: 3px; }
+.sb-lib-why { font-family: var(--mono); font-size: var(--t-xs); color: var(--amber); margin-top: 3px; }
+.sb-lib-path {
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--faint);
+  margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sb-lib-act { flex-shrink: 0; align-self: center; }
+.sb-lib-stamp {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  border: 1px solid currentColor; padding: 1px var(--sp-1); color: var(--gray);
+}
+.sb-lib-stamp.ok   { color: var(--green); }
+.sb-lib-stamp.bad  { color: var(--red); }
+.sb-lib-stamp.idle { color: var(--gray); }
+
+/* Lifecycle status badge — the model's ROLE, not its file state. Deliberately
+   calm: experimental is info-toned (blue), never red/error styling. */
+.sb-lib-status {
+  font-family: var(--mono); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  border: 1px solid currentColor; padding: 1px var(--sp-1); margin-left: var(--sp-1);
+  border-radius: var(--r-ctl); color: var(--gray);
+}
+.sb-lib-status.ok   { color: var(--green); }
+.sb-lib-status.info { color: var(--blue); }
+.sb-lib-status.idle { color: var(--gray); }
+
+/* ---------------- TRAINING Phase 1 — dataset workbench ----------------
+   Calm strip by default; the workbench is a details element. Reuses the
+   sb-lib-stamp tones so the whole board speaks one visual language. */
+
+.tr-strip {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  border: 1px solid var(--line); padding: 8px var(--sp-2);
+}
+.tr-strip select { font-family: var(--mono); font-size: var(--t-xs); }
+.tr-counts { font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); }
+.tr-note { font-size: var(--t-xs); color: var(--faint); }
+.tr-work { margin-top: var(--sp-2); border-top: 1px solid var(--line); padding-top: 8px; }
+.tr-work > summary {
+  cursor: pointer; font-family: var(--sans); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); color: var(--faint);
+}
+.tr-block { margin-top: 12px; }
+.tr-head {
+  display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1);
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+  color: var(--ink-dim);
+}
+.tr-row {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  border: 1px solid var(--line); padding: 5px 8px; margin-bottom: var(--sp-0);
+}
+.tr-row.is-bad { border-left: var(--w-edge) solid var(--red); }
+/* Depth-on-demand detail under a tool/provider row. Quieter than its parent:
+   indented, no box of its own, so the calm level stays calm. */
+.tr-row.tr-sub {
+  border: 0; border-left: 1px solid var(--line);
+  margin-left: var(--sp-2); padding: 2px 8px; margin-bottom: 0;
+}
+.tr-sub-block { margin: 0 0 var(--sp-0) var(--sp-2); }
+.tr-sub-block > summary {
+  cursor: pointer; font-family: var(--sans); font-size: var(--t-xs);
+  letter-spacing: var(--track-label); color: var(--faint); padding: 2px 0;
+}
+.tr-id { font-family: var(--mono); font-size: var(--t-xs); }
+.tr-meta { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); }
+.tr-prov { min-width: 180px; }
+.tr-preview {
+  font-size: var(--t-xs); color: var(--ink-dim); flex: 1; min-width: 120px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tr-sha { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); }
+.tr-actions { margin-left: auto; display: flex; gap: var(--sp-1); }
+.tr-sample { border: 1px dashed var(--line); padding: var(--sp-1) 8px; margin-bottom: var(--sp-1); }
+.tr-text {
+  font-size: var(--t-xs); white-space: pre-wrap; word-break: break-word;
+  max-height: 160px; overflow-y: auto; margin: var(--sp-0) 0 0;
+}
+.tr-ab { display: flex; gap: var(--sp-2); margin-top: var(--sp-0); }
+.tr-ab-side { flex: 1; min-width: 0; border: 1px dashed var(--line); padding: var(--sp-0) var(--sp-1); }
+.tr-ab-side b { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); }
+.pj-inv { margin: var(--sp-0) 0 8px 22px; }
+.pj-inv.hidden { display: none; }
+
+/* MCP Phase 3 - read-only model tools opt-in (X1 Only path) */
+.ask-tools { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim); display: inline-flex; align-items: center; gap: var(--sp-1); margin-right: 12px; cursor: pointer; }
+.ask-tools.hidden { display: none; }
+
+/* MCP operations (Phase 5C): a scope chip is its state plus its one action.
+   WRITE carries its verb in the label and the warn tone, so a granted write
+   scope cannot be mistaken for a read one at a glance. */
+.mcp-scope-chip { display: inline-flex; align-items: center; gap: var(--sp-0); margin-right: 8px; }
+.mcp-scope-chip .btn { padding: 2px 8px; font-size: var(--t-xs); letter-spacing: var(--track-label); }
+
+/* ===================== PHASE 2 — ACTION GRAMMAR =========================
+   Five roles, five REST states. Every step is visible without hovering, because
+   a control whose danger only appears on hover is not labelled at all.
+
+     PRIMARY      ink hairline + 12% ink fill    one per local decision surface
+     SECONDARY    line2 hairline, no fill        the default verb
+     GHOST        line hairline, dim ink         routine / repeated actions
+     DESTRUCTIVE  red hairline + red text        separated by a rule, never filled
+     DISABLED     quiet palette                  the role colour is dropped entirely
+
+   Colour still means status. The only colour in this block is red, and red on an
+   action means the action destroys something. Primary uses the accent (ink),
+   never a status hue, and nothing is filled except the single .big primary. */
+
+.btn.primary {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 12%, var(--panel));
+  color: var(--ink);
+}
+.btn.primary:hover:enabled { background: color-mix(in srgb, var(--ink) 20%, var(--panel)); }
+
+/* The one filled slab in the product. TRANSMIT is the reason the product exists;
+   nothing else earns this weight. */
+.btn.primary.big { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary.big:hover:enabled { background: var(--ink-dim); border-color: var(--ink-dim); }
+
+/* ENGAGE and RESTORE were green. Green is a status role, not an emphasis. */
+.btn.sb-engage { border-color: var(--ink); color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 12%, var(--panel)); }
+.btn.sb-engage:hover:enabled { background: color-mix(in srgb, var(--ink) 20%, var(--panel)); }
+.btn.ops-act.restore { border-color: var(--line2); color: var(--ink); }
+
+/* ---- DESTRUCTIVE REGISTRY ----
+   Every control that stops, revokes, removes or cancels. Attribute selectors are
+   used where the markup carries no class: the data-attribute IS the action, so
+   this registry cannot drift away from behaviour without the action being
+   renamed. One list, so it can be read and tested in one place.
+   STOP ENGINE previously carried no destructive treatment at all and sat beside
+   a primary START — that is the defect this registry exists to close. */
+.btn.danger,
+.btn.sb-danger,
+.btn[data-engine="stop"],
+.btn[data-ops-action="stop"],
+.btn[data-rpc-action="stop"],
+.btn[data-pj-remove],
+.btn[data-tr-revoke],
+.btn[data-tr-jcancel] {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--panel);
+}
+.btn.danger:hover:enabled,
+.btn.sb-danger:hover:enabled,
+.btn[data-engine="stop"]:hover:enabled,
+.btn[data-ops-action="stop"]:hover:enabled,
+.btn[data-rpc-action="stop"]:hover:enabled,
+.btn[data-pj-remove]:hover:enabled,
+.btn[data-tr-revoke]:hover:enabled,
+.btn[data-tr-jcancel]:hover:enabled {
+  /* Phase 2: destructive stays unfilled on hover - strengthen outline/text only. */
+  background: var(--panel);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Separated from routine verbs by a hairline rather than by distance, so the
+   split survives wrapping and reorders nothing.
+
+   Separation is a property of the BOUNDARY between a destructive verb and a
+   routine one — not of the destructive button's left edge. The three families
+   put the destructive verb in three different positions:
+
+     REINS      [STOP ENGINE] [RESTART ENGINE]        destructive leads
+     ops / rpc  [START] [STOP] [RESTART]              destructive is in the middle
+     Superbrain [ENGAGE] [DISENGAGE]                  destructive trails
+
+   A left-margin rule therefore separated STOP from START and left it glued to
+   RESTART, and would have drawn a stray rule at the left edge of the REINS row,
+   where STOP is first and has nothing before it. Keying on adjacency instead of
+   position covers all three, in any order, and adds nothing where a destructive
+   verb stands alone. */
+:is(.btn.danger, .btn.sb-danger,
+    .btn[data-engine="stop"], .btn[data-ops-action="stop"], .btn[data-rpc-action="stop"],
+    .btn[data-pj-remove], .btn[data-tr-revoke], .btn[data-tr-jcancel]) + .btn,
+.btn + :is(.btn.danger, .btn.sb-danger,
+    .btn[data-engine="stop"], .btn[data-ops-action="stop"], .btn[data-rpc-action="stop"],
+    .btn[data-pj-remove], .btn[data-tr-revoke], .btn[data-tr-jcancel]) {
+  position: relative;
+  margin-left: var(--sp-3);
+}
+:is(.btn.danger, .btn.sb-danger,
+    .btn[data-engine="stop"], .btn[data-ops-action="stop"], .btn[data-rpc-action="stop"],
+    .btn[data-pj-remove], .btn[data-tr-revoke], .btn[data-tr-jcancel]) + .btn::before,
+.btn + :is(.btn.danger, .btn.sb-danger,
+    .btn[data-engine="stop"], .btn[data-ops-action="stop"], .btn[data-rpc-action="stop"],
+    .btn[data-pj-remove], .btn[data-tr-revoke], .btn[data-tr-jcancel])::before {
+  content: ""; position: absolute; left: calc(-1 * var(--sp-2)); top: 12%; bottom: 12%;
+  width: 1px; background: var(--line2);
+}
+
+/* ---- DISABLED ----
+   opacity 0.35 dimmed the border as well as the text, so a disabled destructive
+   still read faintly red and a disabled primary still read filled. Disabled now
+   drops the role entirely: one quiet appearance, whatever the button was.
+
+   Cascade: role selectors (.btn.primary.big, .btn.sb-danger:hover, specialized
+   restore/doctor rules) outrank a bare .btn:disabled. List the concrete class
+   combinations and :hover/:active so quiet treatment wins across rest, hover,
+   active and the disabled-during-loading path (handlers set disabled=true). */
+.btn:disabled,
+.btn:disabled:hover,
+.btn:disabled:active,
+.btn.primary:disabled,
+.btn.primary:disabled:hover,
+.btn.primary:disabled:active,
+.btn.primary.big:disabled,
+.btn.primary.big:disabled:hover,
+.btn.primary.big:disabled:active,
+.btn.sb-engage:disabled,
+.btn.sb-engage:disabled:hover,
+.btn.sb-engage:disabled:active,
+.btn.ops-act.restore:disabled,
+.btn.ops-act.restore:disabled:hover,
+.btn.ops-act.restore:disabled:active,
+.btn.danger:disabled,
+.btn.danger:disabled:hover,
+.btn.danger:disabled:active,
+.btn.sb-danger:disabled,
+.btn.sb-danger:disabled:hover,
+.btn.sb-danger:disabled:active,
+.btn[data-engine="stop"]:disabled,
+.btn[data-engine="stop"]:disabled:hover,
+.btn[data-ops-action="stop"]:disabled,
+.btn[data-ops-action="stop"]:disabled:hover,
+.btn[data-rpc-action="stop"]:disabled,
+.btn[data-rpc-action="stop"]:disabled:hover,
+.btn[data-pj-remove]:disabled,
+.btn[data-pj-remove]:disabled:hover,
+.btn[data-tr-revoke]:disabled,
+.btn[data-tr-revoke]:disabled:hover,
+.btn[data-tr-jcancel]:disabled,
+.btn[data-tr-jcancel]:disabled:hover {
+  opacity: 1;
+  background: var(--panel2);
+  border-color: var(--line);
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+/* ---- FOCUS ----
+   One contract. --blue is a status role and no longer doubles as focus; Doctor
+   already used --accent and was right. The inset variant exists only where a
+   control is flush with an edge and a 2px offset would be clipped. */
+:where(.btn, .gear, .mchip, .ann-btn, .mtabs button, .modes button, .mode-seg button,
+       .viewswitch button, .tabs button, summary, input, textarea, select, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mtabs button:focus-visible { outline-offset: -2px; }
+
+/* ======================= NORTH STAR PHASE 3 — RAIL DIET =======================
+   Four permanent readouts. Engineering expands in place; policy and remote
+   control occupy the existing Operations section. No card or view redesign. */
+.rail .rail-health {
+  display: flex; flex-direction: row; align-items: center; text-align: left;
+  padding: var(--sp-1) var(--sp-2); border: 0; background: var(--panel2);
+}
+.rail-health .heart-num { font-size: var(--t-lg); margin: 0; }
+.rail-health .heart-state { padding: 0; }
+.rail-health #heart-svg { width: 24px; height: 23px; flex: none; }
+.system-readouts { min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); }
+.system-readouts > summary {
+  cursor: pointer; padding: var(--sp-2); color: var(--ink-dim);
+  font-family: var(--sans); font-size: var(--t-xs); letter-spacing: var(--track-label);
+}
+.system-readouts > summary:hover { color: var(--ink); }
+.readout-alert { display: block; margin-top: var(--sp-1); }
+.system-readouts .ann { flex-direction: row; align-items: baseline; border-right: 0; }
+.system-readouts .legend { display: flex; padding: var(--sp-2); }
+.system-control-panels { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.system-control-panels .remote-control {
+  min-width: 0; padding: var(--sp-3); border: 1px solid var(--line);
+  border-radius: var(--r-card); background: var(--panel);
+}
+.system-control-panels .rc-title { margin-top: 0; color: var(--ink-dim); }
+.system-control-panels .rc-row { gap: var(--sp-1); padding: var(--sp-1) 0; }
+.system-control-panels .remote-control:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+@media (min-width: 861px) {
+  .system-control-panels .rc-row {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 2fr);
+    grid-template-areas: "name state addr";
+  }
+  .system-control-panels #orchestration-control-panel .rc-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "label value action";
+  }
+  .system-control-panels #orchestration-control-panel .orchestration-act { width: auto; }
+}
+@media (max-width: 860px) {
+  .rail .annunciators { width: 100%; justify-content: space-between; }
+  .rail .annunciators > .ann { flex: 1; min-width: 0; }
+  .rail .rail-health { flex-direction: column; gap: 1px; padding: var(--sp-1); }
+  .rail .doctor-entry { order: 2; width: auto; margin: 0; }
+  .rail .system-readouts { order: 2; flex: 1; }
+  .rail .rail-foot { flex-wrap: wrap; }
+}
+
+/* Fleet Model Manual Switching R0 */
+.reins-switch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
+.reins-model-select { flex: 1 1 220px; min-width: 0; max-width: 100%; background: var(--panel2, var(--bg)); color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; font-size: var(--t-xs); }
+.reins-catalog-hints { margin-top: 4px; }
+.reins-hint { font-size: var(--t-xs); margin: 2px 0; }
+
+
+/* FMMS R0.1 — MODEL block inside ENGINE + REINS */
+.ops-model-facts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.ops-model-row { display: grid; grid-template-columns: 76px auto 1fr; gap: 8px; align-items: baseline; }
+.ops-model-row .mk { font-size: var(--t-xs); letter-spacing: .04em; color: var(--ink-dim); }
+.ops-model-row .mv { font-size: var(--t-xs); color: var(--ink); overflow-wrap: anywhere; }
+.ops-model-row .mv.dim { color: var(--ink-dim); }
+.ops-switch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.ops-model-select { flex: 1 1 200px; min-width: 0; max-width: 100%;
+  background: var(--panel2, var(--bg)); color: var(--ink);
+  border: 1px solid var(--line2); border-radius: 8px; padding: 5px 8px; font-size: var(--t-xs); }
+.ops-model-select:disabled { opacity: .55; }

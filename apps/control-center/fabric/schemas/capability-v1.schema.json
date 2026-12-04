@@ -1,0 +1,180 @@
+{
+  "$id": "sb.capability/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "availability": {
+      "additionalProperties": false,
+      "properties": {
+        "fresh": {
+          "type": "boolean"
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "state": {
+          "enum": [
+            "AVAILABLE",
+            "BUSY",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "observed_at",
+        "fresh",
+        "reasons"
+      ],
+      "type": "object"
+    },
+    "footprint": {
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "node": {
+      "type": "string"
+    },
+    "offer_id": {
+      "pattern": "^off_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "policy": {
+      "additionalProperties": false,
+      "description": "Projected from caller-supplied admission evidence. permitted=true is an eligibility input only and never replaces executor admission/reservation guards.",
+      "properties": {
+        "permitted": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "permitted",
+        "reasons"
+      ],
+      "type": "object"
+    },
+    "realization": {
+      "additionalProperties": false,
+      "properties": {
+        "companion_ref": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "configured_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exact_profile": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "identity_evidence": {
+          "enum": [
+            "loaded_endpoint",
+            "chat_probe_pin",
+            "exact_profile",
+            "companion_receipt",
+            "sb_session",
+            "none"
+          ]
+        },
+        "observed_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "RESOLVED",
+            "UNRESOLVED"
+          ]
+        }
+      },
+      "required": [
+        "observed_model",
+        "configured_model",
+        "identity_evidence",
+        "exact_profile",
+        "companion_ref",
+        "status"
+      ],
+      "type": "object"
+    },
+    "roles": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "CURATED",
+              "ACCEPTED"
+            ]
+          },
+          "evidence_id": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "GENERAL",
+              "CODE",
+              "CRITIC",
+              "SYNTHESIZER"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "basis"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "sb.capability/v1"
+    },
+    "static": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "offer_id",
+    "node",
+    "footprint",
+    "realization",
+    "static",
+    "roles",
+    "availability",
+    "policy"
+  ],
+  "type": "object"
+}

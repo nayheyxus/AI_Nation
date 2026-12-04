@@ -1,0 +1,15 @@
+# Equipment Bay
+
+Presentation shell for AI Nation. Since R2 it also carries the REINS operator controls (Start / Stop / Status) through the existing verified lifecycle route; everything else stays read-only. Two shells, one product: the Equipment Bay is the default; Classic Console remains the supported engineering fallback via Settings → Interface or `?shell=classic` (`aination.shell`).
+
+- Production mount: `static/index.html` loads `shell-pref.js`, `bay-model.js`, `bay-render.js`, `bay-ask.js`, `bay-shell.js` after app.js, doctor.js and studio.js. Deep links: `?shell=bay&node=MSI&panel=rear`, `?shell=classic#modellab-section`.
+- Models drawer (FMS R1): a faceplate's **Models ▸** (or the toolbar **Models**) opens `bay-models.js`, a right-side drawer for observed/selected model, approved profiles and REINS-verified switching through the reviewed `model-selection.js` functions; the classic page stays as Advanced / Fallback. See `control-center/docs/EQUIPMENT-BAY-FMS-R1.md`.
+- Labs entrance: the toolbar's **Labs** link opens AI Nation Labs (`static/future-modules/`: Model Forge, RE Lab, Nation Scout, War Room). Navigation only; Labs pages return via ‹ Equipment Bay. See `control-center/docs/FUTURE-MODULES-UI-R0.md`.
+- Standalone prototype: open `index.html` from disk. Fixtures `?fixture=A` … `L`. `?source=live` reads existing GET endpoints only when served by the Control Center.
+- Keyboard: ← → move between machines, R rear panel, Esc clears, B / S / L switch Bay, Shelf, Log; Ctrl/Cmd+Enter transmits from the Ask dock. Shelf rows and Station Log rows are native buttons (Tab / Shift+Tab, Enter / Space select); the full SHA-256 is a focusable value with a copy button.
+- Tests: `node --test control-center/tests/equipment_bay_r0.test.mjs control-center/tests/equipment_bay_r03.test.mjs control-center/tests/equipment_bay_r04.test.mjs control-center/tests/equipment_bay_r05.test.mjs` (the mounted parts need jsdom; set `JSDOM_PATH`, otherwise they skip).
+
+Files: `bay-model.js` (adapter, pure), `bay-render.js` (renderer, pure, per-region), `bay-ask.js` (Ask AI Nation view + bridge to the production composer), `bay-shell.js` (production mount: read-only state facade, region patching, handoffs), `shell-pref.js` (Settings → Interface, URLs, history, Classic fallback; no Bay dependency), `bay-fixtures.js` (truth fixtures), `bay-app.js` (standalone glue), `bay.css` (scoped under `.eb`), `bay-shell.css` (two-shell rules), `bay-standalone.css`.
+Brand: `brand/` holds byte-identical copies of the approved crest and REINS glyphs (`brand/BRAND.md`).
+Docs: `control-center/docs/EQUIPMENT-BAY-R0.md`, `-R0.1.md`, `-R0.2.md`, `-R0.3.md` (integration, Ask, truth fixes), `-R0.4.md` (preview-readiness defect closure, read ownership), `-R0.5.md` (final preview blockers), `-R0.5b-DEFAULT.md` (default shell), `-R0.5c.md` (visual refinement).
+R2: `control-center/docs/EQUIPMENT-BAY-R2.md` (real navigation, REINS operator deck, 5 s automatic refresh, operator-console presentation); tests `control-center/tests/equipment_bay_r2.test.mjs`; fixture `Q` (owned / foreign / stopped).

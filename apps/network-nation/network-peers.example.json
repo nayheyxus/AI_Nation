@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "peers": [
+    {"name": "MSI", "status": "PENDING - approved Network Nation endpoints required", "ethernet": "", "wifi": "", "port": 18765},
+    {"name": "DESKTOP (local smoke test)", "status": "Local only - use Local smoke test", "ethernet": "", "wifi": "", "port": 18765}
+  ]
+}

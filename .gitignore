@@ -1,41 +1,36 @@
-# Runtime state — configuration, identities and transcripts belong to the operator,
-# never to the repository.
-fleet.json
-identities/
-transcripts/
-state/
-
-# Secrets
-.env
-.env.*
-*.key
-*.pem
-*.token
+# AI NATION — generated configuration and runtime state
+#
+# Nothing here is source. A generated file belongs to the operator's own
+# installation, not to the repository.
 
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .venv/
 venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
 
-# Never ship model weights, databases, logs or evidence
-*.gguf
-*.safetensors
-*.onnx
-*.bin
-*.db
-*.db-shm
-*.db-wal
-*.sqlite
-*.sqlite3
+# Generated application configuration (written by `python nation.py launch`)
+apps/aero/config.json
+apps/aero/mobile/gateway/config.json
+apps/collective/backend/config.json
+
+# Runtime state
+apps/aero/data/
+apps/collective/backend/data/
+apps/collective/backend/work/
+apps/control-center/runs/
+runs/
+
+# Local logs and scratch
 *.log
 *.jsonl
+*.sqlite
+*.db
+tmp/
+.tmp/
 
-# OS and editor noise
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
+# Local environment
+.env
+.env.*
+!.env.example

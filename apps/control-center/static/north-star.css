@@ -1,0 +1,140 @@
+/* North Star P4 — compact identity; existing engineering depth on demand. */
+.fleet > .node-card { width: 100%; }
+.node-card {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center; gap: var(--sp-2); min-height: 64px; padding: var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel);
+}
+.node-art { border-radius: var(--r-art); image-rendering: pixelated; }
+.node-identity { min-width: 0; }
+.node-identity > b { font-family: var(--sans); font-size: var(--t-md); letter-spacing: var(--track-label); }
+.node-role, .node-hardware { font-family: var(--sans); font-size: var(--t-xs); color: var(--ink-dim); }
+.node-hardware { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-alerts { grid-column: 1 / -1; display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+.node-card[data-tone="bad"] { border-left: var(--w-edge) solid var(--red); }
+.node-card[data-tone="warn"] { border-left: var(--w-edge) solid var(--amber); }
+.machine-drawer {
+  inset: 0 0 0 auto; margin: 0; width: min(720px, 100%); height: 100%; max-height: 100%;
+  max-width: 100%; padding: var(--sp-3); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--r-card);
+}
+.machine-drawer::backdrop { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.machine-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.machine-drawer-head h2 { font-size: var(--t-lg); }
+#machine-drawer-body { overflow: auto; max-height: calc(100% - 64px); }
+#machine-drawer-body .mcard { max-width: none; width: 100%; margin-top: var(--sp-3); }
+@media (max-width: 540px) {
+  .node-card { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .node-details { grid-column: 2 / -1; justify-self: end; }
+}
+
+/* P5: prompt origin, routing gutter, compact stack. Static in every state. */
+.field-grid { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(340px, 420px); align-items: stretch; }
+.field-grid > *, .field-machines > * { min-width: 0; }
+.field-status { font-family: var(--sans); font-size: var(--t-sm); color: var(--ink-dim); margin: 0 0 var(--sp-3); overflow-wrap: anywhere; }
+.field-grid #ask-section, .field-grid #fleet-section, .field-grid #superbrain-section { margin: 0; }
+.field-grid #ask-section > .section-head, .field-grid #fleet-section > .section-head { display: none; }
+.field-grid .ask-console { padding: var(--sp-3); }
+.field-grid .ask-main { display: flex; flex-direction: column; gap: var(--sp-3); }
+.field-grid .mode-identity { display: flex; flex-direction: row; width: 100%; align-items: center; text-align: left; gap: var(--sp-3); }
+.field-grid .mode-identity figcaption { min-width: 0; }
+.field-grid #ask-prompt { width: 100%; min-height: 160px; }
+.field-grid .ask-actions { flex-wrap: wrap; }
+.field-machines .fleet { display: grid; gap: var(--sp-2); }
+.field-machines .node-card { min-height: 64px; }
+.field-machines .sb-rig { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--sp-2); gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.field-machines .sb-art { width: 44px; height: 44px; }
+.field-machines .sb-mark, .field-machines .sb-sub { display: none; }
+.field-machines .sb-head { padding: 0; margin-bottom: var(--sp-2); }
+.field-machines .sb-state { font-size: var(--t-lg); }
+.field-machines .sb-count-v { font-size: var(--t-xl); }
+.field-machines .sb-actions { margin-top: var(--sp-2); gap: var(--sp-1); }
+.field-machines .sb-engage { font-size: var(--t-sm); padding: var(--sp-1) var(--sp-2); }
+.field-machines .sb-model { margin: 0 0 var(--sp-3); }
+.field-machines .sb-participation { font-size: var(--t-xs); }
+.sb-depth > summary { cursor: pointer; color: var(--ink-dim); font-size: var(--t-xs); padding: var(--sp-1) 0; }
+.sb-depth .sb-readout { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.field-grid #sb-console-host:not(:empty) { margin-top: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-card); }
+.field-gutter { position: relative; min-height: 420px; }
+.field-gutter > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.field-guide, .field-stub, .field-open { fill: none; stroke: var(--line2); stroke-width: 1; }
+.field-down { stroke-dasharray: 3 4; }
+.field-port, .field-tap { fill: var(--bg); stroke: var(--ink-dim); stroke-width: 1; }
+.field-port-on { fill: var(--ink); }
+.field-link, .field-circuit { fill: none; stroke: var(--ink-dim); stroke-width: 1.5; }
+.field-open { stroke-dasharray: 4 5; }
+.field-cross { fill: none; stroke: var(--red); stroke-width: 1.5; }
+.node-card[data-participating]::before { content: ''; position: absolute; left: -5px; top: var(--sp-2); bottom: var(--sp-2); width: 2px; background: var(--ink); }
+.node-participation { display: block; font-family: var(--sans); font-size: var(--t-xs); color: var(--ink); }
+@media (max-width: 940px) {
+  .field-grid { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .field-gutter { display: none; }
+}
+
+/* P6: three task views. Escalation into LAB takes precedence over hiding depth. */
+body[data-view="lab"] main > section[data-level="workbench"]:not([data-escalated]),
+body[data-view="workbench"] main > section[data-level]:not([data-level="workbench"]),
+body[data-view="ops"] main > section[data-level]:not([data-level="ops"]) { display: none; }
+body[data-view="lab"] .rail-nav [data-nav-view]:not([data-nav-view="lab"]),
+body[data-view="workbench"] .rail-nav [data-nav-view]:not([data-nav-view="workbench"]),
+body[data-view="ops"] .rail-nav [data-nav-view]:not([data-nav-view="ops"]) { display: none; }
+body[data-view="lab"] main > section[data-escalated] { display: block; }
+
+.viewswitch { max-width: 100%; }
+@media (max-width: 1160px) {
+  .commandbar { flex-direction: column; align-items: center; gap: var(--sp-2); min-height: 0; padding-top: var(--sp-2); }
+  .cb-identity, .cb-right { position: static; transform: none; margin: 0; }
+  .cb-identity { order: -1; }
+  .cb-right, .cb-meta { align-items: center; text-align: center; }
+}
+
+/* P7: active energy stays inside the wire field. Geometry remains stable. */
+#field-motion { margin-left: auto; }
+#topo .field-link { stroke: var(--blue); }
+#topo .field-pulse { fill: none; stroke: var(--blue); stroke-width: 2; }
+#topo .field-release { fill: none; stroke: var(--ink-dim); stroke-width: 1; }
+.node-card[data-participating] .node-hardware { display: none; }
+.node-participation { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-participation:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #topo .field-pulse, #topo .field-release { display: none; }
+}
+
+/* P8 — user-authorized narrow exception: blue core/halo within active wires.
+   The SVG viewport clips this effect to the gutter; no general UI glow. */
+#topo .field-feed { fill: none; stroke: var(--blue); stroke-width: 1; }
+#topo .field-circuit-pulse, #topo .field-energy-core {
+  fill: none; stroke: var(--blue); stroke-width: 1.8; filter: url(#field-energy-halo);
+}
+@media (prefers-reduced-motion: reduce) {
+  #topo .field-circuit-pulse, #topo .field-energy-chord { display: none; }
+}
+
+/* P8.1 — contained cables. Dormant membership and active flow stay distinct. */
+#topo .field-link, #topo .field-circuit {
+  stroke: color-mix(in srgb, var(--blue) 58%, var(--ink-dim));
+  stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+#topo .field-circuit { opacity: .55; }
+#topo .field-port-on { fill: var(--blue); stroke: var(--blue); }
+#topo .field-pulse, #topo .field-circuit-pulse, #topo .field-energy-core {
+  stroke: color-mix(in srgb, var(--blue) 65%, var(--ink));
+  stroke-width: 3; stroke-linecap: round; filter: url(#field-energy-halo);
+}
+#topo .field-release { stroke: var(--blue); stroke-width: 2; }
+.prompt-title { margin: 0 0 var(--sp-2); font: inherit; font-size: var(--t-sm); letter-spacing: var(--track-label); }
+.routed-title { display: none; }
+#ask-section[data-prompt-priority="superbrain"] .routed-title { display: block; color: var(--ink-dim); }
+.field-grid #ask-section[data-prompt-priority="superbrain"] #sb-console-host { margin: 0 0 var(--sp-3); border-left: var(--w-edge) solid var(--blue); }
+#sb-console-host[hidden] { display: none; }
+#sb-console-host .sb-console { margin-top: 0; border-top: 0; padding-top: 0; }
+#sb-console-host .sb-console-row { flex-wrap: wrap; }
+#sb-console-host .sb-console-row .ask-hint { flex: 1 1 180px; }
+#sb-console-host .sb-console-row button { flex-shrink: 0; white-space: nowrap; }
+
+/* Leap 1: compact assistant until the operator opens the existing topology. */
+.field-grid:not(:has(.field-machines[open])) { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.field-grid:not(:has(.field-machines[open])) > .field-gutter { display: none; }
+.field-machines > summary { cursor: pointer; padding: var(--sp-2) 0; color: var(--ink-dim); }
+.field-machines[open] > summary { margin-bottom: var(--sp-3); }
+.field-grid .routed-title { display: block; }

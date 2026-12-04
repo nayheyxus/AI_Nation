@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replicant — Service Change Auditor</title>
+<!-- Replicant R0: fictional fixture or imported local snapshot. No external integrations. -->
+<link rel="icon" href="../equipment-bay/brand/app-64.png">
+<link rel="stylesheet" href="labs.css">
+<link rel="stylesheet" href="replicant.css">
+<link rel="stylesheet" href="replicant-workday.css">
+</head>
+<body class="labs rp">
+<header class="lbar" id="lbar"></header>
+<div id="rp-local" class="rp-local" aria-label="Local snapshot source"></div>
+<main id="main" tabindex="-1"><div id="rp-root"></div></main>
+<script src="labs-core.js"></script>
+<script src="replicant-core.js"></script>
+<script src="replicant-data.js"></script>
+<script src="replicant.js"></script>
+<script src="replicant-audit.js"></script>
+<script src="replicant-local.js"></script>
+<script src="replicant-workday.js"></script>
+<script>
+  if (location.protocol === 'file:' || new URL(location.href).searchParams.get('view') === 'legacy' || new URL(location.href).searchParams.has('batch')) window.ReplicantLocal.boot();
+  else window.ReplicantWorkday.boot();
+</script>
+</body>
+</html>

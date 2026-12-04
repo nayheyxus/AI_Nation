@@ -1,0 +1,6 @@
+/* Entry links only; the reviewed case workspace and R0 layouts are unchanged. */
+.rc-entry-nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:10px 14px;background:#141517;color:#b0ada5;border-bottom:1px solid #2d2e31;font:600 11px/1.5 "Cascadia Mono",Consolas,monospace}
+.rc-entry-nav a{color:#6fb2d8;text-decoration:none}
+.rc-entry-nav a:hover{text-decoration:underline}
+.rc-entry-nav a:focus-visible{outline:2px solid #6fb2d8;outline-offset:3px}
+.rc-entry-nav [aria-current]{color:#e7e4dc}

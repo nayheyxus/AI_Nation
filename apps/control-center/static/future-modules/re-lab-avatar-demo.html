@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrappy Living Avatar R0.2 — synthetic demo</title>
+<link rel="stylesheet" href="./re-lab-avatar.css">
+<style>
+  :root { --rc-panel-2:#15171a; --rc-line:#2a2d31; --rc-accent:#4fd0c0; --rsa-size:72px; }
+  body { margin:0; background:#0e0f11; color:#d8dadd; font:14px/1.5 ui-monospace,Menlo,Consolas,monospace; padding:20px; }
+  h1 { font-size:16px; letter-spacing:.04em; }
+  .row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+  .panel { border:1px solid #2a2d31; border-radius:10px; padding:14px; margin:14px 0; background:#121417; }
+  button { background:#1b1e22; color:#d8dadd; border:1px solid #333; border-radius:6px; padding:6px 10px; cursor:pointer; font:inherit; }
+  button:hover { border-color:#4fd0c0; }
+  .lab { color:#8a8f96; } #state,#precaseState { color:#4fd0c0; }
+  .transcript { max-width:520px; } .msg { padding:4px 0; border-top:1px solid #222; } .who { color:#6fb2d8; }
+  code { color:#e2a547; }
+</style>
+</head>
+<body>
+<h1>⾌ SCRAPPY LIVING AVATAR R0.2 — SYNTHETIC DEMONSTRATION</h1>
+<p class="lab">No real model request. Operator artwork enters only via explicit file selection
+(synthetic image blobs here); arbitrary/remote/encoded/whitespace/traversal URLs are rejected before any request.</p>
+
+<div class="panel">
+  <b>Reusable controller — scripted lifecycle</b>
+  <div class="row"><div id="host1"></div><div>State: <span id="state">normal</span></div></div>
+  <div class="row">
+    <button id="run-happy">NORMAL → THINKING → SPEAKING → SUCCESS → NORMAL</button>
+    <button id="run-unknown">NORMAL → THINKING → OUTCOME UNKNOWN (CONFUSED) → NORMAL</button>
+    <button id="art-on">Apply synthetic artwork (File seam)</button>
+    <button id="art-off">Clear artwork</button>
+    <button id="toggle-rm">Toggle reduced-motion</button>
+  </div>
+  <p class="lab">Leave it idle a few seconds for an occasional playful blip (never while active, hidden, paused or under reduced motion).</p>
+</div>
+
+<div class="panel">
+  <b>Pre-case drawer — operation-bound settlement (B1) + navigation</b>
+  <div class="row"><div id="host2"></div><div>State: <span id="precaseState">normal</span></div></div>
+  <div class="row">
+    <button id="ask-ok">Ask (answer arrives)</button>
+    <button id="ask-fail">Ask (confirmed failure)</button>
+    <button id="ask-unknown">Ask (unknown outcome)</button>
+    <button id="nav-late-A">A → navigate → B → late A (B stays THINKING)</button>
+    <button id="reopen">Reopen while pending</button>
+    <button id="pause">Close drawer (pause cosmetics)</button>
+  </div>
+  <div class="transcript" id="transcript"></div>
+  <p class="lab" id="navnote"></p>
+</div>
+
+<script src="./re-lab-avatar.js"></script>
+<script src="./re-lab-avatar-synthetic.js"></script>
+<script>
+(function () {
+  var A = window.AINationRELabAvatar, SY = window.AINationRELabAvatarSynthetic;
+  var reducedMotion = false;
+
+  var host1 = document.getElementById('host1'), stateEl = document.getElementById('state');
+  var c1 = null;
+  function mount1() {
+    if (c1) c1.destroy();
+    c1 = A.createController(host1, { size: 72, reducedMotion: reducedMotion, onState: function (s) { stateEl.textContent = s; } });
+  }
+  mount1();
+  document.getElementById('art-on').onclick = function () { SY.applySyntheticArt(c1); };
+  document.getElementById('art-off').onclick = function () { c1.clearPortraits(); };
+  document.getElementById('toggle-rm').onclick = function () { reducedMotion = !reducedMotion; mount1(); };
+  document.getElementById('run-happy').onclick = function () {
+    var s = c1.begin(); s.setState('thinking', { pending: true });
+    setTimeout(function () { s.setState('speaking', { hasContent: true }); }, 900);
+    setTimeout(function () { s.setState('success', { confirmed: true }); }, 1800);
+  };
+  document.getElementById('run-unknown').onclick = function () {
+    var s = c1.begin(); s.setState('thinking', { pending: true });
+    setTimeout(function () { s.setState('success', { confirmed: false }); }, 1000);
+  };
+
+  var host2 = document.getElementById('host2'), pcEl = document.getElementById('precaseState');
+  var transcript = document.getElementById('transcript'), navnote = document.getElementById('navnote');
+  var c2 = A.createController(host2, { size: 72, fallbackKind: 'glyph', reducedMotion: reducedMotion, onState: function (s) { pcEl.textContent = s; } });
+  var hooks = A.preCaseHooks(c2);
+  function addMsg(who, t) { var d = document.createElement('div'); d.className = 'msg'; d.innerHTML = '<span class="who">' + who + '</span> ' + t; transcript.appendChild(d); }
+
+  function ask(scenario) {
+    navnote.textContent = '';
+    var op = hooks.onAskStart();                 // operation-scoped settler (B1)
+    addMsg('YOU', 'Synthetic question (' + scenario + ')');
+    SY.fakeAsk(scenario, 900).promise.then(function (result) {
+      if (!op.isCurrent()) { navnote.innerHTML = 'Late answer for a superseded ask was <b>ignored</b> (state stayed <code>' + c2.getState() + '</code>).'; return; }
+      if (result.ok) addMsg('SCRAPPY', result.answer); else addMsg('SCRAPPY', '[' + result.code + '] ' + result.message);
+      op.settle(result);
+    });
+  }
+  document.getElementById('ask-ok').onclick = function () { ask('ok'); };
+  document.getElementById('ask-fail').onclick = function () { ask('failure'); };
+  document.getElementById('ask-unknown').onclick = function () { ask('unknown'); };
+  document.getElementById('reopen').onclick = function () { hooks.onOpen(); navnote.innerHTML = 'Reopened — state is <code>' + c2.getState() + '</code> (pending preserved).'; };
+  document.getElementById('pause').onclick = function () { c2.pause(); navnote.textContent = 'Drawer closed: cosmetics paused (no backend cancellation asserted).'; };
+  document.getElementById('nav-late-A').onclick = function () {
+    var opA = hooks.onAskStart();                 // A pending
+    addMsg('YOU', 'Ask A');
+    setTimeout(function () {
+      hooks.onInvalidate();                        // navigate away from A
+      hooks.onAskStart();                          // B pending (supersedes A)
+      addMsg('YOU', 'Ask B (after navigating away from A)');
+      setTimeout(function () {
+        var appliedA = opA.settle({ ok: true, answer: 'late A', jobId: 'obsolete-A' });  // late A
+        navnote.innerHTML = 'Late A completion applied? <b>' + appliedA + '</b> — B remains <code>' + c2.getState() + '</code>.';
+      }, 300);
+    }, 300);
+  };
+
+  window.__demo = { c1: function () { return c1; }, c2: function () { return c2; }, hooks: hooks, A: A, SY: SY };
+})();
+</script>
+</body>
+</html>

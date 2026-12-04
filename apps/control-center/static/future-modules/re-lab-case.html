@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE Lab — Field Station</title>
+<link rel="stylesheet" href="./re-lab-case.css">
+<link rel="stylesheet" href="./re-lab-case-entry.css">
+<link rel="stylesheet" href="./re-lab-hardware.css">
+<link rel="stylesheet" href="./re-lab-scrappy.css">
+<link rel="stylesheet" href="./re-lab-avatar.css">
+<link rel="stylesheet" href="./re-lab-journal.css">
+<link rel="stylesheet" href="./re-lab-scrappy-unified.css">
+<link rel="stylesheet" href="./re-lab-field-station.css">
+<link rel="stylesheet" href="./re-lab-instruments.css">
+<link rel="stylesheet" href="./re-lab-ghidra.css">
+</head>
+<body class="fs-page">
+<nav class="rc-entry-nav" aria-label="RE Lab navigation">
+  <a href="./index.html">LABS</a>
+  <span class="fs-brand" aria-current="page">AI NATION <b>FIELD STATION</b><small>RE LAB · INVESTIGATOR’S WORKBENCH</small></span>
+  <a id="rc-forensics" href="./re-lab.html">R0 FORENSIC APP</a>
+  <button class="rc-btn fs-switch" data-cn-act="selector">Switch case or research record <kbd>Ctrl K</kbd></button>
+</nav>
+<div id="rc-root" class="rc-root"></div>
+<script src="./re-lab-case-client.js"></script>
+<script src="./re-lab-hardware.js"></script>
+<script src="./re-lab-scrappy.js"></script>
+<script src="./re-lab-scrappy-pre.js"></script>
+<script src="./ain-codenames.js"></script>
+<script src="./re-lab-codenames-ui.js"></script>
+<script src="./re-lab-field-station.js"></script>
+<script src="./re-lab-avatar.js"></script>
+<script src="./re-lab-journal.js"></script>
+<script src="./re-lab-scrappy-unified.js"></script>
+<script src="./re-lab-hexkit.js"></script>
+<script src="./re-lab-buspirate.js"></script>
+<script src="./re-lab-cleanroom.js"></script>
+<script src="./re-lab-instruments.js"></script>
+<script src="./re-lab-ghidra-native.js"></script>
+<script src="./re-lab-ghidra.js"></script>
+<script src="./re-lab-case.js"></script>
+<script>
+  (function () {
+    var client = window.RELabCaseClient({ base: '' });
+    function openForensics(caseId, tab) {
+      window.location.assign('./re-lab.html' + (caseId ? '?case=' + encodeURIComponent(caseId) : '') +
+        (tab ? '#' + encodeURIComponent(tab) : ''));
+    }
+    window.__RC_APP = window.AINationRELabCaseApp(document.getElementById('rc-root'), client, { onOpenR0: openForensics });
+    document.getElementById('rc-forensics').addEventListener('click', function (event) {
+      event.preventDefault();
+      var state = window.__RC_APP._state;
+      openForensics(state.view === 'workspace' ? state.caseId : null);
+    });
+    var caseId = new URLSearchParams(window.location.search).get('case');
+    if (caseId) window.__RC_APP.openCase(caseId);
+  })();
+</script>
+</body>
+</html>

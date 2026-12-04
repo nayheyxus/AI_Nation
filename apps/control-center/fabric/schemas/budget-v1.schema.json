@@ -1,0 +1,171 @@
+{
+  "$id": "sb.budget/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capacity": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "SLOT_CTX_OBSERVED",
+            "SERVED_CTX_OBSERVED_SLOTS_KNOWN",
+            "CONFIGURED_SLOTS_KNOWN",
+            "UNPROVEN"
+          ]
+        },
+        "tokens": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tokens",
+        "basis"
+      ],
+      "type": "object"
+    },
+    "code": {
+      "enum": [
+        null,
+        "CONTEXT_FIT_UNPROVEN",
+        "CONTEXT_EXCESS_PROVEN",
+        "DECLARATION_SCOPE_MISMATCH"
+      ]
+    },
+    "evidence_refs": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "input_tokens": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "ENDPOINT_TOKENIZE",
+            "DECLARED_BYTE_UPPER_BOUND",
+            "UNPROVEN"
+          ]
+        },
+        "lower": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "upper": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "basis"
+      ],
+      "type": "object"
+    },
+    "output_reserve_tokens": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "overhead_tokens": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "enum": [
+            "MEASURED",
+            "DECLARED",
+            "UNPROVEN"
+          ]
+        },
+        "lower": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "upper": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "basis"
+      ],
+      "type": "object"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "required_tokens": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "upper": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "sb.budget/v1"
+    },
+    "scope_key": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "FITS_PROVEN",
+        "FIT_UNPROVEN",
+        "EXCESS_PROVEN"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "verdict",
+    "code",
+    "capacity",
+    "input_tokens",
+    "overhead_tokens",
+    "output_reserve_tokens",
+    "required_tokens",
+    "scope_key",
+    "evidence_refs",
+    "reasons"
+  ],
+  "type": "object"
+}

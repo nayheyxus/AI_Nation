@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Equipment Bay · Phase 1 mount preview</title>
+<!-- Review aid: renders a fixture the way bay-shell.js renders inside static/index.html (handoffs shown, no crest). No network. --><link rel="stylesheet" href="bay-standalone.css"><link rel="stylesheet" href="bay.css"></head>
+<body><div id="bay-app" class="eb"></div>
+<script src="bay-model.js"></script><script src="bay-fixtures.js"></script><script src="bay-render.js"></script><script src="bay-shell.js"></script>
+<script>
+const p=new URLSearchParams(location.search), id=p.get('fixture')||'F', f=BayFixtures.FIXTURES[id];
+const sel=JSON.parse(p.get('sel')||'null')||f.ui.sel||null;
+const v=BayModel.buildView(f.snapshot,{now:f.snapshot.now,sourceLabel:'Phase 1 mount preview'});
+document.getElementById('bay-app').innerHTML=BayRender.renderApp(v,Object.assign({view:'bay',panel:'front'},f.ui,{sel}),null,{handoffs:EquipmentBayShell.handoffsFor(sel),mounted:true});
+</script></body></html>

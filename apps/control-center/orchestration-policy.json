@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "auto_wake_enabled": false,
+  "restore_after_job": true,
+  "nodes": {
+    "MSI": true,
+    "DESKTOP": false
+  }
+}
