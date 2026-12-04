@@ -1,0 +1,41 @@
+# Runtime state — configuration, identities and transcripts belong to the operator,
+# never to the repository.
+fleet.json
+identities/
+transcripts/
+state/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+*.token
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Never ship model weights, databases, logs or evidence
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+*.jsonl
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

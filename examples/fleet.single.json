@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "mode": "single",
+  "coordinator": "coordinator",
+  "machines": [
+    {
+      "id": "coordinator",
+      "name": "This computer",
+      "role": "coordinator",
+      "endpoint": "http://127.0.0.1:8080/v1",
+      "model": "your-model-id",
+      "contextLimit": 8192,
+      "apiKeyEnv": null,
+      "present": true,
+      "addedAt": "2026-01-01"
+    }
+  ],
+  "identities": [
+    {
+      "id": "assistant",
+      "machine": "coordinator"
+    }
+  ],
+  "apps": {
+    "console": true
+  }
+}
