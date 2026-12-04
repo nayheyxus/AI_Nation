@@ -68,7 +68,7 @@ redistributed, and no permission is assumed.**
 | This distribution | Retain the MIT copyright and permission notice in copies. |
 | Models and runtimes | Operator's own obligation. Do not add them to this repository. |
 
-No `NOTICE` file is required under MIT. If Apache-2.0 is chosen instead, add one.
+Frontier is distributed under MIT. Its copyright and permission notice are in [LICENSE](LICENSE).
 
 ---
 
@@ -84,3 +84,7 @@ Recorded here so a future contributor does not have to rediscover it:
 
 Only the variable **name** of an API key (`apiKeyEnv`) is ever stored; the value stays in the
 operator's environment.
+
+## Artwork and optional workshop tools
+
+The [artwork terms](Art/README.md) cover the original AI NATION images. The [Blackfrost Collection](Blackfrost/README.md) links to optional third-party tools and models with separate upstream terms. Frontier itself retains its standard-library footprint.

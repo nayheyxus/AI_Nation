@@ -1,0 +1,12 @@
+{
+  "openai/zero-cool-mini": {
+    "litellm_provider": "openai",
+    "mode": "chat",
+    "max_input_tokens": 4096
+  },
+  "openai/zero-cool-mini-q4km": {
+    "litellm_provider": "openai",
+    "mode": "chat",
+    "max_input_tokens": 4096
+  }
+}

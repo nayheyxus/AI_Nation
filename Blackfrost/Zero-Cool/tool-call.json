@@ -1,0 +1,25 @@
+{
+  "model": "zero-cool-mini",
+  "messages": [
+    {"role": "user", "content": "Call convert_units to convert 5 kilometers into miles."}
+  ],
+  "temperature": 0,
+  "max_tokens": 256,
+  "chat_template_kwargs": {"reasoning_effort": "low"},
+  "tool_choice": "required",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "convert_units",
+        "description": "Convert a measurement from kilometers to miles.",
+        "parameters": {
+          "type": "object",
+          "properties": {"kilometers": {"type": "number"}},
+          "required": ["kilometers"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

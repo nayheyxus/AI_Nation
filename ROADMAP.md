@@ -1,7 +1,6 @@
 # Roadmap
 
-Two categories, kept apart on purpose: what this release **is**, and what it deliberately is not.
-Nothing in "experimental" is installed, imported, depended on, or required to start.
+Frontier is the public console. The Blackfrost Collection publishes experiments that can be run independently.
 
 ## Released — supported in Frontier Foundation Alpha (v0.1.0-alpha)
 
@@ -17,7 +16,7 @@ Nothing in "experimental" is installed, imported, depended on, or required to st
 | Configuration, identities and transcripts survive restart | all | working |
 | Works with no internet access and no cloud service | all | working |
 
-Verified by `python tests/smoke.py` — see the README.
+Verified by `python tests/smoke.py` — see the [Frontier guide](docs/FRONTIER.md).
 
 ## Next — the smallest useful additions, in order
 
@@ -57,3 +56,7 @@ accurate: **none of them ships, and the console does not depend on any of them.*
 Released means: the code path exists in this directory, is covered by the smoke test, and is
 described accurately in the README. It does not mean feature-complete, and it does not mean
 published — publication is a separate operator decision.
+
+## Private applications and research
+
+REINS and Control Center handle lifecycle operations in the private lab. Collective, Aero, Studio and GenLab cover collaboration, operator access and creative work. Their public release scope and dates are open. Research such as UltraBrain and Plato continues through separately documented experiments. The [Blackfrost Collection](Blackfrost/README.md) is the public path for reproducing Project Zero Cool.

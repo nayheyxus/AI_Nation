@@ -1,0 +1,17 @@
+analytics: false
+analytics-disable: true
+check-update: false
+show-release-notes: false
+show-model-warnings: false
+yes-always: false
+auto-lint: false
+auto-test: false
+auto-commits: true
+dirty-commits: false
+suggest-shell-commands: false
+watch-files: false
+disable-playwright: true
+detect-urls: false
+edit-format: whole
+map-tokens: 512
+timeout: 900
