@@ -2511,6 +2511,15 @@ const PRESETS = [
   "Review this idea: ",
 ];
 
+/* Compact segment labels; a mode the segment list does not name falls back to
+   the label the configuration itself gives it, so a nation can declare its own
+   strategy without editing this file. */
+const MODE_SHORT = { AUTO_ROUTE: "AUTO", QUALITY: "REVIEW", DESKTOP_DIRECT: "DESKTOP", DEEP_LOCAL: "DEEP (X1)", DEEP_DESKTOP: "DEEP (DESKTOP)", LOCAL: "LOCAL" };
+
+function modeShort(m) {
+  return MODE_SHORT[m.id] || m.label || m.id;
+}
+
 function renderModes() {
   /* v0.4 — segmented control. Modes are mutually exclusive, so the control
      shows the current one by position instead of making the reader compare
@@ -2523,11 +2532,11 @@ function renderModes() {
   const row = $("mode-row");
   row.classList.add("mode-seg");
   row.innerHTML = '<span class="mode-thumb" id="mode-thumb"></span>' +
-    modes.filter(m => ["AUTO_ROUTE", "QUALITY", "DESKTOP_DIRECT", "DEEP_LOCAL", "DEEP_DESKTOP"].includes(m.id)).map((m) => `
+    modes.map((m) => `
     <button class="mode-btn ${m.wired ? "" : "unwired"}"
             role="tab" aria-selected="${m.id === selectedMode}"
             data-mode="${esc(m.id)}" title="${esc(m.description || "")}">
-      ${modeMark(m.id)}${esc(m.id === "AUTO_ROUTE" ? "AUTO" : m.id === "DEEP_LOCAL" ? "DEEP (X1)" : m.id === "DEEP_DESKTOP" ? "DEEP (DESKTOP)" : m.id === "DESKTOP_DIRECT" ? "DESKTOP" : "REVIEW")}${m.wired ? "" : '<span class="nyw">NOT WIRED</span>'}
+      ${modeMark(m.id)}${esc(modeShort(m))}${m.wired ? "" : '<span class="nyw">NOT WIRED</span>'}
     </button>`).join("");
   row.querySelectorAll(".mode-btn").forEach((b) =>
     b.addEventListener("click", () => {
@@ -3874,6 +3883,12 @@ async function init() {
   try {
     const cfg = await api("/api/config");
     modes = cfg.modes || [];
+    /* The configured nation may not offer AUTO_ROUTE at all: select the first
+       wired mode it does offer rather than leaving a selection that cannot send. */
+    if (!modes.some(m => m.id === selectedMode)) {
+      const first = modes.find(m => m.wired) || modes[0];
+      if (first) selectedMode = first.id;
+    }
     $("app-version").textContent = "BUILD " + (cfg.version || "?");
     renderModes();
     renderModesBoard();

@@ -28,7 +28,9 @@
   'use strict';
 
   const TERMINAL = ['COMPLETE', 'FAILED', 'INTERRUPTED', 'CANCELLED'];
-  const MODE_LABEL = { AUTO_ROUTE: 'AUTO', QUALITY: 'REVIEW', DEEP_LOCAL: 'DEEP (X1)', DEEP_DESKTOP: 'DEEP (DESKTOP)' };
+  /* Presentation labels for the strategies wherever they exist; any other mode
+     the nation configures keeps the label it declared (never dropped here). */
+  const MODE_LABEL = { AUTO_ROUTE: 'AUTO', QUALITY: 'REVIEW', DEEP_LOCAL: 'DEEP (X1)', DEEP_DESKTOP: 'DEEP (DESKTOP)', LOCAL: 'LOCAL' };
   const list = v => Array.isArray(v) ? v : [];
 
   /* Auto Route provenance: only what task_result already states. */
@@ -54,6 +56,11 @@
     let text, state = job.state, partial = false, warnings = [];
     if (view) { text = view.text; partial = view.partial; warnings = list(view.warnings).map(w => M.redactSecrets(w)); }
     else if (job.state === 'COMPLETE' && job.result && job.result.answer) text = job.result.answer;
+    else if (job.state === 'COMPLETE') {
+      /* A bounded single-turn strategy (LOCAL) reports through task_result.final_answer. */
+      const f = (job.task_result && job.task_result.final_answer) || {};
+      text = (typeof f === 'string' ? f : f.text) || '';
+    }
     else if (job.state === 'FAILED') text = '';
     else text = stream.text || '';
     if (job.state === 'INTERRUPTED') partial = true;
@@ -89,7 +96,7 @@
     opts = opts || {};
     const D = opts.derive || null;
     const now = M.toEpoch(opts.now) ?? null;
-    const modes = list(app.modes).filter(m => MODE_LABEL[m.id]).map(m => ({ id: m.id, label: MODE_LABEL[m.id], wired: m.wired !== false, on: m.id === app.selectedMode }));
+    const modes = list(app.modes).map(m => ({ id: m.id, label: MODE_LABEL[m.id] || m.label || m.id, wired: m.wired !== false, on: m.id === app.selectedMode }));
     const thread = [];
     const conv = app.conversationId && app.conversation && app.conversation.conversation_id === app.conversationId ? app.conversation : null;
     /* R0.4: the thread follows the production conversation identity (app.js conversationId).
@@ -97,9 +104,9 @@
        reset and has not yet been assigned one. Anything from before New conversation stays hidden. */
     const stale = new Set(list(app.staleJobIds));
     const jobConv = j => j.conversation_id || (j.task_result && j.task_result.conversation && j.task_result.conversation.conversation_id) || null;
-    // Deep is a bounded single-prompt job, with no conversation history. Keep
-    // its completed answer visible until the ordinary New conversation reset.
-    const inThisConversation = j => !stale.has(j.id) && ((j.mode === 'DEEP_LOCAL' && !jobConv(j)) || (app.conversationId ? jobConv(j) === app.conversationId || (!jobConv(j) && !TERMINAL.includes(j.state)) : !jobConv(j) && !TERMINAL.includes(j.state)));
+    // Deep and LOCAL are bounded single-prompt jobs, with no conversation history. Keep
+    // their completed answer visible until the ordinary New conversation reset.
+    const inThisConversation = j => !stale.has(j.id) && (((j.mode === 'DEEP_LOCAL' || j.mode === 'LOCAL') && !jobConv(j)) || (app.conversationId ? jobConv(j) === app.conversationId || (!jobConv(j) && !TERMINAL.includes(j.state)) : !jobConv(j) && !TERMINAL.includes(j.state)));
     const job = app.taskJob && app.taskJob.id && app.taskJob.mode !== 'SUPERBRAIN' && inThisConversation(app.taskJob) ? app.taskJob : null;
     let liveConsumed = false;
     if (conv) {

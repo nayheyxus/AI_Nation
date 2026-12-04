@@ -68,6 +68,11 @@ def apps_root(state: Path) -> Path:
     return Path(state) / "apps"
 
 
+def identities_dir(state: Path) -> Path:
+    """Where an installation keeps its intelligence files (one .md each)."""
+    return Path(state) / "identities"
+
+
 def app_dir(state: Path, app_id: str) -> Path:
     return apps_root(state) / app_id
 

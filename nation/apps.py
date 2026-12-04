@@ -338,13 +338,23 @@ def collective_config(config: dict, state: Path) -> dict:
     agents = []
     for index, row in enumerate(cfg.identity_rows(config) or [{"id": "operator"}]):
         display = row["id"].replace("-", " ").title()
+        # Each intelligence answers on the machine it is bound to; the local adapter
+        # needs that machine's endpoint, model and window, not a second roster.
+        try:
+            host = cfg.machine(config, row.get("machine") or capital.get("id"))
+        except cfg.NationError:
+            host = capital
         agents.append(
             {
                 "id": row["id"],
                 "name": display,
-                "kind": "chat",
+                "kind": "agent",
                 "glyph": _glyph(display),
-                "adapter": "primary",
+                "adapter": "local-openai",
+                "machine": host.get("id"),
+                "endpoint": host.get("endpoint"),
+                "model": host.get("model"),
+                "contextLimit": host.get("contextLimit"),
                 "allowDelegation": False,
                 "role": "Local intelligence on your own model.",
             }
