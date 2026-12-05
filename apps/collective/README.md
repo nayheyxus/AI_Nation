@@ -34,6 +34,8 @@ and a same-origin proxy). It needs the backend port stated explicitly:
 node frontend/serve.js --port 8830 --backends 8899
 ```
 
+The launcher does not start the frontend, and it was not verified for this release.
+
 No laboratory fleet, address or profile is in the shipped example.
 
 ## Requirements
@@ -45,3 +47,8 @@ Node.js 18 or newer. Python 3 is optional, used only for the `python.run` tool.
 Collective starts nothing: it does not launch, stop or switch a model, and it
 never calls the private lab's reservation authority. A participant that cannot
 answer is reported as unavailable.
+
+Read your rooms here, in Collective's console. Aero's Agent Link view and Aero
+Mobile do not read Collective rooms in this edition. In this release, one room
+with one bounded turn on a single computer was demonstrated; rooms across
+several machines, collaboration runs and tool approvals were not.

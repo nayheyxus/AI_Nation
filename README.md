@@ -14,15 +14,27 @@ An intelligence is a named role with its own instructions. You keep its identity
 
 ## What you can run today
 
+**Demonstrated in this release** — exercised in the first-run demonstration on one Windows 11 computer with one local OpenAI-compatible endpoint and a fresh state directory:
+
 | | |
 |---|---|
 | **Frontier console** | Endpoint discovery, machine registration, editable identities, local transcripts, one bounded turn. Python standard library only. |
-| **Control Center** | The operator dashboard: your machines, endpoint health, the live model, your identities, and "Ask the Lab" with streamed answers from your own model. |
+| **Nation setup and launcher** | `python nation.py setup` names your nation and finds your model; `launch`, `status` and `apps` start and report your applications. |
+| **Control Center** | The operator dashboard: your machines, endpoint health, the live model, your identities, and "Ask the Lab" answered by your own model. |
 | **Aero** | The intelligence workspace: sessions, streaming replies, artifacts, the Commons room and Agent Link status. |
-| **Aero Mobile** | An installable PWA and its loopback gateway for the same sessions. |
-| **Collective** | Shared rooms, scheduled turns and operator-gated tools across the machines you register. |
+| **Collective** | Off by default. A room on this computer and one bounded turn answered by your own model. |
+
+**Included, not verified in this release** — the code ships and was used inside the original laboratory on its own configuration, but it was not exercised on a public install:
+
+| | |
+|---|---|
+| **Aero Mobile** | An installable PWA and its loopback gateway for the same Aero sessions. Not reachable from a phone until you configure remote access yourself. |
 | **Network Nation** | Offline LAN measurement of your own machines. |
-| **Blackfrost Collection** | Standalone lab guides for running Zero-Cool-Mini locally. |
+| **Collective beyond one computer** | Rooms across several registered machines, collaboration runs, operator-gated tools and the separate multi-room frontend. |
+
+The **Blackfrost Collection** is a standalone set of lab guides for running Zero-Cool-Mini locally, with its own documented record and limits.
+
+**Known limitations.** Collective rooms are read in Collective itself, at its own console (`http://127.0.0.1:8899/`): Aero's Agent Link view and Aero Mobile do not read your Collective rooms in this edition, because the launcher configures no Agent Link service for them. In Control Center's Equipment Bay, a `LOCAL` Ask is one bounded single-prompt turn. The model sees no earlier turns, and the Bay keeps the latest completed answer in its thread only until you start a New conversation. Details are in [docs/APPLICATIONS.md](docs/APPLICATIONS.md#known-limitations).
 
 What is **not** included — REINS engine lifecycle, the Superbrain fabric, Studio/GenLab, Faktranet, training and the Windows Companion — is listed with its specific blocker in [docs/APPLICATIONS.md](docs/APPLICATIONS.md). No name in that list is claimed as working.
 
@@ -90,7 +102,7 @@ Our nation is just one possibility. What will yours become?
 
 <a href="Blackfrost/README.md"><img src="Art/Coding.png" alt="AI NATION coding artwork for the Blackfrost Collection" width="360" align="right"></a>
 
-A collection of experiments honoring Blackfrost’s contributions to independent AI. Start with **Project Zero Cool**, a local run of Blackfrost Research’s Zero-Cool-Mini using freakyskittle’s GGUF conversion. The lab includes the two Atlas GPU profiles, the FAT MAN CPU record, benchmarking, and connection guides.
+A collection of experiments honoring Blackfrost’s contributions to independent AI. Start with **Project Zero Cool**, a local run of Blackfrost Research’s Zero-Cool-Mini using freakyskittle’s GGUF conversion. The lab includes the two Atlas GPU profiles, the FAT MAN CPU record, benchmarking, and connection guides for Frontier and Aider.
 
 [Explore the collection](Blackfrost/README.md) · [Reproduce Project Zero Cool](Blackfrost/Zero-Cool/README.md)
 
@@ -100,7 +112,7 @@ A collection of experiments honoring Blackfrost’s contributions to independent
 
 Verified on **Windows 11 with Python 3.12 and Node.js 24**. The Linux/macOS state path is implemented and documented but has not been verified for this release. Windows 10 was not exercised.
 
-Every listener is loopback-only. No application in this distribution binds a network interface, and none of them starts, stops or downloads a model.
+Every application started with `python nation.py launch` listens on loopback only, and none of them starts, stops or downloads a model. Network Nation's measurement listener binds only the addresses you give it.
 
 ## Credits
 

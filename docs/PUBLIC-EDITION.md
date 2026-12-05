@@ -130,7 +130,12 @@ python nation.py launch aero-mobile # PWA gateway on 127.0.0.1:8870
 
 Aero Mobile starts with `localPreview` enabled for loopback testing and no
 allowed logins; it is not reachable from a phone until you configure that
-yourself, deliberately.
+yourself, deliberately. Aero Mobile and Network Nation are included but were not
+verified on a public install for this release.
+
+Read Collective rooms in Collective's own console (`http://127.0.0.1:8899/`).
+Aero's Agent Link view does not show them in this edition; see
+[Known limitations](APPLICATIONS.md#known-limitations).
 
 ## Troubleshooting
 

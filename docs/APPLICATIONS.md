@@ -1,15 +1,15 @@
 # Applications — what is in this distribution
 
-This page is the honest inventory. It separates what you can run today, what is
-included with historical evidence behind it, what is optional, and what is **not
-here** with the specific reason.
+This page is the honest inventory. It separates what was demonstrated in this
+release, what is included but not verified in this release, the known
+limitations, and what is **not here** with the specific reason.
 
 Nothing on this page is a promise of a future feature. Where an application is
 absent, the blocker is named.
 
 ---
 
-## Run today, on one computer
+## Demonstrated in this release, on one computer
 
 | Application | Where | Runtime | What it does |
 |---|---|---|---|
@@ -22,6 +22,10 @@ These four are exercised on this release: a fresh state directory, a single
 machine, an operator-named endpoint, a real model turn in Control Center and in
 Aero, an operator-created intelligence, and a restart that keeps configuration,
 identities and transcripts. See `docs/PUBLIC-EDITION.md` for the exact steps.
+
+**Collective** was exercised in the same demonstration, on the same single computer:
+one room created and one bounded turn answered by the operator's own model through
+Collective's API. Everything else about Collective is in the next section.
 
 ### What Control Center is not
 
@@ -39,15 +43,37 @@ The laboratory's own modes are untouched in the source.
 
 ---
 
-## Included, with historical evidence
+## Included, not verified in this release
+
+These ship, and they have a history of use inside the original laboratory on its
+own configuration. None of them was exercised on a public install for this
+release, so none of them is claimed as demonstrated here.
 
 | Application | Where | Status |
 |---|---|---|
 | **Aero Mobile** | `apps/aero/mobile` | The installable PWA and its loopback gateway. Serves the same Aero sessions. The gateway is loopback-only and allows no tailnet logins until an operator adds them. Desktop browsers should use Aero itself. |
-| **Collective** | `apps/collective` | Fleet collaboration backend (rooms, turns, operator-gated tools) with its console page. Off by default. Generated configuration binds it to your own machines and identities. The full multi-room frontend (`frontend/serve.js`) is included but needs its backend port map stated explicitly. |
+| **Collective** (beyond one computer) | `apps/collective` | Fleet collaboration backend (rooms, turns, collaboration runs, operator-gated tools) with its console page. Off by default. Generated configuration binds it to your own machines and identities. Several machines in one room, collaboration runs and tool approvals were not exercised for this release. The full multi-room frontend (`frontend/serve.js`) is included but is not started by the launcher and needs its backend port stated explicitly (`--backends 8899`). |
 | **Network Nation** | `apps/network-nation` | Offline LAN measurement of the machines you name: latency, throughput, a local dashboard. Python standard library only. |
 | **Agent Link view** | `apps/aero/agent-link` | The read-only Agent Link surface inside Aero. It lists no service until you configure one; nothing is invented. |
 | **Blackfrost Collection** | `Blackfrost/` | Standalone lab guides and scripts for running Zero-Cool-Mini locally. Bring your own runtime and model files. |
+
+## Known limitations
+
+* **Collective room reader.** Collective rooms are read in Collective itself, at its
+  own console (`http://127.0.0.1:8899/` by default). Aero's Agent Link view and the
+  Agent Link tab in Aero Mobile do not read your Collective rooms in this edition:
+  `python nation.py launch` writes `agentLink.services` as an empty list, so they
+  show no service. Adding a service there by hand has not been verified. The
+  separate multi-room frontend is not started by the launcher; started by hand,
+  its built-in default backends are the laboratory's ports, so pass
+  `--backends <your Collective port>`.
+* **Equipment Bay sessions.** In Control Center's Equipment Bay, the `LOCAL` Ask
+  strategy is one bounded single-prompt turn against your own endpoint. The model
+  sees no earlier turns. The Bay keeps the latest completed `LOCAL` answer in its
+  thread until you start a New conversation; it is not a multi-turn conversation
+  history. Multi-turn conversation is on the [roadmap](../ROADMAP.md). The Bay
+  presents the Ask strategies your configuration declares; laboratory strategies
+  are not offered unless a configuration declares them.
 
 ---
 
@@ -73,11 +99,17 @@ The laboratory's own modes are untouched in the source.
 
 * **Windows 11 is the verified platform** (Python 3.12). The Linux/macOS state
   path is implemented but not verified for this release.
-* **Ports are loopback only.** Control Center, Aero and the gateway refuse a
-  non-loopback bind. Nothing is exposed to your network unless you deliberately
-  put a proxy in front of it.
+* **Ports are loopback only when you use the launcher.** Aero and the Aero Mobile
+  gateway refuse a non-loopback bind. Control Center binds `127.0.0.1` when started
+  with `python nation.py launch`; started directly with the `config.json` in its
+  folder, it binds `0.0.0.0` and prints a warning, so use the launcher. Nothing is
+  exposed to your network unless you deliberately put a proxy in front of it.
 * **Node.js is required for Aero and Collective.** Control Center and the console
   are Python only. There is no bundled runtime.
 * **The Aero native window is not included as a binary.** The .NET/WebView2 shell
   is Windows-only chrome around the same pages; this edition runs those pages in
   your browser, which is the same application.
+* **Some component documents are laboratory history.** Several READMEs and docs
+  under `apps/` are the original laboratory's working notes. They name laboratory
+  machines, ports and model profiles as a record, not as settings you need. The
+  install guide for your own nation is [PUBLIC-EDITION.md](PUBLIC-EDITION.md).
