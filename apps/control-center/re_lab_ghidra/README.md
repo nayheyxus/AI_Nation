@@ -1,11 +1,10 @@
-# RE Lab Ghidra R1 — Instruments R1.2 convergence, WORK only
+# RE Lab Ghidra R1 — Instruments R1.2 convergence (research)
 
-This candidate extends Instruments R1.2 commit
-`0eebf2398ea9f23492b0b7fe112e6dceeb6249b9` with accepted Ghidra R0
-`67913ee1fef6132470c4ab9ec4b2b6c6cbcc40e5`. Independent convergence acceptance
-and separate deployment authorization are required. SOURCE and LIVE were not
-modified. `README-R0.md` preserves the original R0 documentation byte for byte
-as historical provenance; this document supersedes its integration/status text.
+A research module from the original AI NATION laboratory: Ghidra-assisted static
+analysis inside Control Center's RE Lab. It is unavailable by default and is not
+part of what this edition demonstrates. `README-R0.md` preserves the R0
+documentation as historical provenance; this document supersedes its
+integration/status text.
 
 ## Application contract
 
@@ -55,8 +54,8 @@ The root must be a WORK path with a `GHIDRA_WORK_ONLY` marker. The pin names the
 dedicated local Ghidra and JDK and both full-tree hashes. The case registry is
 bounded to 32 and does not grant access to any unrelated case. This config is an
 operator/server setting, never accepted from browser or model. Invalid config
-reports unavailable, with no mock fallback. This candidate does not install a
-production config or launch the production application.
+reports unavailable, with no mock fallback. Nothing here installs a
+configuration or launches the application.
 
 ## Ghidra-assisted mode and model contract
 
@@ -67,13 +66,11 @@ case ask path receives that reviewed text under its unchanged 2,048 UTF-8-byte
 question cap. It is still the existing tools-disabled/general case route. No
 native provider tool loop is enabled. Synthetic analysis cannot submit inference.
 
-Read-only metadata from the resident X1 server on 2026-10-20 identifies alias
-`x1-local`, Qwen3-8B-Q4_K_M, a 4,096-token context, one slot, llama.cpp
-`b11160-70c4e1582`. Its served template includes tools, JSON tool_call and
-tool_response branches. This demonstrates format support, not reliable model
-selection. Real Qwen behavior remains **PENDING**, requiring separately
-authorized bounded inference and actual template/token accounting. No model was
-started, switched, reconfigured or asked to infer under this GO.
+In the original laboratory the target model was a Qwen3-8B Q4_K_M served by
+llama.cpp with a 4,096-token context and one slot; its served template includes
+tools, JSON tool_call and tool_response branches. That demonstrates format
+support, not reliable model selection. Real model behavior in this mode remains
+**unverified**.
 
 The retained broker offers exactly `ghidra.list_functions`, `search_symbols`,
 `search_strings`, `decompile_function`, `get_references`, `get_callers`,

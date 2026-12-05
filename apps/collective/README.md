@@ -34,7 +34,9 @@ and a same-origin proxy). It needs the backend port stated explicitly:
 node frontend/serve.js --port 8830 --backends 8899
 ```
 
-The launcher does not start the frontend, and it was not verified for this release.
+The launcher does not start the frontend, it was not verified for this release,
+and its backend selector is fixed to the original laboratory's ports, so it does
+not read your rooms in this edition.
 
 No laboratory fleet, address or profile is in the shipped example.
 

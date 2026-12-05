@@ -1,6 +1,6 @@
 # AI Nation Labs — R0 final
 
-Four capability workspaces — **MODEL FORGE**, **RE LAB**, **NATION SCOUT**, **WAR ROOM** — each backed by its own standalone module on X1. The pages read the modules **only** through the Control Center's same-origin bridge (`control-center/adapters/labs_bridge.py`, `/api/labs/r0/...`).
+Four capability workspaces — **MODEL FORGE**, **RE LAB**, **NATION SCOUT**, **WAR ROOM** — each backed by its own standalone module from the original laboratory (not included in this edition). The pages read the modules **only** through the Control Center's same-origin bridge (`control-center/adapters/labs_bridge.py`, `/api/labs/r0/...`).
 
 - **Entry point:** the Equipment Bay toolbar's **Labs** link → `/future-modules/index.html`. Every Labs page has **‹ Equipment Bay** (`../index.html?shell=bay`). Classic (`static/index.html`, `app.js`) is untouched.
 - **Data source (top bar, every page):** `SOURCE  MODULE API | FIXTURE`.

@@ -1,188 +1,36 @@
 {
   "server": {
-    "host": "0.0.0.0",
+    "host": "127.0.0.1",
     "port": 8787,
-    "note": "Set host to 0.0.0.0 for LAN access. See README security notes before doing so."
+    "note": "Used only when Control Center is started directly (python server.py). python nation.py launch control-center writes its own loopback configuration into your state directory and does not read this file. To reach Control Center from your own network, set host to this computer's LAN address or 0.0.0.0 deliberately; Control Center prints a warning whenever it binds beyond loopback."
   },
-  "reins_token_file": "<local-path>\\reins.token",
   "health": {
     "cache_ttl_s": 10,
     "models_probe_timeout_s": 6,
-    "chat_probe_timeout_s": 12,
+    "chat_probe_timeout_s": 20,
     "chat_probe_ttl_s": 90
   },
-  "orchestration_policy_file": "<local-path>\\control-center\\orchestration-policy.json",
   "nodes": {
-    "X1": {
-      "display_name": "X1 Coordinator",
-      "machine": "MINISFORUM AI X1 Pro — Ryzen AI 9 HX 370 / Radeon 890M / 64 GB DDR5",
+    "coordinator": {
+      "display_name": "This computer",
+      "machine": "Coordinator — this computer",
       "capabilities": [
         "coordination",
-        "synthesis",
         "general"
       ],
       "optional": false,
       "shared_machine": false,
       "enabled": true,
-      "reins_url": "http://127.0.0.1:8790",
       "models_endpoint_semantics": "loaded"
-    },
-    "MSI": {
-      "display_name": "MSI CUDA Worker",
-      "machine": "MSI GP66 — RTX 3080 Laptop 8 GB",
-      "capabilities": [
-        "coding",
-        "technical",
-        "low_latency"
-      ],
-      "optional": false,
-      "shared_machine": false,
-      "enabled": true,
-      "reins_url": "http://127.0.0.1:8791",
-      "models_endpoint_semantics": "loaded",
-      "physical": {
-        "label": "MSI",
-        "machine": "MSI GP66 \u00b7 RTX 3080 Laptop 8 GB \u00b7 dual-boot Windows 11 / Ubuntu 26.04"
-      },
-      "environments": {
-        "windows": {
-          "label": "MSI",
-          "platform": "windows",
-          "reins_url": "http://127.0.0.1:8791",
-          "runtime": "Windows 11 \u00b7 REINS \u00b7 llama.cpp CUDA",
-          "routing_profile": "MSI",
-          "control_admission": "ADMITTED"
-        },
-        "linux": {
-          "label": "UBUNTU",
-          "platform": "linux",
-          "reins_url": "http://127.0.0.1:8791",
-          "runtime": "Ubuntu 26.04 \u00b7 CUDA \u00b7 status only",
-          "routing_profile": null,
-          "control_admission": "NOT_ADMITTED"
-        }
-      },
-      "environment_fresh_s": 30
-    },
-    "MAC": {
-      "display_name": "Mac Lab Brain",
-      "external_admission": "DEFAULT_STOPPED_CHAT_VERIFIED",
-      "machine": "Apple M1 16 GB — direct MLX / Metal; Gemma E2B default (EXO stopped, rollback only)",
-      "capabilities": [
-        "general",
-        "critique",
-        "alternative_perspective"
-      ],
-      "optional": false,
-      "shared_machine": false,
-      "enabled": true,
-      "models_endpoint_semantics": "catalog",
-      "reins_url": "http://127.0.0.1:8791",
-      "reins_optional": true,
-      "reins_absent_presentation": "DIRECT · OPERATOR MANAGED",
-      "reins_absent_reason": "Mac REINS is not deployed on this machine yet. It is reachable for inference and RPC and is managed directly by the operator. Install with reins/deploy/macos/install.sh to make it a first-class node.",
-      "physical": {
-        "label": "M1",
-        "machine": "Apple M1 · 16 GB unified · MacBook Pro 13\" (MacBookPro17,1)"
-      },
-      "environments": {
-        "macos": {
-          "label": "MAC",
-          "platform": "macos",
-          "reins_url": "http://127.0.0.1:8791",
-          "runtime": "macOS · direct MLX / Metal",
-          "routing_profile": "MAC",
-          "control_admission": "ADMITTED"
-        },
-        "linux": {
-          "label": "OMARCHY",
-          "platform": "linux",
-          "reins_url": "http://127.0.0.1:8791",
-          "runtime": "Omarchy · Arch Linux ARM · Asahi",
-          "routing_profile": null,
-          "control_admission": "NOT_ADMITTED"
-        }
-      },
-      "environment_fresh_s": 30
-    },
-    "DESKTOP": {
-      "display_name": "Desktop Quality Worker",
-      "machine": "Desktop — RTX 3080 Ti 12 GB VRAM; 48 GB RAM @ 3200 MT/s; dedicated AI NATION lab node; workload-dependent availability",
-      "capabilities": [
-        "research",
-        "quality"
-      ],
-      "optional": true,
-      "shared_machine": true,
-      "enabled": true,
-      "models_endpoint_semantics": "loaded",
-      "reins_url": "http://127.0.0.1:8791",
-      "studio_url": "http://127.0.0.1:8797"
     }
   },
   "modes": [
     {
-      "id": "AUTO_ROUTE",
-      "label": "Auto Route",
+      "id": "LOCAL",
+      "label": "Local model",
       "wired": true,
-      "strategy": "auto_route",
-      "description": "Choose a suitable healthy resident model using curated capabilities; one bounded warm alternate before output."
-    },
-    {
-      "id": "X1_ONLY",
-      "label": "X1 Only",
-      "wired": true,
-      "strategy": "x1_only",
-      "description": "Single call to the local X1 model. No workers involved."
-    },
-    {
-      "id": "FAST_TECHNICAL",
-      "label": "Fast Technical",
-      "wired": true,
-      "strategy": "manual_route",
-      "description": "Choose a resident model curated for technical work; no latency guarantee."
-    },
-    {
-      "id": "CODING",
-      "label": "Coding",
-      "wired": true,
-      "strategy": "manual_route",
-      "description": "Route to coding-capable workers."
-    },
-    {
-      "id": "RESEARCH",
-      "label": "Research",
-      "wired": true,
-      "strategy": "manual_route",
-      "description": "Choose a resident model curated for research."
-    },
-    {
-      "id": "QUALITY",
-      "label": "Quality",
-      "wired": true,
-      "strategy": "quality_pipeline",
-      "description": "Warm primary answer, optional independent review and finalization; preserve the primary if either is unavailable."
-    },
-    {
-      "id": "DESKTOP_DIRECT",
-      "label": "Desktop (selected engine)",
-      "wired": true,
-      "strategy": "desktop_direct",
-      "description": "Explicit Desktop chat, answered by the engine started on the Models page (Qwen or Inkling). Never starts or switches a model."
-    },
-    {
-      "id": "CRITIQUE",
-      "label": "Critique",
-      "wired": true,
-      "strategy": "manual_route",
-      "description": "Route to the independent critic."
-    },
-    {
-      "id": "FULL_COUNCIL",
-      "label": "Full Council",
-      "wired": true,
-      "strategy": "coordinator_run",
-      "description": "Existing coordinator behavior: concurrent first pass to all available workers, then X1 synthesis. Writes a run artifact."
+      "strategy": "local_direct",
+      "description": "One bounded turn against the coordinator's own model. No fleet admission, no REINS."
     }
   ]
 }

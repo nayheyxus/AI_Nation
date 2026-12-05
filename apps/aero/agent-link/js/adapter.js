@@ -144,7 +144,7 @@
         if (st.waiting && st.waiting.messageId === questionId) { st.answer = text; st.waiting = null; playing = true; save(); schedule(); }
         else if (q.conversationId !== S.conversationId) {
           setTimeout(() => post({ sender: 'link', recipients: ['operator'], type: 'MESSAGE', notice: true,
-            content: 'Fixture mode: answer stored. Atlas will not act on it until the real backend is connected.' }, { conversationId: q.conversationId }), 350);
+            content: 'Fixture mode: answer stored. The agent will not act on it until the real backend is connected.' }, { conversationId: q.conversationId }), 350);
         }
         emit({ kind: 'update', conversationId: q.conversationId });
         return Promise.resolve(m);
@@ -251,13 +251,9 @@
       for (const c of st.list) if (busyAgent(c.id) === agentId) return c;
       return null;
     }
-    /* Operator-approved identities (2026-11-27). Display only: agent ids, machine ids, endpoints, models and permissions
-       are untouched. Applied only while the service still reports the old machine call-sign; once Agent Link itself
-       returns the new name, the service's own name and role are shown. */
-    const IDENTITY = {
-      msi: { from: ['MSI'], name: 'Forge', role: 'Forge — rapid development, building and execution.', hardware: 'MSI GP66' },
-      asus: { from: ['ASUS'], name: 'Scout', role: 'Scout — exploration, investigation and testing.', hardware: 'ASUS TUF F15' }
-    };
+    /* Display-name overrides. None ship: every agent is shown with the name and role its own service reports,
+       which come from the operator's configuration. */
+    const IDENTITY = {};
     function withIdentity(a) {
       const idn = IDENTITY[a.id];
       if (!idn) return a;
@@ -280,7 +276,7 @@
         else if (!r) availability = { state: 'UNVERIFIED', note: 'Readiness not reported' };
         else availability = r.ok ? { state: 'IDLE', note: `Ready · ${a.adapter}${r.version ? ' ' + r.version : ''}` } : { state: 'OFFLINE', note: r.detail || 'Adapter not ready' };
       }
-      const host = a.machine ? a.machine : a.adapter === 'grok-cli' ? 'External' : a.endpoint && /127\.0\.0\.1|localhost/.test(a.endpoint) ? 'X1 · local' : a.endpoint ? a.endpoint.replace(/^https?:\/\//, '') : '';
+      const host = a.machine ? a.machine : a.adapter === 'grok-cli' ? 'External' : a.endpoint && /127\.0\.0\.1|localhost/.test(a.endpoint) ? 'this computer · local' : a.endpoint ? a.endpoint.replace(/^https?:\/\//, '') : '';
       return Object.assign({}, a, { color: look.color, portrait: look.portrait, host: a.device ? `${host} · ${a.device}` : host, model: a.model || (a.adapter || ''), availability, readiness: r || null, fleetRow: fl || null });
     }
 

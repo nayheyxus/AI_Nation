@@ -1,7 +1,7 @@
 {
   "version": "1.7.0-collective-r2",
   "bind": "127.0.0.1",
-  "port": 8828,
+  "port": 8899,
   "dataDir": "data",
   "workDir": "work",
   "endpointHandoff": {},

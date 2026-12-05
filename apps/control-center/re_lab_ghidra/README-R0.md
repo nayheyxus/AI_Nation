@@ -12,13 +12,13 @@ Run from `control-center` with the existing Python 3.12 interpreter. Runtime
 code uses the standard library; tests also use already installed psutil,
 Playwright, pytest and Node. Do not download dependencies as part of this GO.
 
-The genuine proof used official Ghidra 12.1.4 and Temurin JDK 21.0.12.1+1 on X1.
+The genuine proof used official Ghidra 12.1.4 and Temurin JDK 21.0.12.1+1 on the laboratory coordinator.
 Runtime locations and local tree hashes are explicit in `runtime-pin.json` in
 the review evidence. The tree pin establishes local file identity; archive
 publisher verification is separately recorded in the installer manifest.
 
 ```powershell
-python -B -m re_lab_ghidra.pin_runtime --ghidra-home <local-path>\AI-Tools\ghidra\12.1.4 --java-home <local-path>\AI-Runtimes\ghidra-jdk\21.0.12.1+1 --out <local-path>\path\to\work\runtime-pin.json
+python -B -m re_lab_ghidra.pin_runtime --ghidra-home <path-to-ghidra-12.1.4> --java-home <path-to-jdk-21> --out <local-path>\path\to\work\runtime-pin.json
 python -B -m re_lab_ghidra.work_server --root <local-path>\path\to\work\ghidra-session --case SYNTHETIC-BENIGN-PROOF --runtime-pin <local-path>\path\to\work\runtime-pin.json
 ```
 

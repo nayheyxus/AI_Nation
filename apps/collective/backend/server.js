@@ -28,6 +28,7 @@ const { ensureDir, nowIso } = require('./lib/state');
 
 const ROOT = __dirname;
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
+if (!config.bind) config.bind = '127.0.0.1';   // loopback unless the operator states otherwise
 /* The authorized Ascension catalog travels with the roster; discovery reads it and never writes it. */
 discovery.use(config);
 const dataDir = path.resolve(ROOT, config.dataDir);

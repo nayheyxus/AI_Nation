@@ -546,7 +546,7 @@ h2 { margin: 0; font-family: var(--sans); font-size: var(--t-sm); letter-spacing
    Each .sb-mind is an INDEPENDENT grid, so an item that outgrows its track
    pushes that track wider and the four rails stop aligning with each other —
    and the four aligned rails are the Superbrain signature image. Measured at
-   11px (Cascadia Mono 0.600em): .sb-transport "RPC · 10.107.53.73" needs
+   11px (Cascadia Mono 0.600em): .sb-transport "RPC · <address>" needs
    ~131px in a 108px track (~174px with a port), and .sb-backend "llama.cpp-rpc"
    needs ~94px in a 74px track. Both already overflowed at 10px; the floor made
    it worse. Tracks are NOT widened — .sb-mind's composition belongs to Phase 6.

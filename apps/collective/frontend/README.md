@@ -8,17 +8,16 @@ through, by path only, to the Collective backends you allowlist.
 started by `python nation.py launch`. Collective's own console page
 (`http://127.0.0.1:8899/`) is the demonstrated way to read your rooms.
 
-## Start it
+## Limitation in this edition
 
-Start Collective first (`python nation.py launch collective`), then:
+The page's backend selector (`js/workspace-live.js`) is a fixed list of the
+original laboratory's backend ports. Started against your own Collective, the
+page does not offer your port, so it cannot read your rooms. Use Collective's
+console page instead. `serve.js` itself accepts any allowlisted loopback port:
 
 ```bash
 node apps/collective/frontend/serve.js --port 8830 --backends 8899
 ```
-
-Use your own Collective port if you changed `ports.collective` in `fleet.json`.
-Always pass `--backends`: the built-in defaults are the original laboratory's
-ports, not yours.
 
 * `/b/<port>/api/link/*` goes to `127.0.0.1:<port>`, only for an allowlisted port.
 * `/api/link/*` goes to the first allowlisted backend.

@@ -2511,10 +2511,11 @@ const PRESETS = [
   "Review this idea: ",
 ];
 
-/* Compact segment labels; a mode the segment list does not name falls back to
-   the label the configuration itself gives it, so a nation can declare its own
+/* Compact segment labels; a mode the segment list does not name (including the
+   DEEP strategies, which name their own host) falls back to the label the
+   configuration itself gives it, so a nation can declare its own
    strategy without editing this file. */
-const MODE_SHORT = { AUTO_ROUTE: "AUTO", QUALITY: "REVIEW", DESKTOP_DIRECT: "DESKTOP", DEEP_LOCAL: "DEEP (X1)", DEEP_DESKTOP: "DEEP (DESKTOP)", LOCAL: "LOCAL" };
+const MODE_SHORT = { AUTO_ROUTE: "AUTO", QUALITY: "REVIEW", DESKTOP_DIRECT: "DESKTOP", LOCAL: "LOCAL" };
 
 function modeShort(m) {
   return MODE_SHORT[m.id] || m.label || m.id;
@@ -4282,7 +4283,7 @@ function machineDetailHtml(n) {
   const tone = n.state === "ONLINE" ? "ok"
     : n.state === "OFFLINE" ? "bad"
     : n.state === "DEGRADED" ? "warn" : "idle";
-  const isCoord = n.id === "X1";
+  const isCoord = n.role === "COORDINATOR" || n.id === "X1";
 
   const tabs = MACHINE_TABS.map((tab) => {
     let html;
@@ -4359,7 +4360,7 @@ function renderFleet() {
   if (!host) return;
   const focused = document.activeElement?.closest(".node-card")?.dataset.node;
   const order = { X1: 0, DESKTOP: 1, MSI: 2, MAC: 3 };
-  host.innerHTML = nodesCache.length ? [...nodesCache].sort((a,b) => (order[a.id] ?? 9) - (order[b.id] ?? 9))
+  host.innerHTML = nodesCache.length ? [...nodesCache].sort((a,b) => (a.role === "COORDINATOR" ? -1 : order[a.id] ?? 9) - (b.role === "COORDINATOR" ? -1 : order[b.id] ?? 9))
     .map(machineCardHtml).join("") : '<div class="placeholder">Probing the lab…</div>';
   host.querySelectorAll(".node-details, .mchip").forEach(b =>
     b.addEventListener("click", () => openMachineDrawer(b.dataset.node, b.dataset.tab)));
@@ -4801,7 +4802,7 @@ function renderMcp() {
       ${tools}
     </div>
     <div class="tr-block">
-      <div class="tr-head">MODEL TOOLS <span class="tr-note">READ-ONLY · X1 Only path${maxCallsNote} · requester kind=model · every call through the same gates</span></div>
+      <div class="tr-head">MODEL TOOLS <span class="tr-note">READ-ONLY · coordinator-only path${maxCallsNote} · requester kind=model · every call through the same gates</span></div>
       ${writeWithheldNote}
       ${modelToolsRow}
     </div>

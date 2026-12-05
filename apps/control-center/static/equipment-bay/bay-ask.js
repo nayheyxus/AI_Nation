@@ -29,8 +29,8 @@
 
   const TERMINAL = ['COMPLETE', 'FAILED', 'INTERRUPTED', 'CANCELLED'];
   /* Presentation labels for the strategies wherever they exist; any other mode
-     the nation configures keeps the label it declared (never dropped here). */
-  const MODE_LABEL = { AUTO_ROUTE: 'AUTO', QUALITY: 'REVIEW', DEEP_LOCAL: 'DEEP (X1)', DEEP_DESKTOP: 'DEEP (DESKTOP)', LOCAL: 'LOCAL' };
+     the nation configures (including DEEP, which names its own host) keeps the label it declared (never dropped here). */
+  const MODE_LABEL = { AUTO_ROUTE: 'AUTO', QUALITY: 'REVIEW', LOCAL: 'LOCAL' };
   const list = v => Array.isArray(v) ? v : [];
 
   /* Auto Route provenance: only what task_result already states. */

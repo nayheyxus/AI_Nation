@@ -8,21 +8,23 @@
   'use strict';
 
   /* ------------------------------------------------------------------ identity (R4 presentation) */
-  const PERSONA = {
-    vale:    { name: 'Vale',    machine: 'X1',      hw: 'MINISFORUM AI X1 Pro', art: 'art/vale-192.png',    role: 'Coordinator' },
-    atlas:   { name: 'Atlas',   machine: 'DESKTOP', hw: 'Desktop · RTX 3080 Ti', art: 'art/atlas-192.png',  role: 'Large researcher' },
-    wren:    { name: 'Wren',    machine: 'MAC',     hw: 'Mac · M1 · Omarchy',   art: 'art/wren-192.png',    role: 'Lab brain' },
-    scholar: { name: 'Scholar', machine: 'FAT MAN', hw: 'Fat Man · Dell R720xd', art: 'art/scholar-192.png', role: 'Deep reasoning' },
-    msi:     { name: 'Forge',   machine: 'MSI',     hw: 'MSI GP66',             art: 'art/forge-192.png',   role: 'Rapid development, building and execution' },
-    asus:    { name: 'Scout',   machine: 'ASUS',    hw: 'ASUS TUF F15',         art: 'art/scout-192.png',   role: 'Exploration, investigation and testing' },
-    grok:    { name: 'Grok',    machine: null,      hw: 'external agent',       art: null,                  role: 'External agent' },
-    operator:{ name: 'You',     machine: null,      hw: 'operator',             art: null },
-    link:    { name: 'Agent Link', machine: null,   hw: 'system',               art: 'icons/favicon-64.png' }
+  /* Names come from the operator's own configuration, as reported by the services (agent and fleet rows).
+     The original AI NATION portraits stay available for the identity ids they were drawn for; no lab name,
+     machine or hardware is assumed. */
+  const PORTRAIT = {
+    vale: 'art/vale-192.png', atlas: 'art/atlas-192.png', wren: 'art/wren-192.png',
+    scholar: 'art/scholar-192.png', forge: 'art/forge-192.png', msi: 'art/forge-192.png',
+    scout: 'art/scout-192.png', asus: 'art/scout-192.png'
   };
-  const BY_MACHINE = { X1: 'vale', DESKTOP: 'atlas', MAC: 'wren', 'FAT MAN': 'scholar', DELL: 'scholar', MSI: 'msi', ASUS: 'asus' };
-  const persona = (id, fallbackName) => PERSONA[id] || { name: fallbackName || id || '?', art: null, hw: '' };
+  const FIXED = {
+    operator: { name: 'You', hw: 'operator', art: null },
+    link: { name: 'Agent Link', hw: 'system', art: 'icons/favicon-64.png' }
+  };
+  const NAMES = new Map();
+  const learnNames = (rows) => { (rows || []).forEach((r) => { if (!r) return; const id = r.agent || r.id; const nm = r.agent ? r.agentName : r.name; if (id && nm) NAMES.set(id, nm); }); };
+  const persona = (id, fallbackName) => FIXED[id] || { name: fallbackName || NAMES.get(id) || id || '?', art: PORTRAIT[id] || null, hw: '' };
   const nameOf = (id, fb) => persona(id, fb).name;
-  const machineArt = (host) => (BY_MACHINE[host] ? PERSONA[BY_MACHINE[host]].art : null);
+  const machineArt = () => null;   // no machine is assumed; portraits follow identity ids
 
   /* ------------------------------------------------------------------ helpers */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -177,6 +179,7 @@
       wireSeg(); return;
     }
     const [convs, agents] = await Promise.all([get(L(s.id, '/conversations')), get(L(s.id, '/agents')).catch(() => ({ agents: [] }))]);
+    learnNames(agents.agents);
     if (gen !== S.gen) return;
     const list = (convs.conversations || []).slice().sort((a, b) => String(b.updatedAt || b.updated || b.createdAt || '').localeCompare(String(a.updatedAt || a.updated || a.createdAt || '')));
     S.agents = agents.agents || [];
@@ -203,6 +206,7 @@
   async function newRoomSheet(preselect) {
     const s = svcInfo(); if (!s) return;
     const [agents, fleet] = await Promise.all([get(L(s.id, '/agents')), get(L(s.id, '/fleet')).catch(() => ({ fleet: [] }))]);
+    learnNames(agents.agents);
     const ready = new Map((fleet.fleet || []).map((f) => [f.agent, f]));
     const ag = (agents.agents || []).filter((a) => a.kind === 'agent');
     const chosen = new Set(preselect ? [preselect] : []);
@@ -264,6 +268,7 @@
     const v = await loadRoom(s.id, id);
     if (gen !== S.gen) return;
     if (!S.agents) S.agents = (await get(L(s.id, '/agents')).catch(() => ({ agents: [] }))).agents || [];
+    learnNames(S.agents);
     const conv = v.conversation; const parts = (conv.participants || []).filter((p) => p !== 'operator' && p !== 'link');
     const co = v.collaboration; const live = co && (co.status === 'running');
     const pending = (v.approvals || []).filter((a) => a.decision === 'pending');
@@ -498,11 +503,12 @@
     if (!fl) { view(`<div class="h1">Fleet</div><div class="err">${esc(err ? err.message : 'No Agent Link service reports a fleet.')}</div>`); return; }
     const hostState = new Map(((engines && engines.hosts) || []).map((h) => [h.host, h]));
     S.fleet = fl.fleet || [];
-    view(`<div class="h1">Fleet</div><p class="lede">Six machines, as ${esc(s.label)} sees them${engines ? ' and as the Aero harness reports their engines' : ''}. Read-only: no Start / Stop from the phone.</p>
+    learnNames(S.fleet);
+    view(`<div class="h1">Fleet</div><p class="lede">${S.fleet.length} machine${S.fleet.length === 1 ? '' : 's'}, as ${esc(s.label)} sees them${engines ? ' and as the Aero harness reports their engines' : ''}. Read-only: no Start / Stop from the phone.</p>
       <div class="fleet">${S.fleet.map((f) => {
-        const id = f.agent || BY_MACHINE[f.machine]; const p = persona(id, f.agentName);
-        const up = f.readiness === 'ready'; const eng = hostState.get(f.machine === 'FAT MAN' ? 'DELL' : f.machine);
-        return `<button class="mcard glass ${up ? '' : 'off'}" data-machine="${esc(f.machine)}">${p.art || machineArt(f.machine) ? `<img src="${esc(p.art || machineArt(f.machine))}" alt="">` : ''}
+        const id = f.agent || f.machine; const p = persona(id, f.agentName);
+        const up = f.readiness === 'ready'; const eng = hostState.get(f.machine);
+        return `<button class="mcard glass ${up ? '' : 'off'}" data-machine="${esc(f.machine)}">${p.art ? `<img src="${esc(p.art)}" alt="">` : ''}
           <span class="pill ${up ? 'ok' : f.readiness === 'unregistered' ? 'mute' : 'fail'}">${esc(f.readiness)}</span>
           <div class="cap"><span class="nm">${esc(p.name)}</span><span class="hw">${esc(p.hw || f.hardware || f.machine)}</span><span class="md">${esc(f.model || f.preferredModel || '—')}${f.ctx ? ` · ${f.ctx} ctx` : ''}</span>${eng ? `<span class="hw">engine · ${esc(eng.availability)}</span>` : ''}</div></button>`;
       }).join('')}</div>`);
@@ -510,8 +516,8 @@
     schedule(() => renderFleet(gen), 15000);
   }
   function machineSheet(s, f, hostState) {
-    const id = f.agent || BY_MACHINE[f.machine]; const p = persona(id, f.agentName);
-    const eng = hostState.get(f.machine === 'FAT MAN' ? 'DELL' : f.machine);
+    const id = f.agent || f.machine; const p = persona(id, f.agentName);
+    const eng = hostState.get(f.machine);
     sheet(`<div style="display:flex;gap:14px;align-items:center">${p.art ? `<img class="av" style="width:72px;height:72px" src="${esc(p.art)}" alt="">` : ''}<div><h2 style="font-family:var(--card);color:var(--copper-2)">${esc(p.name)}</h2><div class="lede" style="margin:0">${esc(p.role || f.role || '')}</div></div></div>
       <dl class="kv" style="margin-top:12px"><dt>Machine</dt><dd>${esc(f.name || f.machine)} · ${esc(p.hw || f.hardware || '')}</dd><dt>Address</dt><dd>${esc(f.addr || '—')}</dd><dt>Model</dt><dd>${esc(f.model || '—')}${f.modelStatus ? ` (${esc(f.modelStatus)})` : ''}</dd>
         <dt>Context</dt><dd>${esc(f.ctx || f.contextLimit || '—')}${f.ctxShort ? ' · short' : ''}</dd><dt>Readiness</dt><dd>${esc(f.readiness)}${f.detail ? ' — ' + esc(f.detail) : ''}</dd><dt>Tools</dt><dd>${esc((f.tools || []).join(', ') || 'none')}</dd><dt>Authority</dt><dd>${esc(f.authority || '—')}</dd>
@@ -519,7 +525,7 @@
       <div class="btnrow"><button class="btn" id="msChat">Chat on this machine</button><button class="btn primary" id="msRoom" ${f.agent ? '' : 'disabled'}>Room with ${esc(p.name)}</button></div>`,
       (root, close) => {
         $('#msRoom', root).onclick = () => { close(); S.route = { tab: 'link' }; history.pushState(S.route, '', '#tab=link'); render().then(() => newRoomSheet(f.agent)); };
-        $('#msChat', root).onclick = () => { close(); go({ tab: 'chat' }); setTimeout(() => newChatSheet(f.machine === 'FAT MAN' ? 'DELL' : f.machine), 150); };
+        $('#msChat', root).onclick = () => { close(); go({ tab: 'chat' }); setTimeout(() => newChatSheet(f.machine), 150); };
       });
   }
 
@@ -560,12 +566,12 @@
     pickDefault();
     const draw = (root) => {
       $('#ncAgents', root).innerHTML = agents.map((a) => `<button class="opt ${a.id === agentId ? 'on' : ''}" data-na="${esc(a.id)}" style="width:100%;text-align:left"><div class="grow"><b>${esc(a.name)}</b><div class="s">${esc(a.role || '')}</div></div><span class="pill plain ${a.authority === 'gated' ? 'await' : 'mute'}">${esc(a.authority || '')}</span></button>`).join('');
-      $('#ncModels', root).innerHTML = models.filter((m) => !hostFilter || m.host === hostFilter).map((m) => `<button class="opt ${m.id === modelId ? 'on' : ''}" data-nm="${esc(m.id)}" ${runnable(m) ? '' : 'aria-disabled="true"'} style="width:100%;text-align:left">${machineArt(m.host) ? `<img class="av sm" src="${esc(machineArt(m.host))}" alt="">` : ''}<div class="grow"><b>${esc(m.name)}</b> <span class="tag">${esc(nameOf(BY_MACHINE[m.host], m.host))} · ${esc(m.host)}</span><div class="s">${esc(runnable(m) ? m.detail || '' : m.stateNote || m.state)}</div></div><span class="pill ${runnable(m) ? 'ok' : 'mute'}">${esc(m.state)}</span></button>`).join('') || '<div class="note">No conversational model is configured for this machine.</div>';
+      $('#ncModels', root).innerHTML = models.filter((m) => !hostFilter || m.host === hostFilter).map((m) => `<button class="opt ${m.id === modelId ? 'on' : ''}" data-nm="${esc(m.id)}" ${runnable(m) ? '' : 'aria-disabled="true"'} style="width:100%;text-align:left">${machineArt(m.host) ? `<img class="av sm" src="${esc(machineArt(m.host))}" alt="">` : ''}<div class="grow"><b>${esc(m.name)}</b> <span class="tag">${esc(m.host)}</span><div class="s">${esc(runnable(m) ? m.detail || '' : m.stateNote || m.state)}</div></div><span class="pill ${runnable(m) ? 'ok' : 'mute'}">${esc(m.state)}</span></button>`).join('') || '<div class="note">No conversational model is configured for this machine.</div>';
       $$('[data-na]', root).forEach((b) => (b.onclick = () => { agentId = b.dataset.na; pickDefault(); draw(root); }));
       $$('[data-nm]', root).forEach((b) => (b.onclick = () => { if (b.getAttribute('aria-disabled')) return; modelId = b.dataset.nm; draw(root); }));
       $('#ncGo', root).disabled = !agentId || !modelId;
     };
-    sheet(`<h2>New chat</h2><p class="lede">${hostFilter ? `Models on ${esc(nameOf(BY_MACHINE[hostFilter], hostFilter))}. ` : ''}Only models that are loaded right now can answer.</p>
+    sheet(`<h2>New chat</h2><p class="lede">${hostFilter ? `Models on ${esc(hostFilter)}. ` : ''}Only models that are loaded right now can answer.</p>
       <label class="f">Agent</label><div id="ncAgents"></div><label class="f">Model</label><div id="ncModels"></div>
       <label class="f">First message</label><textarea class="in" id="ncText" maxlength="20000" placeholder="Ask something…"></textarea><div id="ncErr"></div>
       <div class="btnrow"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ncGo">Start chat</button></div>`,

@@ -53,8 +53,18 @@ python -m pip install fastapi "uvicorn[standard]"
 The interface itself is a single self-contained page served from `static/` — no
 CDN, no build step, and it works with the network disconnected.
 
+## Network access
+
+`python nation.py launch control-center` always binds `127.0.0.1`. The
+`config.json` in this folder is a neutral example used only when you start the
+service directly (`python server.py` from this folder); it also binds
+`127.0.0.1`. To reach Control Center from your own network, start it directly and
+set `server.host` in that file to this computer's LAN address (or `0.0.0.0`)
+deliberately. Control Center prints a warning whenever it binds beyond loopback;
+scope your firewall accordingly.
+
 ## Privacy
 
-The service binds loopback, has no shell or command endpoints, and writes only
+By default the service binds loopback, has no shell or command endpoints, and writes only
 its own runs directory inside your state directory. Your configuration, identities
 and transcripts stay on your computer.
